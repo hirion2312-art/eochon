@@ -1,6 +1,18 @@
 /* ===================== 화면 · 시작 ===================== */
 let HOUR = null;   // null = 지금 한국 시각 · 숫자 = 미리 보기 시각
 const LBL = { on: true, pool: [], isl: [] };
+const FRIENDS = [];
+/* 세 친구를 내 집터 팻말 앞에 세워요 (크기 확인용 · 캐릭터 공방과 같은 몸 모델) */
+function spawnFriends(scene) {
+  const me = LOTS.find((l) => l.mine); if (!me) return;
+  const nr = nearestRoad(me.x, me.z), L = Math.hypot(nr.p[0] - me.x, nr.p[1] - me.z) || 1, dx = (nr.p[0] - me.x) / L, dz = (nr.p[1] - me.z) / L;
+  const cx = me.x + dx * (me.d / 2 + 2.4), cz = me.z + dz * (me.d / 2 + 2.4), px = dz, pz = -dx;   // 팻말 앞(길 쪽) · 카메라에서 보면 왼쪽부터 다람쥐 · 강아지 · 토끼
+  ["squirrel", "puppy", "bunny"].forEach((k, i) => {
+    const c = makeCritter(critParams(k, { unit: .46, outline: .022, blinkSeed: i * 1.3 })), o = (i - 1) * 1.6, x = cx + px * o, z = cz + pz * o;
+    c.root.position.set(x, groundAt(x, z), z); c.root.rotation.y = Math.atan2(dx, dz) + (i - 1) * .22; scene.add(c.root); FRIENDS.push(c);
+  });
+  PRESETS.push({ id: "friends", name: "세 친구", x: cx + dx * .6, z: cz + dz * .6, dist: 7.5, pitch: .16, yaw: Math.atan2(dx, dz) });
+}
 function hud() {
   const bar = $("isleBar");
   for (const p of PRESETS) { const b = document.createElement("button"); b.type = "button"; b.dataset.id = p.id; b.textContent = p.name; if (ISLES[p.id]) b.style.setProperty("--c", ISLES[p.id].c); b.onclick = () => goTo(p); bar.appendChild(b); }
@@ -40,6 +52,7 @@ function applyTime(hr) {
   scene.fog.color.copy(t.fog);
   const U2 = WATER.material.uniforms; U2.uLight.value = t.light; U2.uNight.value = t.night; SKYM.material.uniforms.uNight.value = t.night;
   STARS.material.opacity = t.night * .95;
+  const fk = clamp(.35 + t.light * .68, .35, 1); for (const f of FRIENDS) f.setLight(fk);
   const cc = t.hor.clone().lerp(col("#ffffff"), .55).multiplyScalar(.45 + t.light * .6); for (const c of CLOUDS) c.material.color.copy(cc);
   const hh = Math.floor(hr), mm = Math.floor((hr - hh) * 60), ap = hh < 12 ? "오전" : "오후", h12 = hh % 12 === 0 ? 12 : hh % 12;
   $("timeLabel").textContent = `${ap} ${h12}:${String(mm).padStart(2, "0")}`; if (HOUR === null) $("timeRange").value = hr.toFixed(2);
@@ -67,6 +80,7 @@ function frameLoop(now) {
   const ss = clamp((CAM.drive ? 70 : CAM.dist) * .9, 50, 320); if (Math.abs(ss - shadowSize) > 4) { shadowSize = ss; const c = sunL.shadow.camera; c.left = c.bottom = -ss; c.right = c.top = ss; c.near = 1; c.far = ss * 4 + 400; c.updateProjectionMatrix(); }
   const tgt = new THREE.Vector3(CAM.tx, CAM.ty, CAM.tz); sunL.target.position.copy(tgt); sunL.position.copy(tgt).addScaledVector(SKY.sunDir, ss * 2 + 150);
   for (const c of CLOUDS) { c.userData.a += c.userData.v * dt / c.userData.r; c.position.x = Math.cos(c.userData.a) * c.userData.r; c.position.z = Math.sin(c.userData.a) * c.userData.r; }
+  for (const f of FRIENDS) f.animate(now / 1000);
   labelsUpdate();
   renderer.render(scene, camera);
   requestAnimationFrame(frameLoop);
@@ -84,7 +98,7 @@ async function boot() {
     step("길 놓는 중", 62); await tick(); buildPaths(scene);
     step("터 표시하는 중", 72); await tick(); buildPlots(scene);
     step("나무 심는 중", 82); await tick(); buildNature(scene);
-    step("둘러볼 준비", 95); await tick(); makePresets(); bindControls($("gl")); hud();
+    step("둘러볼 준비", 95); await tick(); makePresets(); spawnFriends(scene); bindControls($("gl")); hud();
     applyTime(kstHour()); camUpdate(0); renderer.compile(scene, camera);
     $("loading").classList.add("done"); setTimeout(() => $("loading").remove(), 900);
     requestAnimationFrame(frameLoop);
