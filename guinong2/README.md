@@ -3,7 +3,7 @@
 어촌생활을 토대로 새로 만드는 **힐링 시뮬레이션 멀티플레이 게임**이에요. 지금은 맵의 「터」를 잡는 단계예요.
 
 - 맵 기획: 징검다리 군도(시안 D 2차안). 기획 지도는 https://claude.ai/artifact/DtJoFh7LYty2mou4CDNNdC
-- 지금 화면(아티팩트): https://claude.ai/artifact/B7SFtPAtCKbW867r5aYJc9 — 고친 뒤 `dist/index.html`을 같은 주소에 다시 게시해요
+- 지금 화면(아티팩트): 섬 https://claude.ai/artifact/B7SFtPAtCKbW867r5aYJc9 · 캐릭터 공방 https://claude.ai/artifact/KwdKb8ETH71NbhBwhzthRi — 고친 뒤 `dist/`의 html을 같은 주소에 다시 게시해요
 - 준비 노트: [`../GUINONG2.md`](../GUINONG2.md)
 - 바뀐 것: [`CHANGELOG.md`](CHANGELOG.md)
 
@@ -16,6 +16,8 @@
 | `src/js/*.js` | 게임 코드. **이름 순서대로 이어 붙여** 모듈 스크립트 하나가 돼요. 파일끼리 맨 위 이름을 그대로 같이 써요 |
 | `tools/build.py` | `dist/index.html` 한 장으로 합치기 (결과물은 커밋하지 않아요) |
 | `tools/shot.js` | Playwright로 섬마다 · 위에서 · 정면 · 들어오는 길 스크린샷 |
+| `src/studio.html` · `src/studio/` | 캐릭터 공방 화면 (빌드하면 `dist/studio.html`). 공용 js는 `00_core` · `80_character`만 써요 |
+| `ref/` | 캐릭터 원본 그림 (공방의 「처음 그림」) |
 
 ### js 파일 순서
 
@@ -29,6 +31,7 @@
 | `50_plots.js` | 건물 터: 다진 흙 + 말뚝 · 줄 · 깃발 + 번호 팻말(가까운 길을 바라봄), 광장, 연못, 집터 12칸 |
 | `60_nature.js` | 나무 5종 · 풀 · 꽃 · 바위 (InstancedMesh, 바람 셰이더) |
 | `70_view.js` | 궤도 카메라 · 조작 · 섬 단추 · 「들어오는 길」(기사님 트럭 자리 장면) |
+| `80_character.js` | 캐릭터 몸 모델 `makeCritter(critParams(종류, 바꿀 값))`. 그림 실측값 표는 파일 머리 주석에. 치이카와 라이프심 `character.js`의 몸 구조를 가져옴 |
 | `90_main.js` | 렌더러 · 시간 적용 · 이름표 · 시작 순서 |
 
 ## 빌드 · 확인
@@ -60,4 +63,5 @@ node guinong2/tools/shot.js <출력 폴더> 10.5
 - 멀티플레이로 만들어요(서버 연결은 어촌생활의 `window.claude.use("db" | "user" | "room")` 방식을 이어 쓸 예정).
 - 시작 흐름: 역에 내림 → 기사님 트럭으로 섬 전경 → 주택가 판자집 → 집을 점점 늘림.
 - 건물은 하나씩 따로 지어요. 지금은 터(평평한 흙바닥 · 말뚝 · 팻말)만 있어요.
+- 캐릭터는 이재헌님 그림대로, 꾸미기(동물 · 귀 · 꼬리 · 색 · 얼굴 · 무늬)가 되게. 모양을 고칠 땐 그림과 나란히 정면 사진을 찍어 픽셀로 대조해요(눈대중 금지).
 - three.js는 `0.160.0`(ES 모듈 + importmap).

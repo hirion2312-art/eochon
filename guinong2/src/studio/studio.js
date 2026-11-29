@@ -6,8 +6,8 @@ const SPOTS = [[-1.18, 0, .1], [0, 0, .2], [1.22, 0, -.55]];
 const BODY_SW = ["#fffdf8", "#fcefcf", "#f9dcc8", "#f8e7a6", "#d9efdc", "#d7e8f5", "#e7ddf5", "#f3d1dc", "#c9a27e", "#d9d6d0", "#4a443e"];
 const EAR_SW = [null, "#2f2a25", "#8a6a4e", "#c9a27e", "#f3d1dc", "#fcefcf", "#d7e8f5", "#fffdf8"];
 let SLOTS = JSON.parse(JSON.stringify(SLOTS0));
-try { const s = JSON.parse(localStorage.getItem("g2.studio.v2") || "null"); if (Array.isArray(s) && s.length === 3) SLOTS = s; } catch (e) { /* 저장 공간을 못 쓰면 처음 값으로 */ }
-const save = () => { try { localStorage.setItem("g2.studio.v2", JSON.stringify(SLOTS)); } catch (e) { /* 무시 */ } };
+try { const s = JSON.parse(localStorage.getItem("g2.studio.v3") || "null"); if (Array.isArray(s) && s.length === 3) SLOTS = s; } catch (e) { /* 저장 공간을 못 쓰면 처음 값으로 */ }
+const save = () => { try { localStorage.setItem("g2.studio.v3", JSON.stringify(SLOTS)); } catch (e) { /* 무시 */ } };
 let sel = 0, view = "front", yaw = 0, CAM_OVR = null;
 const critters = [null, null, null];
 
@@ -16,6 +16,7 @@ function paramsOf(i) {
   const p = { ...base, ...o };
   p.eyeR = base.eyeR * (o.eyeK ?? 1); p.headH = base.headH * (o.headK ?? 1);
   if (o.plump != null) p.bodyW = o.plump;
+  if ((o.arms === undefined) && base.arms === null && o.wantArms) p.arms = [[.75, .2], [.75, .2]];
   p.blinkSeed = i * 1.3;
   return p;
 }
@@ -64,14 +65,14 @@ function panel() {
   $("whoName").textContent = p.name || "친구"; $("whoDot").style.background = ["#b7802a", "#2f2a25", "#e98a8a"][sel];
   chipRow("kind", [["squirrel", "다람쥐"], ["puppy", "강아지"], ["bunny", "토끼"]], (v) => SLOTS[sel].kind === v, (v) => { SLOTS[sel] = { kind: v, over: {} }; save(); rebuild(sel); panel(); });
   chipRow("ears", [["pointy", "뾰족 귀"], ["flop", "늘어진 귀"], ["long", "긴 귀"], ["none", "귀 없음"]], (v) => p.ears === v, (v) => set({ ears: v }));
-  chipRow("tail", [["bushy", "큰 꼬리"], ["ball", "까만 공 꼬리"], ["puff", "작은 혹 꼬리"], ["none", "꼬리 없음"]], (v) => p.tail === v, (v) => set({ tail: v }));
-  chipRow("nose", [["dot", "점 코"], ["oval", "납작 코"], ["dash", "짧은 코"]], (v) => p.nose === v, (v) => set({ nose: v }));
-  chipRow("marks", [["stripes", "정수리 줄무늬"], ["brows", "눈썹 점"], ["blush", "볼터치"], ["bow", "리본"]], (v) => !!p[v], (v) => set({ [v]: !p[v] }));
+  chipRow("tail", [["big", "큰 꼬리"], ["ball", "공 꼬리"], ["puff", "작은 혹 꼬리"], ["none", "꼬리 없음"]], (v) => p.tail === v, (v) => set({ tail: v }));
+  chipRow("nose", [["dot", "점 코"], ["oval", "납작 코"], ["dash", "짧은 코"]], (v) => p.nose === v, (v) => set({ nose: v, ...NOSE_KINDS[v] }));
+  chipRow("marks", [["stripes", "정수리 줄무늬"], ["brows", "눈썹 점"], ["speck", "작은 점"], ["blush", "볼터치"], ["bow", "리본"]], (v) => !!p[v], (v) => set({ [v]: !p[v] }));
   swRow("cBody", BODY_SW, p.body, (c) => set({ body: c }));
   swRow("cEar", EAR_SW, p.ear, (c) => set({ ear: c }));
   swRow("cTail", EAR_SW, p.tailCol, (c) => set({ tailCol: c }));
   const bind = (id, val, fn) => { const el = $(id); el.value = val; el.oninput = () => { Object.assign(SLOTS[sel].over, fn(+el.value)); clearTimeout(bind.t); bind.t = setTimeout(() => { save(); rebuild(sel); }, 60); }; };
-  bind("eyeSize", o.eyeK ?? 1, (v) => ({ eyeK: v })); bind("eyeX", p.eyeX, (v) => ({ eyeX: v })); bind("eyeT", p.eyeY, (v) => ({ eyeY: v }));
+  bind("eyeSize", o.eyeK ?? 1, (v) => ({ eyeK: v })); bind("eyeX", p.eyeGap, (v) => ({ eyeGap: v })); bind("eyeT", p.eyeY, (v) => ({ eyeY: v }));
   bind("sag", p.wave, (v) => ({ wave: v })); bind("plump", p.bodyW, (v) => ({ plump: v })); bind("headK", o.headK ?? 1, (v) => ({ headK: v }));
 }
 $("resetBtn").onclick = () => { SLOTS[sel] = JSON.parse(JSON.stringify(SLOTS0[sel])); SLOTS[sel].kind = SLOTS0[sel].kind; save(); rebuild(sel); panel(); };
@@ -91,8 +92,8 @@ function frame(now) {
   critters.forEach((c, i) => c && c.animate(t, { speed: walking ? 1 : 0, phase: phase + i * 1.1 }));
   const s = SPOTS[sel]; ring.position.x = s[0]; ring.position.z = s[2]; ring.material.opacity = .55 + Math.sin(t * 3) * .25;
   if (CAM_OVR) { camera.position.set(...CAM_OVR.pos); camera.lookAt(...CAM_OVR.look); renderer.render(scene, camera); requestAnimationFrame(frame); return; }
-  const narrow = camera.aspect < 1, dist = narrow ? 14 : 10;   /* 좁은 화각으로 멀리서: 그림처럼 원근이 거의 없게 */
-  camera.position.set(0, narrow ? 1.5 : 1.25, dist); camera.lookAt(0, .5, -.15);
+  const narrow = camera.aspect < 1, dist = narrow ? 15 : 11;   /* 좁은 화각 · 눈높이에서: 그림처럼 원근이 거의 없게 */
+  camera.position.set(0, narrow ? .75 : .62, dist); camera.lookAt(0, narrow ? .62 : .52, -.15);
   renderer.render(scene, camera); requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
