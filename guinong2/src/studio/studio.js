@@ -6,8 +6,8 @@ const SPOTS = [[-1.18, 0, .1], [0, 0, .2], [1.22, 0, -.55]];
 const BODY_SW = ["#fffdf8", "#fcefcf", "#f9dcc8", "#f8e7a6", "#d9efdc", "#d7e8f5", "#e7ddf5", "#f3d1dc", "#c9a27e", "#d9d6d0", "#4a443e"];
 const EAR_SW = [null, "#2f2a25", "#8a6a4e", "#c9a27e", "#f3d1dc", "#fcefcf", "#d7e8f5", "#fffdf8"];
 let SLOTS = JSON.parse(JSON.stringify(SLOTS0));
-try { const s = JSON.parse(localStorage.getItem("g2.studio.v3") || "null"); if (Array.isArray(s) && s.length === 3) SLOTS = s; } catch (e) { /* 저장 공간을 못 쓰면 처음 값으로 */ }
-const save = () => { try { localStorage.setItem("g2.studio.v3", JSON.stringify(SLOTS)); } catch (e) { /* 무시 */ } };
+try { const s = JSON.parse(localStorage.getItem("g2.studio.v4") || "null"); if (Array.isArray(s) && s.length === 3) SLOTS = s; } catch (e) { /* 저장 공간을 못 쓰면 처음 값으로 */ }
+const save = () => { try { localStorage.setItem("g2.studio.v4", JSON.stringify(SLOTS)); } catch (e) { /* 무시 */ } };
 let sel = 0, view = "front", yaw = 0, CAM_OVR = null;
 const critters = [null, null, null];
 
@@ -73,7 +73,7 @@ function panel() {
   swRow("cTail", EAR_SW, p.tailCol, (c) => set({ tailCol: c }));
   const bind = (id, val, fn) => { const el = $(id); el.value = val; el.oninput = () => { Object.assign(SLOTS[sel].over, fn(+el.value)); clearTimeout(bind.t); bind.t = setTimeout(() => { save(); rebuild(sel); }, 60); }; };
   bind("eyeSize", o.eyeK ?? 1, (v) => ({ eyeK: v })); bind("eyeX", p.eyeGap, (v) => ({ eyeGap: v })); bind("eyeT", p.eyeY, (v) => ({ eyeY: v }));
-  bind("sag", p.wave, (v) => ({ wave: v })); bind("plump", p.bodyW, (v) => ({ plump: v })); bind("headK", o.headK ?? 1, (v) => ({ headK: v }));
+  bind("sag", p.wave, (v) => ({ wave: v })); bind("plump", p.bodyW, (v) => ({ plump: v })); bind("headK", o.headK ?? 1, (v) => ({ headK: v })); bind("armK", o.armK ?? 1, (v) => ({ armK: v }));
 }
 $("resetBtn").onclick = () => { SLOTS[sel] = JSON.parse(JSON.stringify(SLOTS0[sel])); SLOTS[sel].kind = SLOTS0[sel].kind; save(); rebuild(sel); panel(); };
 $("copyBtn").onclick = async () => { const txt = JSON.stringify(SLOTS, null, 1); try { await navigator.clipboard.writeText(txt); note("설정을 복사했어요"); } catch (e) { note("복사가 막혀 있어요. 콘솔의 G2S.dump()로 볼 수 있어요"); } };

@@ -4,12 +4,13 @@
    잰 방법: 그림을 캐릭터마다 잘라 먹 덩어리(눈 · 코 · 눈썹 · 줄무늬)의 중심 · 크기와, 가로 · 세로 줄마다 윤곽선 자리를 읽었어요.
    단위: 머리 반폭 = 1, 높이는 턱선 가운데(가장 낮은 곳) = 0. 그림 속 붓선 굵기 ≈ .06, 턱선은 조금 더 굵게(≈ .085).
    - 다람쥐: 머리 높이 1.29(위가 평평) · 세모 귀(바깥 선이 수직, 정수리 위로 .17) · 얼굴 중심이 왼쪽으로 −.12 · 눈 간격 ±.50 · 눈 높이 .50
-             코 (−.10, .275) · 줄무늬 3개(.78 ~ 1.29) · 오른쪽 눈 왼쪽 위 작은 먹 점 · 몸 반폭 .725 높이 .70 · 오른팔이 수평으로 꼬리까지(.36) · 큰 타원 꼬리
+             코 (−.10, .275) · 줄무늬 3개(.78 ~ 1.29) · 오른쪽 눈 왼쪽 위 작은 먹 점 · 몸 반폭 .725 높이 .70 · 큰 타원 꼬리
    - 강아지: 머리 높이 1.44(둥근 지붕) · 까만 귀(왼쪽 (−1.03, .85) 45° 처짐, 오른쪽 (.87, 1.0) 32° 처짐) · 눈 간격 ±.55 높이 .41/.48(고개 기울임)
              눈썹 점 (−.51, .73) (.49, .79) · 납작한 코 (.04, .27) · 몸 반폭 .70 높이 .80 · 옆구리 아래 까만 공 꼬리
    - 토끼:   머리 높이 1.34(공) · 가운데 선을 함께 쓰는 긴 귀 두 개(폭 .23, 정수리 위로 .72) · 눈 높이 .44/.51 · 작은 코 (−.02, .19)
-             붓선으로만 그린 리본 · 몸 반폭 .64 높이 .80 · 팔 없음 · 옆구리 작은 혹 꼬리
+             붓선으로만 그린 리본 · 몸 반폭 .64 높이 .80 · 옆구리 작은 혹 꼬리
    - 공통: 입 대신 턱선(가운데가 가장 낮은 얕은 U, 붓 흔들림) · 옆선이 곧고 바닥이 평평한 네모 몸 · 바닥 모서리 작은 발
+   - 팔: 그림 속 좌우 길이 차이는 의도가 아니래요(2026-11-29) → 세 친구 모두 같은 비율 · 좌우 대칭(ARMS). 팔 길이는 꾸미기로(armK)
    얼굴은 원작 그림 · 스캔 없이 코드로 붓 먹 점을 찍어요. */
 const FACE_SPAN_X = 3, FACE_SPAN_T = 1.9;
 const HEAD_PROF = {   // [반지름, 높이] 정수리 → 턱 (그림 실측, 높이는 이 프로필의 정수리 높이로 나눠 headH 배율)
@@ -27,15 +28,16 @@ const CRIT_BASE = {
   brows: false, browCX: 0, browGap: .5, browY: .76, browTilt: 0, stripes: false, speck: false, blush: false, bow: false,
   ears: "none", earK: 1, tail: "none", tailSide: 1, tailSize: 1, arms: null, armK: 1,
 };
+const ARMS = [[.72, .27], [.72, .27]];   // [아래에서 바깥으로 기운 각, 길이] 왼팔 · 오른팔 (세 친구 모두 같게 · 좌우 대칭)
 const CRIT_PRESETS = {
   squirrel: { name: "다람쥐", head: "mochi", headH: 1.29, bodyW: .725, bodyH: .7, eyeCX: -.12, eyeGap: .5, eyeY: .5, eyeTilt: .01, eyeR: .097,
     noseX: -.1, noseY: .275, noseRX: .071, noseRY: .062, stripes: true, speck: true, ears: "pointy", tail: "big",
-    arms: [[.85, .21], [1.6, .36, .62]] },
+    arms: ARMS },
   puppy: { name: "강아지", head: "dome", headH: 1.44, bodyW: .7, bodyH: .8, eyeCX: -.01, eyeGap: .55, eyeY: .445, eyeTilt: .07, eyeR: .097,
     nose: "oval", noseX: .04, noseY: .27, noseRX: .093, noseRY: .067, brows: true, browCX: -.01, browGap: .5, browY: .76, browTilt: .06,
-    ears: "flop", ear: "#1b1815", tail: "ball", tailCol: "#1b1815", arms: [[.8, .3], [1.3, .14]] },
+    ears: "flop", ear: "#1b1815", tail: "ball", tailCol: "#1b1815", arms: ARMS },
   bunny: { name: "토끼", head: "round", headH: 1.34, bodyW: .64, bodyH: .8, bodyD: .54, eyeCX: -.03, eyeGap: .53, eyeY: .475, eyeTilt: .07, eyeR: .102,
-    nose: "dash", noseX: -.02, noseY: .19, noseRX: .062, noseRY: .064, noseRot: -.4, ears: "long", earK: 1.22, tail: "puff", bow: true, arms: null },
+    nose: "dash", noseX: -.02, noseY: .19, noseRX: .062, noseRY: .064, noseRot: -.4, ears: "long", earK: 1.22, tail: "puff", bow: true, arms: ARMS },
 };
 const NOSE_KINDS = { dot: { noseRX: .07, noseRY: .064, noseRot: 0 }, oval: { noseRX: .093, noseRY: .066, noseRot: 0 }, dash: { noseRX: .056, noseRY: .058, noseRot: -.4 } };
 const critParams = (kind, over = {}) => ({ ...CRIT_BASE, ...(CRIT_PRESETS[kind] || {}), ...over });
@@ -44,13 +46,13 @@ const critParams = (kind, over = {}) => ({ ...CRIT_BASE, ...(CRIT_PRESETS[kind] 
 function inkMaterial(color, thickness) {
   return new THREE.ShaderMaterial({
     side: THREE.BackSide, toneMapped: false, uniforms: { color: { value: col(color) }, thickness: { value: thickness } },
-    vertexShader: `uniform float thickness;
+    vertexShader: `uniform float thickness; attribute float inkK;
       float h3(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
       float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
         return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
                    mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
       void main(){ vec3 n = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.);
-        mv.xyz += n * thickness * (.78 + .44 * n3(position * 6.)); gl_Position = projectionMatrix * mv; }`,
+        mv.xyz += n * thickness * inkK * (.78 + .44 * n3(position * 6.)); gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform vec3 color;\nvoid main(){ gl_FragColor = vec4(color, 1.);\n#include <colorspace_fragment>\n}`,
   });
 }
@@ -142,7 +144,8 @@ function makeCritter(params) {
   const inkFill = () => { const m = new THREE.MeshBasicMaterial({ color: col(p.ink), toneMapped: false }); m.userData.base = m.color.clone(); mats.push(m); return m; };
   const root = new THREE.Group(), puppet = new THREE.Group(), model = new THREE.Group();
   root.add(puppet); puppet.add(model); model.scale.setScalar(p.unit); model.position.y = (p.bodyH + p.line + .02) * p.unit;   // 바닥 먹선이 땅에 묻히지 않게
-  const part = (geo, parent, pos, m, outline = true) => { if (!geo.attributes.color) softShade(geo); const mesh = new THREE.Mesh(geo, m); mesh.position.set(...pos); mesh.castShadow = true; if (outline) mesh.add(new THREE.Mesh(geo, ink)); parent.add(mesh); return mesh; };
+  const part = (geo, parent, pos, m, outline = true) => { if (!geo.attributes.color) softShade(geo); if (!geo.attributes.inkK) geo.setAttribute("inkK", new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count).fill(1), 1)); const mesh = new THREE.Mesh(geo, m); mesh.position.set(...pos); mesh.castShadow = true; if (outline) mesh.add(new THREE.Mesh(geo, ink)); parent.add(mesh); return mesh; };
+  const tag = (m) => { m.userData.attached = true; return m; };
   const hh = p.headH, bodyCol = p.body, inkLine = (pts, r, taper = 10) => { const m = new THREE.Mesh(tubeAlong(new THREE.CatmullRomCurve3(pts), (u) => r * (.86 + .14 * Math.sin(u * 19)) * Math.min(1, u * taper + .25, (1 - u) * taper + .25), Math.max(24, pts.length * 4), 8), inkFill()); model.add(m); return m; };
 
   // 머리: 그림에서 잰 옆 윤곽(가운데가 가장 낮은 얕은 U 턱)을 돌려 깎음. wave는 턱 가운데를 더 처지게(꾸미기)
@@ -155,10 +158,10 @@ function makeCritter(params) {
   part(head, model, [0, 0, 0], faceMat);
 
   // 몸: 옆선이 곧고 바닥이 평평한 네모 (위는 머리 속에 묻힘)
-  const bh = p.bodyH, bodyProf = smoothProf([[0, .4], [.55, .385], [.86, .29], [.975, .12], [1, -.05], [1, -bh + .13], [.99, -bh + .05], [.95, -bh + .008], [.62, -bh], [0, -bh]], .015);
+  const BN = 2.8, bh = p.bodyH, bodyProf = smoothProf([[0, .4], [.55, .385], [.86, .29], [.975, .12], [1, -.05], [1, -bh + .17], [.985, -bh + .07], [.945, -bh + .015], [.6, -bh], [0, -bh]], .015);
   bodyProf[0][0] = 0; bodyProf[bodyProf.length - 1][0] = 0;
-  part(shellGeo(bodyProf, { sx: p.bodyW, sz: p.bodyD, n: 3.4, NC: 72 }), model, [0, 0, 0], mat(bodyCol));
-  const zf = (x) => p.bodyD * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, Math.abs(x) / p.bodyW), 3.4)), 1 / 3.4);   // 몸 앞면의 z
+  part(shellGeo(bodyProf, { sx: p.bodyW, sz: p.bodyD, n: BN, NC: 80 }), model, [0, 0, 0], mat(bodyCol));
+  const zf = (x) => p.bodyD * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, Math.abs(x) / p.bodyW), BN)), 1 / BN);   // 몸 앞면의 z
 
   // 턱선: 정면에서 본 머리 아래 윤곽(x마다 가장 낮은 점)을 따라 몸 앞면에 굵은 먹선. 입 · 볼 역할
   {
@@ -180,16 +183,16 @@ function makeCritter(params) {
   }
 
   // 발: 바닥 모서리에서 살짝 비어져 나온 작은 덩이 (그림의 모서리 꺾임)
-  const footGeo = new THREE.SphereGeometry(1, 18, 12); footGeo.scale(.1, .066, .1);
-  const feet = [-1, 1].map((s) => part(footGeo.clone(), model, [s * (p.bodyW - .035), -bh + .052, p.bodyD * .42], mat(bodyCol)));
+  const footGeo = new THREE.SphereGeometry(1, 20, 14); footGeo.scale(.11, .055, .11);
+  const feet = [-1, 1].map((s) => tag(part(footGeo.clone(), model, [s * (p.bodyW - .08), -bh + .042, p.bodyD * .44], mat(bodyCol))));
 
   // 팔: 턱 바로 밑 옆구리에서 비죽 나온 뭉툭이. [아래에서 바깥으로 기운 각, 길이]
   const arms = [];
   if (p.arms) [-1, 1].forEach((s, k) => {
-    const [ang, len, thin] = p.arms[k], L = len * p.armK, R0 = .085 * Math.min(1.15, .75 + len) * (thin || 1);
+    const [ang, len] = p.arms[k], L = len * p.armK, R0 = .088;
     const geo = lathe([[0, -L], [R0 * .45, -L + .01], [R0 * .78, -L + .045], [R0, -L * .55], [R0 * 1.02, -.02], [R0 * .9, .04], [0, .06]], 20); geo.scale(1, 1, .82);
-    const joint = new THREE.Group(); joint.position.set(s * (p.bodyW - .06), -.085, .04); joint.rotation.z = s * ang; model.add(joint);
-    part(geo, joint, [0, 0, 0], mat(bodyCol)); arms.push({ joint, side: s, ang });
+    const joint = new THREE.Group(); joint.position.set(s * (p.bodyW - .05), -.09, .07); joint.rotation.set(-.38, 0, s * ang); model.add(joint);
+    tag(part(geo, joint, [0, 0, 0], mat(bodyCol))); arms.push({ joint, side: s, ang });
   });
 
   // 귀
@@ -199,30 +202,30 @@ function makeCritter(params) {
       const pts = [[.8, hh - .34], [.8, hh - .06], [.785, hh + .06 * ek], [.74, hh + .12 * ek], [.69, hh + .11 * ek], [.6, hh + .05 * ek], [.45, hh - .04], [.48, hh - .34]];
       const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(s * x, y)));
       const geo = new THREE.ExtrudeGeometry(sh, { depth: .05, bevelEnabled: true, bevelThickness: .045, bevelSize: .03, bevelSegments: 4, curveSegments: 8 });
-      geo.translate(0, 0, -.025); smoothNormals(geo); part(geo, model, [0, 0, -.02], mat(earCol));
+      geo.translate(0, 0, -.025); smoothNormals(geo); tag(part(geo, model, [0, 0, -.02], mat(earCol)));
     }
   } else if (p.ears === "flop") {   // 까만 늘어진 귀: 왼쪽 (−1.03, .85) 45°, 오른쪽 (.87, 1.0) −32° (머리 높이 1.44 기준)
     const k = hh / 1.44;
     [[-1.05, .78 * k, .27, .13, .82], [.88, .98 * k, .21, .118, -.56]].forEach(([x, y, a, b, rot]) => {
-      const g2 = new THREE.SphereGeometry(1, 26, 18); g2.scale(a * ek, b * ek, .075);
-      const ear = part(g2, model, [x, y, .02], mat(earCol)); ear.rotation.z = rot;
+      const g2 = new THREE.SphereGeometry(1, 26, 18); g2.scale(a * ek, b * ek, .1);
+      const ear = tag(part(g2, model, [x * 1.05, y, -.03], mat(earCol))); ear.rotation.set(0, -Math.sign(x) * .45, rot, "YXZ");
     });
   } else if (p.ears === "long") {   // 가운데 선을 함께 쓰는 긴 귀 두 개 (폭 .23, 정수리 위로 .72)
     const geo = lathe([[0, -.47], [.07, -.45], [.105, -.34], [.115, -.1], [.112, .14], [.096, .3], [.06, .39], [0, .42]], 22); geo.scale(1, ek, .62);
-    [[-.215, .1], [.05, -.06]].forEach(([x, rot]) => { const ear = part(geo.clone(), model, [x, hh + .3 * ek, -.04], mat(earCol)); ear.rotation.z = rot; });
+    [[-.215, .1], [.05, -.06]].forEach(([x, rot]) => { const ear = tag(part(geo.clone(), model, [x, hh + .3 * ek, -.04], mat(earCol))); ear.rotation.z = rot; });
   }
 
   // 꼬리
   let tail = null; const tailCol = p.tailCol || bodyCol, ts = p.tailSize, side = p.tailSide;
   if (p.tail === "big") {   // 몸 옆 큰 타원 꼬리 (그림: 가로 .68 · 세로 .95, 중심 x 1.08 · y −.08). 몸 뒤에 있어 몸 옆선에 가려요
     tail = new THREE.Group(); tail.position.set(side * (p.bodyW + .37 * ts), .03, -.22); model.add(tail);
-    const g2 = new THREE.SphereGeometry(1, 30, 22); g2.scale(.36 * ts, .5 * ts, .22 * ts); const m = part(g2, tail, [0, 0, 0], mat(tailCol)); m.rotation.z = -side * .14;
+    const g2 = new THREE.SphereGeometry(1, 30, 22); g2.scale(.36 * ts, .5 * ts, .22 * ts); const m = tag(part(g2, tail, [0, 0, 0], mat(tailCol))); m.rotation.z = -side * .14;
   } else if (p.tail === "ball") {   // 옆구리 아래 까만 공
     tail = new THREE.Group(); tail.position.set(side * (p.bodyW + .1), -bh * .74, -.02); model.add(tail);
-    part(new THREE.SphereGeometry(.085 * ts, 18, 14), tail, [0, 0, 0], mat(tailCol));
+    tag(part(new THREE.SphereGeometry(.085 * ts, 18, 14), tail, [0, 0, 0], mat(tailCol)));
   } else if (p.tail === "puff") {   // 옆구리 작은 혹
     tail = new THREE.Group(); tail.position.set(side * (p.bodyW + .05), -bh * .62, -.06); model.add(tail);
-    const g2 = new THREE.SphereGeometry(1, 18, 14); g2.scale(.075 * ts, .1 * ts, .08 * ts); part(g2, tail, [0, 0, 0], mat(tailCol));
+    const g2 = new THREE.SphereGeometry(1, 18, 14); g2.scale(.075 * ts, .1 * ts, .08 * ts); tag(part(g2, tail, [0, 0, 0], mat(tailCol)));
   }
   // 리본: 그림처럼 붓선으로만 (고리 둘 · 매듭 · 끈 둘). 색을 고르면 고리를 그 색으로 채워요
   if (p.bow) {
@@ -234,12 +237,24 @@ function makeCritter(params) {
     if (p.bowCol) for (const [cx, cy, rot] of [[-.2, -.075, -.2], [.18, -.085, .22]]) { const s2 = new THREE.Shape(); s2.absellipse(0, 0, .16, .058, 0, Math.PI * 2); const m = new THREE.Mesh(new THREE.ShapeGeometry(s2, 24), mat(p.bowCol)); m.position.copy(onBody(cx, cy)); m.position.z -= .006; m.rotation.z = rot; model.add(m); }
   }
 
+  // 붙은 부품(귀 · 팔 · 발 · 꼬리)은 머리 · 몸 속에 묻힌 부분의 먹선을 꺼요 → 이음매에서 선이 삐져나오지 않고 밖으로 나온 윤곽만 남아요
+  {
+    const headSD = (x, y, z) => { const yy = clamp(y, 0, hh), d = Math.hypot(x, z / p.depth) - rAt(yy); return Math.max(d, y - hh, -y - .02); };
+    const bodySD = (x, y, z) => { const q = Math.pow(Math.abs(x) / p.bodyW, BN) + Math.pow(Math.abs(z) / p.bodyD, BN); return Math.max((Math.pow(q, 1 / BN) - 1) * Math.min(p.bodyW, p.bodyD), -bh - y, y - .4); };
+    model.updateMatrixWorld(true); const inv = model.matrixWorld.clone().invert(), v = new THREE.Vector3();
+    const attached = []; model.traverse((o) => { if (o.isMesh && o.userData.attached) attached.push(o); });
+    for (const m of attached) {
+      const M = inv.clone().multiply(m.matrixWorld), pos = m.geometry.attributes.position, kk = m.geometry.attributes.inkK;
+      for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(M); kk.setX(i, smooth(0, .05, Math.min(headSD(v.x, v.y, v.z), bodySD(v.x, v.y, v.z)))); }
+      kk.needsUpdate = true;
+    }
+  }
   const height = (hh + p.bodyH + (p.ears === "long" ? .75 : p.ears === "pointy" ? .17 : 0)) * p.unit;
   function animate(time, { speed = 0, phase = 0 } = {}) {
     const swing = Math.sin(phase), breathe = Math.sin(time * 2.2) * (1 - speed), st = 1 + (1 - Math.abs(swing)) * .04 * speed + breathe * .012;
     puppet.position.y = Math.abs(swing) * .1 * p.unit * speed; puppet.scale.set(1 / st, st, 1 / st); puppet.rotation.z = swing * .06 * speed;
-    feet[0].position.z = p.bodyD * .42 + swing * .14 * speed; feet[1].position.z = p.bodyD * .42 - swing * .14 * speed;
-    for (const a of arms) { a.joint.rotation.x = swing * .55 * speed * a.side; a.joint.rotation.z = a.side * (a.ang + Math.sin(time * 2.2) * .03 * (1 - speed)); }
+    feet[0].position.z = p.bodyD * .44 + swing * .14 * speed; feet[1].position.z = p.bodyD * .44 - swing * .14 * speed;
+    for (const a of arms) { a.joint.rotation.x = -.38 + swing * .55 * speed * a.side; a.joint.rotation.z = a.side * (a.ang + Math.sin(time * 2.2) * .03 * (1 - speed)); }
     if (tail) tail.rotation.y = Math.sin(time * 3.1) * (.04 + .12 * speed);
     faceMat.map = !p.noBlink && (time + (p.blinkSeed || 0)) % 3.7 > 3.56 ? faceTex.blink : faceTex.open;
   }
