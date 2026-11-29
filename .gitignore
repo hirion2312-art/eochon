@@ -11,3 +11,6 @@ node_modules/
 # 원본 에셋 묶음 · 기획 PDF (저장소에는 고른 것만 a/rest/에)
 restaurant-assets-*.zip
 *.pdf
+
+# 귀농생활2 빌드 결과물 (guinong2/tools/build.py)
+guinong2/dist/

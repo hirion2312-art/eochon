@@ -1,0 +1,63 @@
+# 귀농생활2
+
+어촌생활을 토대로 새로 만드는 **힐링 시뮬레이션 멀티플레이 게임**이에요. 지금은 맵의 「터」를 잡는 단계예요.
+
+- 맵 기획: 징검다리 군도(시안 D 2차안). 기획 지도는 https://claude.ai/artifact/DtJoFh7LYty2mou4CDNNdC
+- 지금 화면(아티팩트): https://claude.ai/artifact/B7SFtPAtCKbW867r5aYJc9 — 고친 뒤 `dist/index.html`을 같은 주소에 다시 게시해요
+- 준비 노트: [`../GUINONG2.md`](../GUINONG2.md)
+- 바뀐 것: [`CHANGELOG.md`](CHANGELOG.md)
+
+## 폴더
+
+| 경로 | 하는 일 |
+|---|---|
+| `src/index.html` | 화면 틀. `/*@@CSS@@*/` · `/*@@JS@@*/` 자리에 빌드가 끼워 넣어요 |
+| `src/style.css` | 화면(HUD) 모양 |
+| `src/js/*.js` | 게임 코드. **이름 순서대로 이어 붙여** 모듈 스크립트 하나가 돼요. 파일끼리 맨 위 이름을 그대로 같이 써요 |
+| `tools/build.py` | `dist/index.html` 한 장으로 합치기 (결과물은 커밋하지 않아요) |
+| `tools/shot.js` | Playwright로 섬마다 · 위에서 · 정면 · 들어오는 길 스크린샷 |
+
+### js 파일 순서
+
+| 파일 | 내용 |
+|---|---|
+| `00_core.js` | three.js 불러오기, 단위(`U` = 지도 1칸 1.5m), 노이즈 · 곡선 · 거리장 도구 |
+| `10_data.js` | 기획 지도 데이터 그대로: 섬 · 산 · 길 · 철길 · 건물 터 35곳(`B`) · 집터 |
+| `20_terrain.js` | 해안 거리장(`SD`) → 기본 높이(`HB`) → 터 다지기 스탬프(`FW` · `FT`) → 최종 높이(`HF`) → 재질 섞기 셰이더 · 지형 메시 |
+| `30_water_sky.js` | 바다 셰이더(깊이 · 물거품 띠 · 반사), 하늘 · 별 · 구름, 시간대 색(`TOD`, 실제 한국 시각) |
+| `40_paths.js` | 길 · 다리(상판 · 난간 · 교각 저절로) · 바다열차 순환선(고가) · 부두 · 방파제 |
+| `50_plots.js` | 건물 터: 다진 흙 + 말뚝 · 줄 · 깃발 + 번호 팻말(가까운 길을 바라봄), 광장, 연못, 집터 12칸 |
+| `60_nature.js` | 나무 5종 · 풀 · 꽃 · 바위 (InstancedMesh, 바람 셰이더) |
+| `70_view.js` | 궤도 카메라 · 조작 · 섬 단추 · 「들어오는 길」(기사님 트럭 자리 장면) |
+| `90_main.js` | 렌더러 · 시간 적용 · 이름표 · 시작 순서 |
+
+## 빌드 · 확인
+
+배포용(three.js를 CDN에서):
+
+```bash
+python3 guinong2/tools/build.py
+```
+
+네트워크가 막힌 곳에서 시험(npm의 three 패키지 폴더를 넘겨요):
+
+```bash
+python3 guinong2/tools/build.py --local <three 패키지 폴더>
+```
+
+```bash
+cd guinong2/dist && python3 -m http.server 8790
+```
+
+```bash
+node guinong2/tools/shot.js <출력 폴더> 10.5
+```
+
+- 브라우저 콘솔의 `G2`로 카메라 · 시각을 바꿀 수 있어요: `G2.setHour(18.5)`, `G2.goTo(G2.PRESETS[1])`, `G2.startDrive()`.
+
+## 정한 것
+
+- 멀티플레이로 만들어요(서버 연결은 어촌생활의 `window.claude.use("db" | "user" | "room")` 방식을 이어 쓸 예정).
+- 시작 흐름: 역에 내림 → 기사님 트럭으로 섬 전경 → 주택가 판자집 → 집을 점점 늘림.
+- 건물은 하나씩 따로 지어요. 지금은 터(평평한 흙바닥 · 말뚝 · 팻말)만 있어요.
+- three.js는 `0.160.0`(ES 모듈 + importmap).
