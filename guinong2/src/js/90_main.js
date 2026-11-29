@@ -6,12 +6,12 @@ const FRIENDS = [];
 function spawnFriends(scene) {
   const me = LOTS.find((l) => l.mine); if (!me) return;
   const nr = nearestRoad(me.x, me.z), L = Math.hypot(nr.p[0] - me.x, nr.p[1] - me.z) || 1, dx = (nr.p[0] - me.x) / L, dz = (nr.p[1] - me.z) / L;
-  const cx = me.x + dx * (me.d / 2 + 2.4), cz = me.z + dz * (me.d / 2 + 2.4), px = dz, pz = -dx;   // 팻말 앞(길 쪽) · 카메라에서 보면 왼쪽부터 다람쥐 · 강아지 · 토끼
-  ["squirrel", "puppy", "bunny"].forEach((k, i) => {
-    const c = makeCritter(critParams(k, { unit: .46, outline: .022, blinkSeed: i * 1.3 })), o = (i - 1) * 1.6, x = cx + px * o, z = cz + pz * o;
-    c.root.position.set(x, groundAt(x, z), z); c.root.rotation.y = Math.atan2(dx, dz) + (i - 1) * .22; scene.add(c.root); FRIENDS.push(c);
+  const cx = me.x + dx * (me.d / 2 + 2.4), cz = me.z + dz * (me.d / 2 + 2.4), px = dz, pz = -dx;   // 팻말 앞(길 쪽) · 카메라에서 보면 왼쪽부터 다람쥐 · 강아지
+  ["squirrel", "puppy"].forEach((k, i) => {
+    const c = makeCritter(critParams(k, { unit: .46, outline: .022, blinkSeed: i * 1.3 })), o = (i - .5) * 1.7, x = cx + px * o, z = cz + pz * o;
+    c.root.position.set(x, groundAt(x, z), z); c.root.rotation.y = Math.atan2(dx, dz) + (i - .5) * .3; scene.add(c.root); FRIENDS.push(c);
   });
-  PRESETS.push({ id: "friends", name: "세 친구", x: cx + dx * .6, z: cz + dz * .6, dist: 7.5, pitch: .16, yaw: Math.atan2(dx, dz) });
+  PRESETS.push({ id: "friends", name: "두 친구", x: cx + dx * .6, z: cz + dz * .6, dist: 7.5, pitch: .16, yaw: Math.atan2(dx, dz) });
 }
 function hud() {
   const bar = $("isleBar");

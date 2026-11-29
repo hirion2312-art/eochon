@@ -7,10 +7,10 @@
 </style>
 <div id="studio">
   <div id="stage">
-    <canvas id="gl" aria-label="캐릭터 세 친구 3D 화면"></canvas>
+    <canvas id="gl" aria-label="캐릭터 두 친구 3D 화면"></canvas>
     <header id="card">
       <p class="eyebrow">귀농생활2 · 캐릭터 공방 <span id="ver"></span></p>
-      <h1>세 친구 다듬기</h1>
+      <h1>두 친구 꾸미기</h1>
       <p>캐릭터를 눌러 고르고, 오른쪽에서 바꿔 봐요.</p>
     </header>
     <figure id="ref" hidden><img alt="처음 그린 캐릭터 그림: 다람쥐 · 강아지 · 토끼" src="@@REF@@"><figcaption>처음 그림</figcaption></figure>
@@ -24,6 +24,7 @@
   <aside id="panel" aria-label="꾸미기">
     <div class="who"><span id="whoDot"></span><b id="whoName">다람쥐</b><small>을(를) 꾸미는 중</small></div>
     <section><h2>동물</h2><div class="chips" id="kind"></div></section>
+    <section><h2>머리 모양</h2><div class="chips" id="head"></div></section>
     <section><h2>귀 · 꼬리</h2><div class="chips" id="ears"></div><div class="chips" id="tail"></div></section>
     <section><h2>색</h2>
       <p class="lab">몸</p><div class="sw" id="cBody"></div>
@@ -42,6 +43,8 @@
       <label class="sl">몸 통통함 <input type="range" id="plump" min="0.55" max="0.9" step="0.005"></label>
       <label class="sl">머리 높이 <input type="range" id="headK" min="0.85" max="1.15" step="0.005"></label>
       <label class="sl">팔 길이 <input type="range" id="armK" min="0.6" max="1.5" step="0.01"></label>
+      <label class="sl">다리 길이 <input type="range" id="legK" min="0.5" max="1.8" step="0.01"></label>
+      <label class="sl">몸 높이 <input type="range" id="bodyHk" min="0.6" max="1.0" step="0.005"></label>
     </section>
     <div class="foot"><button type="button" id="resetBtn">이 친구 처음대로</button><button type="button" id="copyBtn">설정 복사</button></div>
   </aside>

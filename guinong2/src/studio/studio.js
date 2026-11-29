@@ -1,15 +1,16 @@
 /* ===================== 캐릭터 공방 =====================
-   세 친구(다람쥐 · 강아지 · 토끼)를 그림처럼 나란히 세워 두고, 고른 친구의 귀 · 꼬리 · 색 · 얼굴 · 무늬를 바꿔 봐요.
+   두 친구(다람쥐 · 강아지)를 나란히 세워 두고, 고른 친구의 머리 모양 · 귀 · 꼬리 · 색 · 얼굴 · 무늬 · 몸 · 팔 · 다리를 바꿔 봐요.
+   몸 비율은 강아지가 바탕(CRIT_BASE)이라 둘이 같은 몸이고, 종류는 머리 · 귀 · 꼬리 · 얼굴만 달라요.
    바꾼 값은 이 브라우저에만 저장돼요(localStorage). 「설정 복사」로 값을 꺼낼 수 있어요. */
-const SLOTS0 = [{ kind: "squirrel", over: {} }, { kind: "puppy", over: {} }, { kind: "bunny", over: {} }];
-const SPOTS = [[-1.18, 0, .1], [0, 0, .2], [1.22, 0, -.55]];
+const SLOTS0 = [{ kind: "squirrel", over: {} }, { kind: "puppy", over: {} }];
+const SPOTS = [[-.72, 0, .1], [.72, 0, .1]];
 const BODY_SW = ["#fffdf8", "#fcefcf", "#f9dcc8", "#f8e7a6", "#d9efdc", "#d7e8f5", "#e7ddf5", "#f3d1dc", "#c9a27e", "#d9d6d0", "#4a443e"];
 const EAR_SW = [null, "#2f2a25", "#8a6a4e", "#c9a27e", "#f3d1dc", "#fcefcf", "#d7e8f5", "#fffdf8"];
 let SLOTS = JSON.parse(JSON.stringify(SLOTS0));
-try { const s = JSON.parse(localStorage.getItem("g2.studio.v4") || "null"); if (Array.isArray(s) && s.length === 3) SLOTS = s; } catch (e) { /* 저장 공간을 못 쓰면 처음 값으로 */ }
-const save = () => { try { localStorage.setItem("g2.studio.v4", JSON.stringify(SLOTS)); } catch (e) { /* 무시 */ } };
+try { const s = JSON.parse(localStorage.getItem("g2.studio.v5") || "null"); if (Array.isArray(s) && s.length === SLOTS0.length) SLOTS = s; } catch (e) { /* 저장 공간을 못 쓰면 처음 값으로 */ }
+const save = () => { try { localStorage.setItem("g2.studio.v5", JSON.stringify(SLOTS)); } catch (e) { /* 무시 */ } };
 let sel = 0, view = "front", yaw = 0, CAM_OVR = null;
-const critters = [null, null, null];
+const critters = SLOTS0.map(() => null);
 
 function paramsOf(i) {
   const s = SLOTS[i], base = critParams(s.kind), o = s.over;
@@ -37,7 +38,7 @@ function rebuild(i) {
   const c = makeCritter(paramsOf(i)); c.root.position.set(...SPOTS[i]); c.root.userData.slot = i; c.root.traverse((o) => { o.userData.slot = i; });
   stage.add(c.root); critters[i] = c;
 }
-for (let i = 0; i < 3; i++) rebuild(i);
+for (let i = 0; i < SLOTS.length; i++) rebuild(i);
 
 /* ---------- 조작 ---------- */
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
@@ -62,8 +63,9 @@ function set(kv) { Object.assign(SLOTS[sel].over, kv); save(); rebuild(sel); pan
 function select(i) { sel = i; panel(); }
 function panel() {
   const p = paramsOf(sel), o = SLOTS[sel].over;
-  $("whoName").textContent = p.name || "친구"; $("whoDot").style.background = ["#b7802a", "#2f2a25", "#e98a8a"][sel];
-  chipRow("kind", [["squirrel", "다람쥐"], ["puppy", "강아지"], ["bunny", "토끼"]], (v) => SLOTS[sel].kind === v, (v) => { SLOTS[sel] = { kind: v, over: {} }; save(); rebuild(sel); panel(); });
+  $("whoName").textContent = p.name || "친구"; $("whoDot").style.background = ["#b7802a", "#2f2a25"][sel];
+  chipRow("head", [["mochi", "찹쌀떡"], ["dome", "둥근 지붕"], ["round", "동글"]], (v) => p.head === v, (v) => set({ head: v }));
+  chipRow("kind", [["squirrel", "다람쥐"], ["puppy", "강아지"]], (v) => SLOTS[sel].kind === v, (v) => { SLOTS[sel] = { kind: v, over: {} }; save(); rebuild(sel); panel(); });
   chipRow("ears", [["pointy", "뾰족 귀"], ["flop", "늘어진 귀"], ["long", "긴 귀"], ["none", "귀 없음"]], (v) => p.ears === v, (v) => set({ ears: v }));
   chipRow("tail", [["big", "큰 꼬리"], ["ball", "공 꼬리"], ["puff", "작은 혹 꼬리"], ["none", "꼬리 없음"]], (v) => p.tail === v, (v) => set({ tail: v }));
   chipRow("nose", [["dot", "점 코"], ["oval", "납작 코"], ["dash", "짧은 코"]], (v) => p.nose === v, (v) => set({ nose: v, ...NOSE_KINDS[v] }));
@@ -73,7 +75,7 @@ function panel() {
   swRow("cTail", EAR_SW, p.tailCol, (c) => set({ tailCol: c }));
   const bind = (id, val, fn) => { const el = $(id); el.value = val; el.oninput = () => { Object.assign(SLOTS[sel].over, fn(+el.value)); clearTimeout(bind.t); bind.t = setTimeout(() => { save(); rebuild(sel); }, 60); }; };
   bind("eyeSize", o.eyeK ?? 1, (v) => ({ eyeK: v })); bind("eyeX", p.eyeGap, (v) => ({ eyeGap: v })); bind("eyeT", p.eyeY, (v) => ({ eyeY: v }));
-  bind("sag", p.wave, (v) => ({ wave: v })); bind("plump", p.bodyW, (v) => ({ plump: v })); bind("headK", o.headK ?? 1, (v) => ({ headK: v })); bind("armK", o.armK ?? 1, (v) => ({ armK: v }));
+  bind("sag", p.wave, (v) => ({ wave: v })); bind("plump", p.bodyW, (v) => ({ plump: v })); bind("headK", o.headK ?? 1, (v) => ({ headK: v })); bind("armK", o.armK ?? 1, (v) => ({ armK: v })); bind("legK", o.legK ?? 1, (v) => ({ legK: v })); bind("bodyHk", p.bodyH, (v) => ({ bodyH: v }));
 }
 $("resetBtn").onclick = () => { SLOTS[sel] = JSON.parse(JSON.stringify(SLOTS0[sel])); SLOTS[sel].kind = SLOTS0[sel].kind; save(); rebuild(sel); panel(); };
 $("copyBtn").onclick = async () => { const txt = JSON.stringify(SLOTS, null, 1); try { await navigator.clipboard.writeText(txt); note("설정을 복사했어요"); } catch (e) { note("복사가 막혀 있어요. 콘솔의 G2S.dump()로 볼 수 있어요"); } };

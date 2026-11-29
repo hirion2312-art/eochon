@@ -7,10 +7,11 @@
              코 (−.10, .275) · 줄무늬 3개(.78 ~ 1.29) · 오른쪽 눈 왼쪽 위 작은 먹 점 · 몸 반폭 .725 높이 .70 · 큰 타원 꼬리
    - 강아지: 머리 높이 1.44(둥근 지붕) · 까만 귀(왼쪽 (−1.03, .85) 45° 처짐, 오른쪽 (.87, 1.0) 32° 처짐) · 눈 간격 ±.55 높이 .41/.48(고개 기울임)
              눈썹 점 (−.51, .73) (.49, .79) · 납작한 코 (.04, .27) · 몸 반폭 .70 높이 .80 · 옆구리 아래 까만 공 꼬리
-   - 토끼:   머리 높이 1.34(공) · 가운데 선을 함께 쓰는 긴 귀 두 개(폭 .23, 정수리 위로 .72) · 눈 높이 .44/.51 · 작은 코 (−.02, .19)
-             붓선으로만 그린 리본 · 몸 반폭 .64 높이 .80 · 옆구리 작은 혹 꼬리
+   - (토끼는 2026-11-29 사용자 요청으로 뺐어요. 긴 귀 · 리본은 꾸미기 부품으로 남겨 둬요)
    - 공통: 입 대신 턱선(가운데가 가장 낮은 얕은 U, 붓 흔들림) · 옆선이 곧고 바닥이 평평한 네모 몸 · 바닥 모서리 작은 발
-   - 팔: 그림 속 좌우 길이 차이는 의도가 아니래요(2026-11-29) → 세 친구 모두 같은 비율 · 좌우 대칭(ARMS). 팔 길이는 꾸미기로(armK)
+   - 팔: 그림 속 좌우 길이 차이는 의도가 아니래요(2026-11-29) → 모두 같은 비율 · 좌우 대칭(CRIT_BASE.arms). 팔 길이는 꾸미기로(armK)
+   - 몸 비율: 강아지 몸(머리 높이 1.44 · 몸 반폭 .70 · 높이 .80 · 팔 · 다리)이 공통 바탕(CRIT_BASE). 종류마다 머리 모양 · 귀 · 꼬리 · 얼굴 무늬만 달라요
+   - 다리: 몸 밑 짧고 통통한 기둥 두 개로 서요(legH 길이 · legR 굵기, 꾸미기로 길이 조절)
    얼굴은 원작 그림 · 스캔 없이 코드로 붓 먹 점을 찍어요. */
 const FACE_SPAN_X = 3, FACE_SPAN_T = 1.9;
 const HEAD_PROF = {   // [반지름, 높이] 정수리 → 턱 (그림 실측, 높이는 이 프로필의 정수리 높이로 나눠 headH 배율)
@@ -21,23 +22,19 @@ const HEAD_PROF = {   // [반지름, 높이] 정수리 → 턱 (그림 실측, �
 const CRIT_BASE = {
   name: "", unit: .36, ink: "#1b1815", line: .068, chinLine: .048,
   body: "#ffffff", ear: null, tailCol: null, mark: null, bowCol: null, blushCol: "#f6b7bf",
-  head: "round", headH: 1.34, depth: .8, wave: .06,
-  bodyW: .68, bodyH: .78, bodyD: .56,
+  head: "dome", headH: 1.44, depth: .8, wave: .06,
+  bodyW: .7, bodyH: .8, bodyD: .56, legH: .36, legR: .14, legX: .34, legK: 1,
   eyeCX: 0, eyeGap: .53, eyeY: .47, eyeTilt: 0, eyeR: .1,
   nose: "dot", noseX: 0, noseY: .22, noseRX: .065, noseRY: .062, noseRot: 0,
   brows: false, browCX: 0, browGap: .5, browY: .76, browTilt: 0, stripes: false, speck: false, blush: false, bow: false,
-  ears: "none", earK: 1, tail: "none", tailSide: 1, tailSize: 1, arms: null, armK: 1,
+  ears: "none", earK: 1, tail: "none", tailSide: 1, tailSize: 1, arms: [[.72, .27], [.72, .27]], armK: 1,
 };
-const ARMS = [[.72, .27], [.72, .27]];   // [아래에서 바깥으로 기운 각, 길이] 왼팔 · 오른팔 (세 친구 모두 같게 · 좌우 대칭)
 const CRIT_PRESETS = {
-  squirrel: { name: "다람쥐", head: "mochi", headH: 1.29, bodyW: .725, bodyH: .7, eyeCX: -.12, eyeGap: .5, eyeY: .5, eyeTilt: .01, eyeR: .097,
-    noseX: -.1, noseY: .275, noseRX: .071, noseRY: .062, stripes: true, speck: true, ears: "pointy", tail: "big",
-    arms: ARMS },
-  puppy: { name: "강아지", head: "dome", headH: 1.44, bodyW: .7, bodyH: .8, eyeCX: -.01, eyeGap: .55, eyeY: .445, eyeTilt: .07, eyeR: .097,
+  squirrel: { name: "다람쥐", head: "mochi", eyeCX: -.12, eyeGap: .5, eyeY: .56, eyeTilt: .01, eyeR: .097,   // 얼굴 높이는 머리 1.29 → 1.44에 맞춰 늘림
+    noseX: -.1, noseY: .307, noseRX: .071, noseRY: .062, stripes: true, speck: true, ears: "pointy", tail: "big" },
+  puppy: { name: "강아지", head: "dome", eyeCX: -.01, eyeGap: .55, eyeY: .445, eyeTilt: .07, eyeR: .097,
     nose: "oval", noseX: .04, noseY: .27, noseRX: .093, noseRY: .067, brows: true, browCX: -.01, browGap: .5, browY: .76, browTilt: .06,
-    ears: "flop", ear: "#1b1815", tail: "ball", tailCol: "#1b1815", arms: ARMS },
-  bunny: { name: "토끼", head: "round", headH: 1.34, bodyW: .64, bodyH: .8, bodyD: .54, eyeCX: -.03, eyeGap: .53, eyeY: .475, eyeTilt: .07, eyeR: .102,
-    nose: "dash", noseX: -.02, noseY: .19, noseRX: .062, noseRY: .064, noseRot: -.4, ears: "long", earK: 1.22, tail: "puff", bow: true, arms: ARMS },
+    ears: "flop", ear: "#1b1815", tail: "ball", tailCol: "#1b1815" },
 };
 const NOSE_KINDS = { dot: { noseRX: .07, noseRY: .064, noseRot: 0 }, oval: { noseRX: .093, noseRY: .066, noseRot: 0 }, dash: { noseRX: .056, noseRY: .058, noseRot: -.4 } };
 const critParams = (kind, over = {}) => ({ ...CRIT_BASE, ...(CRIT_PRESETS[kind] || {}), ...over });
@@ -143,7 +140,7 @@ function makeCritter(params) {
   const mat = (color, extra = {}) => { const m = new THREE.MeshBasicMaterial({ color: col(color), vertexColors: true, toneMapped: false, ...extra }); m.userData.base = m.color.clone(); mats.push(m); return m; };
   const inkFill = () => { const m = new THREE.MeshBasicMaterial({ color: col(p.ink), toneMapped: false }); m.userData.base = m.color.clone(); mats.push(m); return m; };
   const root = new THREE.Group(), puppet = new THREE.Group(), model = new THREE.Group();
-  root.add(puppet); puppet.add(model); model.scale.setScalar(p.unit); model.position.y = (p.bodyH + p.line + .02) * p.unit;   // 바닥 먹선이 땅에 묻히지 않게
+  root.add(puppet); puppet.add(model); model.scale.setScalar(p.unit); model.position.y = (p.bodyH + p.legH * p.legK + p.line + .02) * p.unit;   // 바닥 먹선이 땅에 묻히지 않게
   const part = (geo, parent, pos, m, outline = true) => { if (!geo.attributes.color) softShade(geo); if (!geo.attributes.inkK) geo.setAttribute("inkK", new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count).fill(1), 1)); const mesh = new THREE.Mesh(geo, m); mesh.position.set(...pos); mesh.castShadow = true; if (outline) mesh.add(new THREE.Mesh(geo, ink)); parent.add(mesh); return mesh; };
   const tag = (m) => { m.userData.attached = true; return m; };
   const hh = p.headH, bodyCol = p.body, inkLine = (pts, r, taper = 10) => { const m = new THREE.Mesh(tubeAlong(new THREE.CatmullRomCurve3(pts), (u) => r * (.86 + .14 * Math.sin(u * 19)) * Math.min(1, u * taper + .25, (1 - u) * taper + .25), Math.max(24, pts.length * 4), 8), inkFill()); model.add(m); return m; };
@@ -183,8 +180,12 @@ function makeCritter(params) {
   }
 
   // 발: 바닥 모서리에서 살짝 비어져 나온 작은 덩이 (그림의 모서리 꺾임)
-  const footGeo = new THREE.SphereGeometry(1, 20, 14); footGeo.scale(.11, .055, .11);
-  const feet = [-1, 1].map((s) => tag(part(footGeo.clone(), model, [s * (p.bodyW - .08), -bh + .042, p.bodyD * .44], mat(bodyCol))));
+  // 다리: 몸 밑 짧고 통통한 기둥(아래로 갈수록 살짝 넓어져 발바닥이 돼요). 엉덩이 관절에서 걸을 때 앞뒤로 흔들어요
+  const LH = p.legH * p.legK, LR = p.legR, legs = [-1, 1].map((s) => {
+    const geo = lathe([[0, -LH - .1], [LR * .72, -LH - .098], [LR * 1.02, -LH - .07], [LR * 1.07, -LH - .02], [LR, -LH * .45], [LR * .93, 0], [LR * .85, .06], [0, .08]], 22); geo.scale(1, 1, 1.12);
+    const hip = new THREE.Group(); hip.position.set(s * p.legX * (p.bodyW / .7), -bh + .1, .02); model.add(hip);
+    tag(part(geo, hip, [0, 0, 0], mat(bodyCol))); return hip;
+  });
 
   // 팔: 턱 바로 밑 옆구리에서 비죽 나온 뭉툭이. [아래에서 바깥으로 기운 각, 길이]
   const arms = [];
@@ -249,11 +250,11 @@ function makeCritter(params) {
       kk.needsUpdate = true;
     }
   }
-  const height = (hh + p.bodyH + (p.ears === "long" ? .75 : p.ears === "pointy" ? .17 : 0)) * p.unit;
+  const height = (hh + p.bodyH + p.legH * p.legK + .1 + (p.ears === "long" ? .75 : p.ears === "pointy" ? .17 : 0)) * p.unit;
   function animate(time, { speed = 0, phase = 0 } = {}) {
     const swing = Math.sin(phase), breathe = Math.sin(time * 2.2) * (1 - speed), st = 1 + (1 - Math.abs(swing)) * .04 * speed + breathe * .012;
     puppet.position.y = Math.abs(swing) * .1 * p.unit * speed; puppet.scale.set(1 / st, st, 1 / st); puppet.rotation.z = swing * .06 * speed;
-    feet[0].position.z = p.bodyD * .44 + swing * .14 * speed; feet[1].position.z = p.bodyD * .44 - swing * .14 * speed;
+    legs[0].rotation.x = swing * .42 * speed; legs[1].rotation.x = -swing * .42 * speed;
     for (const a of arms) { a.joint.rotation.x = -.38 + swing * .55 * speed * a.side; a.joint.rotation.z = a.side * (a.ang + Math.sin(time * 2.2) * .03 * (1 - speed)); }
     if (tail) tail.rotation.y = Math.sin(time * 3.1) * (.04 + .12 * speed);
     faceMat.map = !p.noBlink && (time + (p.blinkSeed || 0)) % 3.7 > 3.56 ? faceTex.blink : faceTex.open;
