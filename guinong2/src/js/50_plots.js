@@ -59,7 +59,7 @@ function buildPlots(scene) {
     });
   };
   for (const p of PADS) fence(p.cx, p.cz, p.w, p.d, p.a, p.h, p.n ? ISLES[B.find((b) => b.n === p.n).isle].c : "#5f8f3a");
-  for (const l of LOTS) fence(l.x, l.z, l.w, l.d, l.a, l.h, l.mine ? "#d6652a" : "#c9b48a");
+  for (const l of LOTS) if (!l.mine) fence(l.x, l.z, l.w, l.d, l.a, l.h, "#c9b48a");   // 내 집터는 판자집(85_home)이 울타리 · 문패를 세워요
   instanced(G, BOX, PMAT.wood, posts, true);
   instanced(G, BOX, new THREE.MeshStandardMaterial({ color: col("#f3eddf"), roughness: .9 }), ropes, false);
   const fm = instanced(G, BOX, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .8 }), flags, false);
@@ -97,9 +97,9 @@ function buildPlots(scene) {
     else if (b.pond) { const [x, z] = W2(b.pond); place(b, x, z, b.pond[2] * U + 2); }
     else if (b.at) { const [x, z] = W2(b.at); place(b, x, z, 0); }
   }
-  // 내 판자집 자리 팻말
+  // 내 판자집 자리 팻말 (판자집을 지은 뒤로는 안 세워요: 85_home의 우체통 · 문패가 대신해요)
   const me = LOTS.find((l) => l.mine);
-  if (me) { const g = new THREE.Group(), tex = signTexture(0, "내 판자집 자리", "#d6652a", true);
+  if (me && !BUILDINGS.some((b) => b.id === "home")) { const g = new THREE.Group(), tex = signTexture(0, "내 판자집 자리", "#d6652a", true);
     const board = new THREE.Mesh(new THREE.BoxGeometry(3.1, .97, .09), [PMAT.wood, PMAT.wood, PMAT.wood, PMAT.wood, new THREE.MeshStandardMaterial({ map: tex, roughness: .85 }), PMAT.wood]); board.position.y = 1.7; board.castShadow = true; g.add(board);
     for (const s of [-1.2, 1.2]) { const p = new THREE.Mesh(signPostGeo, PMAT.wood); p.position.set(s, 1.05, -.06); g.add(p); }
     const nr = nearestRoad(me.x, me.z), dx = nr.p[0] - me.x, dz = nr.p[1] - me.z, L = Math.hypot(dx, dz) || 1;

@@ -10,7 +10,7 @@ function makePresets() {
   const tune = { main: [300, .62, .35], port: [230, .6, -.4], station: [190, .62, -.6], farm: [230, .6, .7], sand: [200, .6, .2], sun: [120, .55, .9], star: [120, .58, .5], light: [100, .6, -.8] };
   ISLE_OF_POLY.forEach((k, i) => { const [x, z] = islandCenter(i), t = tune[k]; PRESETS.push({ id: k, name: ISLES[k].name, x, z, dist: t[0], pitch: t[1], yaw: t[2] }); });
   const order = ["all", "main", "port", "farm", "sand", "station", "sun", "star", "light"]; PRESETS.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-  const me = LOTS.find((l) => l.mine); if (me) PRESETS.push({ id: "home", name: "내 집터", x: me.x, z: me.z, dist: 70, pitch: .5, yaw: .55 });
+  const me = LOTS.find((l) => l.mine); if (me) PRESETS.push({ id: "home", name: "내 집", x: HOME.ext ? HOME.ext.spot.x : me.x, z: HOME.ext ? HOME.ext.spot.z : me.z, dist: 30, pitch: .42, yaw: HOME.ext ? HOME.ext.face + .5 : .55 });
 }
 const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 function goTo(p, dur = 2.2) {
@@ -38,10 +38,10 @@ function bindControls(el) {
   const ptrs = new Map(); let mode = null, last = null, pinch = null;
   const stopAuto = () => { if (CAM.anim) CAM.anim = null; };
   el.addEventListener("contextmenu", (e) => e.preventDefault());
-  el.addEventListener("pointerdown", (e) => { el.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); mode = e.button === 2 || e.shiftKey ? "pan" : "rot"; last = { x: e.clientX, y: e.clientY }; pinch = null; stopAuto(); hideHint(); });
+  el.addEventListener("pointerdown", (e) => { if (BLD.inside) return; el.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); mode = e.button === 2 || e.shiftKey ? "pan" : "rot"; last = { x: e.clientX, y: e.clientY }; pinch = null; stopAuto(); hideHint(); });
   el.addEventListener("pointermove", (e) => {
     if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (CAM.drive) return;
+    if (CAM.drive || BLD.inside) return;
     if (ptrs.size >= 2) {
       const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
       if (pinch) { CAM.dist *= pinch.d / Math.max(1, d); pan(m.x - pinch.m.x, m.y - pinch.m.y); } pinch = { d, m }; return;
@@ -51,8 +51,8 @@ function bindControls(el) {
   });
   const up = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) mode = null; else { const p = [...ptrs.values()][0]; last = { x: p.x, y: p.y }; } };
   el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
-  el.addEventListener("wheel", (e) => { e.preventDefault(); stopAuto(); if (!CAM.drive) CAM.dist *= Math.exp(e.deltaY * .0011); hideHint(); }, { passive: false });
-  const keys = new Set(); addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT") return; keys.add(e.key.toLowerCase()); if (e.key === "Escape") stopDrive(); });
+  el.addEventListener("wheel", (e) => { e.preventDefault(); if (BLD.inside) return; stopAuto(); if (!CAM.drive) CAM.dist *= Math.exp(e.deltaY * .0011); hideHint(); }, { passive: false });
+  const keys = new Set(); addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT" || BLD.inside) return; keys.add(e.key.toLowerCase()); if (e.key === "Escape") stopDrive(); });
   addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
   CAM.keys = keys;
 }
@@ -88,5 +88,5 @@ function driveUpdate(dt) {
   camera.position.set(p.x - fx * 1.5, p.y + 2.6, p.z - fz * 1.5); camera.lookAt(D.look);
   CAM.tx = p.x; CAM.tz = p.z;
   const cap = w > .45 ? vi : -1; if (cap !== D.cap) { D.cap = cap; showCaption(cap >= 0 ? D.views[cap] : null, cap); }
-  if (D.s >= D.len) { stopDrive(); const home = PRESETS.find((q) => q.id === "home"); CAM.yaw = Math.atan2(-fx, -fz); CAM.pitch = .2; CAM.dist = 12; CAM.ty = p.y; if (home) goTo(home, 2.6); toast("다 왔어요. 여기가 내 판자집 자리예요"); }
+  if (D.s >= D.len) { stopDrive(); const home = PRESETS.find((q) => q.id === "home"); CAM.yaw = Math.atan2(-fx, -fz); CAM.pitch = .2; CAM.dist = 12; CAM.ty = p.y; if (home) goTo(home, 2.6); toast("다 왔어요. 여기가 내 판자집이에요. 집을 누르면 들어갈 수 있어요"); }
 }

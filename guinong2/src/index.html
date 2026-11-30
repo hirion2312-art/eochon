@@ -36,6 +36,18 @@
     <div id="isleBar" role="group" aria-label="섬으로 가기"></div>
   </nav>
 
+  <aside id="bcard" hidden aria-live="polite">
+    <p class="eyebrow" id="bcIsle"></p>
+    <h3 id="bcName"></h3>
+    <p id="bcDesc"></p>
+    <div class="row"><button type="button" id="bcEnter">들어가기</button><button type="button" id="bcClose">닫기</button></div>
+  </aside>
+  <div id="inside" hidden>
+    <div id="inTop"><button type="button" id="inExit" aria-label="마당으로 나가기">← 마당으로</button><div><p class="eyebrow" id="inEyebrow"></p><h2 id="inTitle"></h2></div></div>
+    <div id="inUI"></div>
+  </div>
+  <div id="fade" aria-hidden="true"></div>
+
   <div id="loading">
     <div class="lbox">
       <p class="eyebrow">귀농생활2</p>

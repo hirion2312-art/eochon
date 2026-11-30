@@ -2,16 +2,16 @@
 let HOUR = null;   // null = 지금 한국 시각 · 숫자 = 미리 보기 시각
 const LBL = { on: true, pool: [], isl: [] };
 const FRIENDS = [];
-/* 세 친구를 내 집터 팻말 앞에 세워요 (크기 확인용 · 캐릭터 공방과 같은 몸 모델) */
+/* 두 친구를 내 판자집 마당(디딤돌 옆)에 세워요 (캐릭터 공방과 같은 몸 모델) */
 function spawnFriends(scene) {
   const me = LOTS.find((l) => l.mine); if (!me) return;
   const nr = nearestRoad(me.x, me.z), L = Math.hypot(nr.p[0] - me.x, nr.p[1] - me.z) || 1, dx = (nr.p[0] - me.x) / L, dz = (nr.p[1] - me.z) / L;
-  const cx = me.x + dx * (me.d / 2 + 2.4), cz = me.z + dz * (me.d / 2 + 2.4), px = dz, pz = -dx;   // 팻말 앞(길 쪽) · 카메라에서 보면 왼쪽부터 다람쥐 · 강아지
+  const spot = HOME.ext ? HOME.ext.spot : new THREE.Vector3(me.x + dx * (me.d / 2 + 2.4), 0, me.z + dz * (me.d / 2 + 2.4)), cx = spot.x, cz = spot.z, px = dz, pz = -dx;   // 팻말 앞(길 쪽) · 카메라에서 보면 왼쪽부터 다람쥐 · 강아지
   ["squirrel", "puppy"].forEach((k, i) => {
     const c = makeCritter(critParams(k, { unit: .46, outline: .022, blinkSeed: i * 1.3 })), o = (i - .5) * 1.7, x = cx + px * o, z = cz + pz * o;
     c.root.position.set(x, groundAt(x, z), z); c.root.rotation.y = Math.atan2(dx, dz) + (i - .5) * .3; scene.add(c.root); FRIENDS.push(c);
   });
-  PRESETS.push({ id: "friends", name: "두 친구", x: cx + dx * .6, z: cz + dz * .6, dist: 7.5, pitch: .16, yaw: Math.atan2(dx, dz) });
+  PRESETS.push({ id: "friends", name: "두 친구", x: cx + dx * .6, z: cz + dz * .6, dist: 9, pitch: .2, yaw: Math.atan2(dx, dz) });
 }
 function hud() {
   const bar = $("isleBar");
@@ -53,6 +53,7 @@ function applyTime(hr) {
   const U2 = WATER.material.uniforms; U2.uLight.value = t.light; U2.uNight.value = t.night; SKYM.material.uniforms.uNight.value = t.night;
   STARS.material.opacity = t.night * .95;
   const fk = clamp(.35 + t.light * .68, .35, 1); for (const f of FRIENDS) f.setLight(fk);
+  homeExteriorUpdate(performance.now() / 1000, t.light, t.night);
   const cc = t.hor.clone().lerp(col("#ffffff"), .55).multiplyScalar(.45 + t.light * .6); for (const c of CLOUDS) c.material.color.copy(cc);
   const hh = Math.floor(hr), mm = Math.floor((hr - hh) * 60), ap = hh < 12 ? "오전" : "오후", h12 = hh % 12 === 0 ? 12 : hh % 12;
   $("timeLabel").textContent = `${ap} ${h12}:${String(mm).padStart(2, "0")}`; if (HOUR === null) $("timeRange").value = hr.toFixed(2);
@@ -73,8 +74,10 @@ function initRenderer() {
 let lastT = performance.now(), shadowSize = 0;
 function frameLoop(now) {
   const dt = Math.min(.05, (now - lastT) / 1000); lastT = now; UNI.time.value = now / 1000;
+  const hr = HOUR === null ? kstHour() : HOUR;
+  if (BLD.inside) { applyTime(hr); insideUpdate(dt, hr); renderer.render(BLD.inside.scene, BLD.inside.cam); requestAnimationFrame(frameLoop); return; }
   keyUpdate(dt); camUpdate(dt);
-  applyTime(HOUR === null ? kstHour() : HOUR);
+  applyTime(hr);
   const far = clamp(CAM.drive ? 1800 : CAM.dist * 2.6 + 700, 1000, 4200); scene.fog.far = far; scene.fog.near = far * .28;
   WATER.material.uniforms.uFogFar.value = far; WATER.material.uniforms.uFogNear.value = far * .28;
   const ss = clamp((CAM.drive ? 70 : CAM.dist) * .9, 50, 320); if (Math.abs(ss - shadowSize) > 4) { shadowSize = ss; const c = sunL.shadow.camera; c.left = c.bottom = -ss; c.right = c.top = ss; c.near = 1; c.far = ss * 4 + 400; c.updateProjectionMatrix(); }
@@ -96,13 +99,14 @@ async function boot() {
     step("길 · 다리 · 철길 자리 잡는 중", 40); await tick(); planPaths(); finishHeights();
     step("땅 빚는 중", 50); await tick(); initRenderer(); buildSky(scene); buildTerrain(scene); buildWater(scene);
     step("길 놓는 중", 62); await tick(); buildPaths(scene);
+    step("집 짓는 중", 68); await tick(); buildBuildings(scene); bindInsideControls($("gl"));
     step("터 표시하는 중", 72); await tick(); buildPlots(scene);
     step("나무 심는 중", 82); await tick(); buildNature(scene);
     step("둘러볼 준비", 95); await tick(); makePresets(); spawnFriends(scene); bindControls($("gl")); hud();
     applyTime(kstHour()); camUpdate(0); renderer.compile(scene, camera);
     $("loading").classList.add("done"); setTimeout(() => $("loading").remove(), 900);
     requestAnimationFrame(frameLoop);
-    window.G2 = { CAM, PRESETS, goTo, startDrive, stopDrive, setHour: (h) => { HOUR = h; }, groundAt, scene: () => scene, NAT, renderer: () => renderer };
+    window.G2 = { CAM, PRESETS, goTo, enter: enterBuilding, exit: exitBuilding, HOME, BLD, camera: () => camera, startDrive, stopDrive, setHour: (h) => { HOUR = h; }, groundAt, scene: () => scene, NAT, renderer: () => renderer };
   } catch (e) { console.error(e); step("앗, 섬을 만들다 문제가 생겼어요: " + e.message, 100); }
 }
 boot();
