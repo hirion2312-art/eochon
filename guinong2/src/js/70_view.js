@@ -71,7 +71,7 @@ function startDrive() {
   CAM.anim = null; CAM.drive = { prof, c, s: 14, views, look: null, len: c[c.length - 1], cap: -1 };
   document.body.classList.add("driving"); $("driveBtn").textContent = "그만 보기";
 }
-function stopDrive() { if (!CAM.drive) return; CAM.drive = null; document.body.classList.remove("driving"); $("driveBtn").textContent = "들어오는 길 보기"; showCaption(null); }
+function stopDrive() { if (!CAM.drive) return; const D = CAM.drive; CAM.drive = null; if (D.onEnd) { document.body.classList.remove("driving"); $("driveBtn").textContent = "들어오는 길 보기"; showCaption(null); D.onEnd(D); return; } document.body.classList.remove("driving"); $("driveBtn").textContent = "들어오는 길 보기"; showCaption(null); }
 function driveAt(D, s) {
   const { prof, c } = D; s = clamp(s, 0, D.len); let i = 1; while (i < c.length - 1 && c[i] < s) i++;
   const t = (s - c[i - 1]) / ((c[i] - c[i - 1]) || 1), a = prof[i - 1], b = prof[i];
@@ -80,13 +80,14 @@ function driveAt(D, s) {
 function driveUpdate(dt) {
   const D = CAM.drive; let w = 0, vi = -1;
   D.views.forEach((v, k) => { const ww = Math.exp(-(((D.s - v.s) / 38) ** 2)); if (ww > w) { w = ww; vi = k; } });
-  D.s += 11.1 * (1 - .62 * w) * dt;
+  D.s += (D.speed || 11.1) * (1 - .62 * w) * dt;
   const p = driveAt(D, D.s), ahead = driveAt(D, D.s + 14); let fx = ahead.x - p.x, fz = ahead.z - p.z; const fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl;
   let lx = fx, lz = fz; if (vi >= 0) { const v = D.views[vi], k = w * .9; lx = mix(fx, v.dx, k); lz = mix(fz, v.dz, k); const l = Math.hypot(lx, lz) || 1; lx /= l; lz /= l; }
   const want = new THREE.Vector3(p.x + lx * 40, p.y + 1.2 + w * 3, p.z + lz * 40);
   if (!D.look) D.look = want.clone(); D.look.lerp(want, Math.min(1, dt * 2.2));
-  camera.position.set(p.x - fx * 1.5, p.y + 2.6, p.z - fz * 1.5); camera.lookAt(D.look);
+  camera.position.set(p.x - fx * 1.5, p.y + (D.eye || 2.6), p.z - fz * 1.5); camera.lookAt(D.look);
   CAM.tx = p.x; CAM.tz = p.z;
   const cap = w > .45 ? vi : -1; if (cap !== D.cap) { D.cap = cap; showCaption(cap >= 0 ? D.views[cap] : null, cap); }
+  if (D.s >= D.len && D.onEnd) { stopDrive(); return; }
   if (D.s >= D.len) { stopDrive(); const home = PRESETS.find((q) => q.id === "home"); CAM.yaw = Math.atan2(-fx, -fz); CAM.pitch = .2; CAM.dist = 12; CAM.ty = p.y; if (home) goTo(home, 2.6); toast("다 왔어요. 여기가 내 판자집이에요. 집을 누르면 들어갈 수 있어요"); }
 }

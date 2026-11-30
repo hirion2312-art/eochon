@@ -11,6 +11,7 @@ const HOME = {
 };
 try { const s = JSON.parse(localStorage.getItem("g2.home.v1") || "null"); if (s) HOME.st = { ...HOME.st, ...s, props: { ...HOME.st.props, ...(s.props || {}) } }; } catch (e) { /* 저장 공간을 못 쓰면 처음 값으로 */ }
 if (!HOME.st.since) HOME.st.since = Date.now();
+const homeGlass = () => HOME.glassM || (HOME.glassM = glassMat().clone());   // 집 창은 따로 (방 전등을 끄면 이 집 창만 어두워지게)
 const homeSave = () => { try { localStorage.setItem("g2.home.v1", JSON.stringify(HOME.st)); } catch (e) { /* 무시 */ } };
 homeSave();
 
@@ -98,7 +99,7 @@ function homeExterior(parent) {
     add(uvBox(.08, DH + .08, .16), M.frame, dx0 - .04, DH / 2, z - .04, walls); add(uvBox(.08, DH + .08, .16), M.frame, dx1 + .04, DH / 2, z - .04, walls); add(uvBox(w + .16, .08, .16), M.frame, cx, DH + .04, z - .04, walls);
     const leaf = new THREE.Group(); leaf.position.set(dx0, 0, z - .045); leaf.rotation.y = -.04; walls.add(leaf);
     add(uvBox(w, DH - .02, .045), M.door, w / 2, DH / 2, 0, leaf);
-    const gl = add(new THREE.PlaneGeometry(w * .62, .58), glassMat(), w / 2, DH * .72, .026, leaf, false); H.glow.push(gl);
+    const gl = add(new THREE.PlaneGeometry(w * .62, .58), homeGlass(), w / 2, DH * .72, .026, leaf, false); H.glow.push(gl);
     for (const [ox, oy, sw, sh] of [[0, 0, .03, .6], [0, 0, w * .64, .03], [-w * .32, 0, .03, .62], [w * .32, 0, .03, .62], [0, .3, w * .64, .03], [0, -.3, w * .64, .03]]) add(uvBox(sw, sh, .02), M.frame, w / 2 + ox, DH * .72 + oy, .03, leaf);
     add(new THREE.SphereGeometry(.035, 12, 10), M.brass, w - .09, DH * .5, .05, leaf);
     add(uvBox(1.2, .16, .55), M.block, cx, -.08 + .0, z + .3, walls); add(uvBox(.9, .14, .4), M.block, cx, -.22, z + .7, walls);
@@ -112,7 +113,7 @@ function homeExterior(parent) {
   // 창: 틀 · 십자 창살 · 유리 · 창턱 · 스티로폼 화분 상자
   { const z = SD / 2, cx = (wx0 + wx1) / 2, cy = (wy0 + wy1) / 2, w = wx1 - wx0, h = wy1 - wy0;
     for (const [x, y, sw, sh] of [[wx0 - .035, cy, .07, h + .14], [wx1 + .035, cy, .07, h + .14], [cx, wy1 + .035, w + .14, .07], [cx, wy0 - .035, w + .14, .07]]) add(uvBox(sw, sh, .15), M.frame, x, y, z - .04, walls);
-    const gl = add(new THREE.PlaneGeometry(w, h), glassMat(), cx, cy, z - .06, walls, false); H.glow.push(gl);
+    const gl = add(new THREE.PlaneGeometry(w, h), homeGlass(), cx, cy, z - .06, walls, false); H.glow.push(gl);
     add(uvBox(.035, h, .04), M.frame, cx, cy, z - .04, walls); add(uvBox(w, .035, .04), M.frame, cx, cy, z - .04, walls);
     add(uvBox(w + .3, .05, .24), M.frame, cx, wy0 - .09, z + .08, walls);
     add(uvBox(1.0, .26, .3), M.styro, cx, wy0 - .4, z + .2, walls); add(uvBox(.94, .02, .26), M.soil, cx, wy0 - .27, z + .2, walls);

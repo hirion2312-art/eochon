@@ -58,7 +58,8 @@ function buildPlots(scene) {
       ropes.push([(x + nx2) / 2, (y + y2) / 2 + .82, (z + nz2) / 2, L, .028, .028, -Math.atan2(nz2 - z, nx2 - x)]);
     });
   };
-  for (const p of PADS) fence(p.cx, p.cz, p.w, p.d, p.a, p.h, p.n ? ISLES[B.find((b) => b.n === p.n).isle].c : "#5f8f3a");
+  const built = new Set(BUILDINGS.flatMap((b) => b.plots || []));   // 건물을 지은 터는 말뚝 · 팻말 대신 건물이 서요
+  for (const p of PADS) if (!built.has(p.n)) fence(p.cx, p.cz, p.w, p.d, p.a, p.h, p.n ? ISLES[B.find((b) => b.n === p.n).isle].c : "#5f8f3a");
   for (const l of LOTS) if (!l.mine) fence(l.x, l.z, l.w, l.d, l.a, l.h, "#c9b48a");   // 내 집터는 판자집(85_home)이 울타리 · 문패를 세워요
   instanced(G, BOX, PMAT.wood, posts, true);
   instanced(G, BOX, new THREE.MeshStandardMaterial({ color: col("#f3eddf"), roughness: .9 }), ropes, false);
@@ -92,6 +93,7 @@ function buildPlots(scene) {
     G.add(g); SIGNS.push({ n: b.n, name: b.name, isle: b.isle, pos: new THREE.Vector3(sx, y + 2.4, sz), obj: g });
   };
   for (const b of B) {
+    if (built.has(b.n)) continue;
     if (b.f.length) { const f = b.f[Math.floor(b.f.length / 2)], [x, z] = W2([f[0], f[1]]); place(b, x, z, Math.min(f[2], f[3]) * U / 2 + 1.6); }
     else if (b.plaza) { const [x, z] = W2(b.plaza); place(b, x, z, b.plaza[2] * U + 1.2); }
     else if (b.pond) { const [x, z] = W2(b.pond); place(b, x, z, b.pond[2] * U + 2); }

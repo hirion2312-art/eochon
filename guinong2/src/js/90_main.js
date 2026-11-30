@@ -54,6 +54,7 @@ function applyTime(hr) {
   STARS.material.opacity = t.night * .95;
   const fk = clamp(.35 + t.light * .68, .35, 1); for (const f of FRIENDS) f.setLight(fk);
   homeExteriorUpdate(performance.now() / 1000, t.light, t.night);
+  stationExteriorUpdate(performance.now() / 1000, hr, t.light, t.night);
   const cc = t.hor.clone().lerp(col("#ffffff"), .55).multiplyScalar(.45 + t.light * .6); for (const c of CLOUDS) c.material.color.copy(cc);
   const hh = Math.floor(hr), mm = Math.floor((hr - hh) * 60), ap = hh < 12 ? "오전" : "오후", h12 = hh % 12 === 0 ? 12 : hh % 12;
   $("timeLabel").textContent = `${ap} ${h12}:${String(mm).padStart(2, "0")}`; if (HOUR === null) $("timeRange").value = hr.toFixed(2);
@@ -106,7 +107,7 @@ async function boot() {
     applyTime(kstHour()); camUpdate(0); renderer.compile(scene, camera);
     $("loading").classList.add("done"); setTimeout(() => $("loading").remove(), 900);
     requestAnimationFrame(frameLoop);
-    window.G2 = { CAM, PRESETS, goTo, enter: enterBuilding, exit: exitBuilding, HOME, BLD, camera: () => camera, startDrive, stopDrive, setHour: (h) => { HOUR = h; }, groundAt, scene: () => scene, NAT, renderer: () => renderer };
+    window.G2 = { CAM, PRESETS, goTo, enter: enterBuilding, exit: exitBuilding, HOME, STN, BLD, ride: rideTrain, camera: () => camera, startDrive, stopDrive, setHour: (h) => { HOUR = h; }, groundAt, scene: () => scene, NAT, renderer: () => renderer };
   } catch (e) { console.error(e); step("앗, 섬을 만들다 문제가 생겼어요: " + e.message, 100); }
 }
 boot();

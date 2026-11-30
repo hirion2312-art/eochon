@@ -99,7 +99,7 @@ function buildBuildings(scene) {
   const G = new THREE.Group(); G.name = "buildings"; scene.add(G);
   for (const b of BUILDINGS) { try { const ex = b.exterior(G); b.ext = ex; if (ex && ex.group) { ex.group.traverse((o) => { o.userData.bid = b.id; }); BLD.pick.push(ex.group); } } catch (e) { console.error(b.id, e); } }
   // 카드 · 안 화면 단추
-  $("bcClose").onclick = () => hideBCard(); $("bcEnter").onclick = () => { const b = BLD.card; hideBCard(); if (b) enterBuilding(b.id); };
+  $("bcClose").onclick = () => hideBCard(); $("bcEnter").onclick = () => { const b = BLD.card; hideBCard(); if (!b) return; if (b.action) b.action(); else enterBuilding(b.id); };
   $("inExit").onclick = () => exitBuilding();
   addEventListener("keydown", (e) => { if (e.key === "Escape" && BLD.inside) exitBuilding(); });
   const el = $("gl"), ray = new THREE.Raycaster(), v2 = new THREE.Vector2(); let down = null;
@@ -114,7 +114,7 @@ function buildBuildings(scene) {
 }
 function showBCard(b) {
   BLD.card = b; const c = $("bcard"); $("bcIsle").textContent = ISLES[b.isle].name + " · " + ISLES[b.isle].role; $("bcName").textContent = b.name; $("bcDesc").textContent = b.desc;
-  c.style.setProperty("--c", ISLES[b.isle].c); c.hidden = false; requestAnimationFrame(() => c.classList.add("on"));
+  $("bcEnter").textContent = b.actionLabel || "들어가기"; c.style.setProperty("--c", ISLES[b.isle].c); c.hidden = false; requestAnimationFrame(() => c.classList.add("on"));
 }
 function hideBCard() { const c = $("bcard"); c.classList.remove("on"); BLD.card = null; setTimeout(() => { if (!BLD.card) c.hidden = true; }, 250); }
 function fadeTo(fn) { const f = $("fade"); f.classList.add("on"); setTimeout(() => { fn(); requestAnimationFrame(() => setTimeout(() => f.classList.remove("on"), 60)); }, 380); }
@@ -163,4 +163,59 @@ function insideUpdate(dt, hr) {
   // 벽 잘라 보기: 카메라 쪽을 향한 벽은 아랫단만 남겨요
   if (I.walls) { const dir = new THREE.Vector3().subVectors(I.cam.position, t).setY(0).normalize(); for (const w of I.walls) { const cut = w.n.dot(dir) > -.02; w.full.visible = !cut; if (w.stub) w.stub.visible = cut; } }
   if (I.update) I.update(dt, hr, todAt(hr));
+}
+
+/* ---------- 질감 더 (역 · 가게용) ---------- */
+function plasterTex() {   // 회벽: 미색 · 고운 얼룩 · 흙손 자국
+  return kitTex("plaster", 512, (g, w, h) => {
+    const R = mulberry(51); g.fillStyle = "#f1ebde"; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) { const x = R() * w, y = R() * h, r = 20 + R() * 70, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${R() < .5 ? "200,188,165" : "255,255,250"},.07)`); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+    g.strokeStyle = "rgba(170,155,130,.06)"; g.lineWidth = 2; for (let i = 0; i < 40; i++) { const x = R() * w, y = R() * h; g.beginPath(); g.arc(x, y, 18 + R() * 30, R() * 6, R() * 6 + 1.4); g.stroke(); }
+    for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(120,110,90,${R() * .06})`; g.fillRect(R() * w, R() * h, 1.4, 1.4); }
+  });
+}
+function sidingTex() {   // 가로 판벽(칠): 판마다 그림자 줄 · 붓 자국 (재질 색으로 칠 색)
+  return kitTex("siding", 256, (g, w, h) => {
+    const R = mulberry(57); g.fillStyle = "#eeeeec"; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 32) { const sh = g.createLinearGradient(0, y, 0, y + 32); sh.addColorStop(0, "rgba(0,0,0,.2)"); sh.addColorStop(.18, "rgba(0,0,0,0)"); sh.addColorStop(.9, "rgba(255,255,255,.12)"); g.fillStyle = sh; g.fillRect(0, y, w, 32);
+      g.strokeStyle = "rgba(0,0,0,.06)"; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(0, y + 6 + R() * 22); g.lineTo(w, y + 6 + R() * 22); g.stroke(); } }
+  });
+}
+function roofTileTex() {   // 시멘트 기와: 겹친 비늘 줄 (재질 색으로 기와 색)
+  return kitTex("rtile", 256, (g, w, h) => {
+    const R = mulberry(61); g.fillStyle = "#d9d9d6"; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 32) for (let x = ((y / 32) % 2) * 21 - 21; x < w; x += 42) { const v = 205 + R() * 40 | 0; g.fillStyle = `rgb(${v},${v},${v - 3})`; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 42, y); g.lineTo(x + 42, y + 26); g.quadraticCurveTo(x + 21, y + 34, x, y + 26); g.closePath(); g.fill();
+      g.fillStyle = "rgba(0,0,0,.22)"; g.fillRect(x, y + 26, 42, 4); g.fillStyle = "rgba(0,0,0,.08)"; g.fillRect(x + 40, y, 2, 26); }
+  });
+}
+function paverTex() {   // 보도블록 (네모 · 엇갈림 · 살짝 다른 색)
+  return kitTex("paver", 256, (g, w, h) => {
+    const R = mulberry(67); g.fillStyle = "#8e877c"; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 32) for (let x = (y / 32) % 2 ? -32 : 0; x < w; x += 64) { const v = R(), c = v < .7 ? [196, 188, 174] : v < .88 ? [178, 160, 140] : [160, 150, 138]; const k = R() * 14 - 7; g.fillStyle = `rgb(${c[0] + k},${c[1] + k},${c[2] + k})`; g.fillRect(x + 1.5, y + 1.5, 61, 29); }
+    for (let i = 0; i < 2000; i++) { g.fillStyle = `rgba(90,80,70,${R() * .12})`; g.fillRect(R() * w, R() * h, 1.2, 1.2); }
+  });
+}
+function terrazzoTex() {   // 대합실 바닥: 크림 · 쑥색 체크 타일 + 테라초 알갱이
+  return kitTex("terrazzo", 256, (g, w, h) => {
+    const R = mulberry(71);
+    for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { g.fillStyle = (x + y) % 2 ? "#b9c4a4" : "#efe7d4"; g.fillRect(x * 128, y * 128, 128, 128); }
+    for (let i = 0; i < 1600; i++) { g.fillStyle = ["rgba(120,110,95,.35)", "rgba(255,255,255,.5)", "rgba(160,120,90,.3)"][i % 3]; g.beginPath(); g.arc(R() * w, R() * h, .7 + R() * 1.6, 0, 7); g.fill(); }
+    g.fillStyle = "rgba(90,80,65,.35)"; g.fillRect(0, 0, w, 2); g.fillRect(0, 128, w, 2); g.fillRect(0, 0, 2, h); g.fillRect(128, 0, 2, h);
+  });
+}
+function wainscotTex() {   // 벽 아랫단 나무 판 (세로 판 · 꿀색)
+  return kitTex("wains", 256, (g, w, h) => {
+    const R = mulberry(73); for (let x = 0; x < w; x += 32) { const v = R() * 16 - 8; g.fillStyle = `rgb(${176 + v},${124 + v},${78 + v})`; g.fillRect(x, 0, 32, h); g.fillStyle = "rgba(60,35,15,.45)"; g.fillRect(x + 30, 0, 2, h);
+      g.strokeStyle = "rgba(90,55,25,.18)"; for (let k = 0; k < 4; k++) { const gx = x + 4 + R() * 24; g.beginPath(); g.moveTo(gx, 0); g.bezierCurveTo(gx + 3, h * .3, gx - 3, h * .7, gx + 1, h); g.stroke(); } }
+  });
+}
+/* 창: 틀 · 창살(cols × rows) · 유리. 벽면(z = 0) 앞쪽에 붙여요. 반환: 그룹 */
+function windowUnit(w, h, { cols = 2, rows = 3, frameMat, depth = .16, glow = null } = {}) {
+  const g = new THREE.Group(), fm = frameMat || stdMat("#f3efe6", { roughness: .6 }), t = .07;
+  for (const [x, y, sw, sh] of [[-w / 2 - t / 2, 0, t, h + 2 * t], [w / 2 + t / 2, 0, t, h + 2 * t], [0, h / 2 + t / 2, w + 2 * t, t], [0, -h / 2 - t / 2, w + 2 * t, t]]) { const m = new THREE.Mesh(uvBox(sw, sh, depth), fm); m.position.set(x, y, 0); m.castShadow = true; g.add(m); }
+  for (let i = 1; i < cols; i++) { const m = new THREE.Mesh(uvBox(.035, h, .05), fm); m.position.set(-w / 2 + (i * w) / cols, 0, .02); g.add(m); }
+  for (let i = 1; i < rows; i++) { const m = new THREE.Mesh(uvBox(w, .035, .05), fm); m.position.set(0, -h / 2 + (i * h) / rows, .02); g.add(m); }
+  const gl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glassMat()); gl.position.z = -.02; g.add(gl); if (glow) glow.push(gl);
+  const sill = new THREE.Mesh(uvBox(w + .3, .06, depth + .12), fm); sill.position.set(0, -h / 2 - t - .03, .06); sill.castShadow = true; g.add(sill);
+  return g;
 }
