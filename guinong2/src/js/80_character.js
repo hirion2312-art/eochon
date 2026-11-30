@@ -13,7 +13,7 @@
    - 몸: 작고 둥근 콩 · 달걀 몸(2026-11-30 요청: 각지고 큰 네모 몸 대신). 반폭 .60 · 높이 .62 · 깊이 .50, 단면은 타원, 배 아래가 가장 넓고 바닥이 둥글어요
    - 팔: 그림 속 좌우 길이 차이는 의도가 아니래요(2026-11-29) → 모두 같은 비율 · 좌우 대칭(CRIT_BASE.arms). 팔 길이는 꾸미기로(armK)
    - 몸 비율: 공통 바탕(CRIT_BASE)을 다람쥐 · 강아지가 같이 써요. 종류마다 머리 모양 · 귀 · 꼬리 · 얼굴 무늬 · 입 자리만 달라요
-   - 다리: 동그란 배 밑, 몸 앞쪽에서 나온 짧고 통통한 기둥 두 개로 서요(legH 길이 · legR 굵기, 꾸미기로 길이 조절)
+   - 다리: 동그란 배 밑, 몸 앞쪽에서 나온 짧고 가는 기둥 두 개로 서요(2026-11-30 요청으로 짧고 얇게. legH 길이 · legR 굵기, 꾸미기로 길이 조절)
    얼굴은 원작 그림 · 스캔 없이 코드로 붓 먹 점을 찍어요. */
 const FACE_SPAN_X = 3, FACE_SPAN_T = 1.9;
 const HEAD_PROF = {   // [반지름, 높이] 정수리 → 턱 (그림 실측, 높이는 이 프로필의 정수리 높이로 나눠 headH 배율)
@@ -25,7 +25,7 @@ const CRIT_BASE = {
   name: "", unit: .36, ink: "#1b1815", line: .068, chinLine: .048,
   body: "#ffffff", ear: null, tailCol: null, mark: null, bowCol: null, blushCol: "#f6b7bf",
   head: "dome", headH: 1.44, depth: .8, mouth: .095, mouthW: .27, mouthX: 0, cheek: .022,
-  bodyW: .6, bodyH: .62, bodyD: .5, legH: .25, legR: .13, legX: .27, legK: 1,
+  bodyW: .6, bodyH: .62, bodyD: .5, legH: .15, legR: .095, legX: .25, legK: 1,
   eyeCX: 0, eyeGap: .53, eyeY: .47, eyeTilt: 0, eyeR: .1,
   nose: "dot", noseX: 0, noseY: .22, noseRX: .065, noseRY: .062, noseRot: 0,
   brows: false, browCX: 0, browGap: .5, browY: .76, browTilt: 0, stripes: false, speck: false, blush: false, bow: false,
@@ -199,7 +199,7 @@ function makeCritter(params) {
   const LH = p.legH * p.legK, LR = p.legR, legs = [-1, 1].map((s) => {
     const geo = lathe([[0, -LH - .1], [LR * .7, -LH - .098], [LR * 1.02, -LH - .075], [LR * 1.1, -LH - .035], [LR * 1.06, -LH + .01], [LR * .98, -LH * .5], [LR * .95, 0], [LR * .82, .07], [0, .1]], 24);
     geo.scale(1, 1, 1.12);
-    const hip = new THREE.Group(); hip.position.set(s * p.legX * (BW / .6), -bh + .1, .12); model.add(hip);
+    const hip = new THREE.Group(); hip.position.set(s * p.legX * (BW / .6), -bh + .1, .17); model.add(hip);
     tag(part(geo, hip, [0, 0, 0], mat(bodyCol))); return hip;
   });
 
@@ -235,7 +235,7 @@ function makeCritter(params) {
   // 꼬리
   let tail = null; const tailCol = p.tailCol || bodyCol, ts = p.tailSize, side = p.tailSide;
   if (p.tail === "big") {   // 몸 옆 큰 타원 꼬리 (그림: 가로 .68 · 세로 .95, 중심 x 1.08 · y −.08). 몸 뒤에 있어 몸 옆선에 가려요
-    tail = new THREE.Group(); tail.position.set(side * (BW + .3 * ts), -.31, -.42); model.add(tail);
+    tail = new THREE.Group(); tail.position.set(side * (BW + .3 * ts), -bh - LH + .52 * ts, -.42); model.add(tail);
     const g2 = new THREE.SphereGeometry(1, 30, 22); g2.scale(.36 * ts, .5 * ts, .22 * ts); const m = tag(part(g2, tail, [0, 0, 0], mat(tailCol))); m.rotation.z = -side * .14; m.userData.inkRamp = .015;
   } else if (p.tail === "ball") {   // 옆구리 아래 까만 공
     tail = new THREE.Group(); tail.position.set(side * (bodyHalfW(-bh * .68) + .05), -bh * .68, -.06); model.add(tail);
