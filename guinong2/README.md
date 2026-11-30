@@ -63,6 +63,7 @@ cd guinong2/dist && python3 -m http.server 8790
 node guinong2/tools/shot.js <출력 폴더> 10.5
 ```
 
+- 아티팩트에 올릴 섬 화면은 `--embed-models`를 붙여 빌드해요(3D 모델을 페이지 안에 넣어요).
 - 브라우저 콘솔의 `G2`로 카메라 · 시각을 바꿀 수 있어요: `G2.setHour(18.5)`, `G2.goTo(G2.PRESETS[1])`, `G2.startDrive()`.
 
 ## 건물 짓는 순서

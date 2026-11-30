@@ -266,7 +266,11 @@ function windowUnit(w, h, { cols = 2, rows = 3, frameMat, depth = .16, glow = nu
 const MODELS = { cache: new Map(), loader: null, base: "models/" };
 function loadModel(name) {
   if (!MODELS.loader) { MODELS.loader = new GLTFLoader(); MODELS.loader.setMeshoptDecoder(MeshoptDecoder); }
-  if (!MODELS.cache.has(name)) MODELS.cache.set(name, new Promise((ok, no) => MODELS.loader.load(MODELS.base + name + ".glb", (g) => ok(g.scene), undefined, no)));
+  const inl = window.__G2_MODELS && window.__G2_MODELS[name];   // 아티팩트판: 빌드가 페이지 안에 넣어 둔 모델(base64) — 아티팩트는 .glb 파일을 따로 못 올려요
+  if (!MODELS.cache.has(name)) MODELS.cache.set(name, new Promise((ok, no) => {
+    if (inl) { const bin = atob(inl), buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i); MODELS.loader.parse(buf.buffer, "", (g) => ok(g.scene), no); }
+    else MODELS.loader.load(MODELS.base + name + ".glb", (g) => ok(g.scene), undefined, no);
+  }));
   return MODELS.cache.get(name).then((src) => src.clone(true));
 }
 function placeModel(parent, name, { pos = [0, 0, 0], rotY = 0, height = null, fallback = null, ink = false, inkColor = "#1b1815", inkWidth = .02 } = {}) {

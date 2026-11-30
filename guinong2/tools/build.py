@@ -4,6 +4,7 @@
    사용법 (저장소 폴더에서)
      python3 guinong2/tools/build.py                       → CDN의 three.js를 쓰는 배포용
      python3 guinong2/tools/build.py --local <three 폴더>  → 그 폴더(npm 패키지 three)를 dist/vendor로 복사해 쓰는 시험용
+     python3 guinong2/tools/build.py --embed-models        → 아티팩트용: 모델(.glb)을 페이지 안에 base64로 넣어요 (아티팩트는 .glb 파일을 따로 못 올려요)
    결과물 dist/는 커밋하지 않아요(.gitignore). 아티팩트 게시는 dist/의 html로 해요."""
 import base64, pathlib, shutil, sys
 
@@ -48,6 +49,9 @@ for name, (html_p, css_p, parts) in ENTRIES.items():
     js = "\n".join(f"/* ---- {p.name} ---- */\n" + p.read_text(encoding="utf8") for p in parts)
     for k in ["/*@@CSS@@*/", "/*@@JS@@*/", "@@THREE@@", "@@ADDONS@@"]:
         assert html.count(k) == 1, f"{name}: {k} 자리를 찾지 못했어요"
+    if name == "index.html" and "--embed-models" in sys.argv and glbs:
+        blob = ",".join(f'"{m.stem}":"{base64.b64encode(m.read_bytes()).decode()}"' for m in glbs)
+        html = html.replace('<script type="importmap">', "<script>window.__G2_MODELS={" + blob + "};</script>\n<script type=\"importmap\">", 1)
     out = html.replace("/*@@CSS@@*/", css).replace("@@THREE@@", three).replace("@@ADDONS@@", addons).replace("@@REF@@", ref_uri).replace("/*@@JS@@*/", js)
     if local:   # 시험용은 브라우저가 표준 모드로 읽게 껍데기를 씌워요 (아티팩트는 게시할 때 씌워 줘요)
         out = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>' + out + "</body></html>"
