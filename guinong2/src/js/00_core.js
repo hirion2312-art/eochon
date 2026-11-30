@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
-const VER = "0.4.1";
+const VER = "0.5.0";
 const U = 1.5;                                   // 기획 지도 1칸 = 1.5m
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
