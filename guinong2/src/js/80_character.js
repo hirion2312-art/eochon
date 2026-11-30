@@ -8,10 +8,12 @@
    - 강아지: 머리 높이 1.44(둥근 지붕) · 까만 귀(왼쪽 (−1.03, .85) 45° 처짐, 오른쪽 (.87, 1.0) 32° 처짐) · 눈 간격 ±.55 높이 .41/.48(고개 기울임)
              눈썹 점 (−.51, .73) (.49, .79) · 납작한 코 (.04, .27) · 몸 반폭 .70 높이 .80 · 옆구리 아래 까만 공 꼬리
    - (토끼는 2026-11-29 사용자 요청으로 뺐어요. 긴 귀 · 리본은 꾸미기 부품으로 남겨 둬요)
-   - 공통: 입 대신 턱선(가운데가 가장 낮은 얕은 U, 붓 흔들림) · 옆선이 곧고 바닥이 평평한 네모 몸 · 바닥 모서리 작은 발
+   - 입: 볼 사이 턱선에서 아래로 삐죽 나온 둥근 끝 V가 입이에요(2026-11-30 사용자 설명). 그림 실측: 입 끝이 볼보다 ≈ .09 낮고 폭 ±.27,
+          다람쥐 x ≈ 0 · 강아지 x ≈ +.10. 머리 아래 앞쪽을 빚어 만들고(mouth 깊이 · mouthW 폭 · mouthX 자리 · cheek 볼 볼록), 턱선 먹선이 그 윤곽을 따라가요
+   - 몸: 작고 둥근 콩 · 달걀 몸(2026-11-30 요청: 각지고 큰 네모 몸 대신). 반폭 .60 · 높이 .62 · 깊이 .50, 단면은 타원, 배 아래가 가장 넓고 바닥이 둥글어요
    - 팔: 그림 속 좌우 길이 차이는 의도가 아니래요(2026-11-29) → 모두 같은 비율 · 좌우 대칭(CRIT_BASE.arms). 팔 길이는 꾸미기로(armK)
-   - 몸 비율: 강아지 몸(머리 높이 1.44 · 몸 반폭 .70 · 높이 .80 · 팔 · 다리)이 공통 바탕(CRIT_BASE). 종류마다 머리 모양 · 귀 · 꼬리 · 얼굴 무늬만 달라요
-   - 다리: 몸 밑 짧고 통통한 기둥 두 개로 서요(legH 길이 · legR 굵기, 꾸미기로 길이 조절)
+   - 몸 비율: 공통 바탕(CRIT_BASE)을 다람쥐 · 강아지가 같이 써요. 종류마다 머리 모양 · 귀 · 꼬리 · 얼굴 무늬 · 입 자리만 달라요
+   - 다리: 동그란 배 밑, 몸 앞쪽에서 나온 짧고 통통한 기둥 두 개로 서요(legH 길이 · legR 굵기, 꾸미기로 길이 조절)
    얼굴은 원작 그림 · 스캔 없이 코드로 붓 먹 점을 찍어요. */
 const FACE_SPAN_X = 3, FACE_SPAN_T = 1.9;
 const HEAD_PROF = {   // [반지름, 높이] 정수리 → 턱 (그림 실측, 높이는 이 프로필의 정수리 높이로 나눠 headH 배율)
@@ -22,18 +24,18 @@ const HEAD_PROF = {   // [반지름, 높이] 정수리 → 턱 (그림 실측, �
 const CRIT_BASE = {
   name: "", unit: .36, ink: "#1b1815", line: .068, chinLine: .048,
   body: "#ffffff", ear: null, tailCol: null, mark: null, bowCol: null, blushCol: "#f6b7bf",
-  head: "dome", headH: 1.44, depth: .8, wave: .06,
-  bodyW: .7, bodyH: .8, bodyD: .56, legH: .36, legR: .14, legX: .34, legK: 1,
+  head: "dome", headH: 1.44, depth: .8, mouth: .095, mouthW: .27, mouthX: 0, cheek: .022,
+  bodyW: .6, bodyH: .62, bodyD: .5, legH: .25, legR: .13, legX: .27, legK: 1,
   eyeCX: 0, eyeGap: .53, eyeY: .47, eyeTilt: 0, eyeR: .1,
   nose: "dot", noseX: 0, noseY: .22, noseRX: .065, noseRY: .062, noseRot: 0,
   brows: false, browCX: 0, browGap: .5, browY: .76, browTilt: 0, stripes: false, speck: false, blush: false, bow: false,
-  ears: "none", earK: 1, tail: "none", tailSide: 1, tailSize: 1, arms: [[.72, .27], [.72, .27]], armK: 1,
+  ears: "none", earK: 1, tail: "none", tailSide: 1, tailSize: 1, arms: [[.8, .25], [.8, .25]], armK: 1,
 };
 const CRIT_PRESETS = {
   squirrel: { name: "다람쥐", head: "mochi", eyeCX: -.12, eyeGap: .5, eyeY: .56, eyeTilt: .01, eyeR: .097,   // 얼굴 높이는 머리 1.29 → 1.44에 맞춰 늘림
-    noseX: -.1, noseY: .307, noseRX: .071, noseRY: .062, stripes: true, speck: true, ears: "pointy", tail: "big" },
+    noseX: -.1, noseY: .307, noseRX: .071, noseRY: .062, mouthX: 0, stripes: true, speck: true, ears: "pointy", tail: "big" },
   puppy: { name: "강아지", head: "dome", eyeCX: -.01, eyeGap: .55, eyeY: .445, eyeTilt: .07, eyeR: .097,
-    nose: "oval", noseX: .04, noseY: .27, noseRX: .093, noseRY: .067, brows: true, browCX: -.01, browGap: .5, browY: .76, browTilt: .06,
+    nose: "oval", noseX: .04, noseY: .27, mouthX: .1, noseRX: .093, noseRY: .067, brows: true, browCX: -.01, browGap: .5, browY: .76, browTilt: .06,
     ears: "flop", ear: "#1b1815", tail: "ball", tailCol: "#1b1815" },
 };
 const NOSE_KINDS = { dot: { noseRX: .07, noseRY: .064, noseRot: 0 }, oval: { noseRX: .093, noseRY: .066, noseRot: 0 }, dash: { noseRX: .056, noseRY: .058, noseRot: -.4 } };
@@ -82,12 +84,12 @@ function shellGeo(prof, { sx = 1, sz = 1, n = 2, NC = 96, uv, deform } = {}) {
   return g;
 }
 function smoothProf(pts, step) { return resample(crOpen(pts, 10), step); }
-function tubeAlong(curve, radius, NS = 44, NR = 12) {   // 곡선을 따라 둥근 관 · 양 끝을 닫음 (character.js curledTailGeo를 일반화)
-  const frames = curve.computeFrenetFrames(NS, false), pos = [], idx = [];
+function tubeAlong(curve, radius, NS = 44, NR = 12, closed = false) {   // 곡선을 따라 둥근 관 · 양 끝을 닫음(고리면 이어 붙임) (character.js curledTailGeo를 일반화)
+  const frames = curve.computeFrenetFrames(NS, closed), pos = [], idx = [];
   for (let i = 0; i <= NS; i++) { const s = i / NS, c = curve.getPointAt(s), r = radius(s), nn = frames.normals[i], b = frames.binormals[i];
     for (let j = 0; j < NR; j++) { const a = (j / NR) * Math.PI * 2; pos.push(c.x + r * (Math.cos(a) * nn.x + Math.sin(a) * b.x), c.y + r * (Math.cos(a) * nn.y + Math.sin(a) * b.y), c.z + r * (Math.cos(a) * nn.z + Math.sin(a) * b.z)); } }
   for (let i = 0; i < NS; i++) for (let j = 0; j < NR; j++) { const a = i * NR + j, b2 = i * NR + ((j + 1) % NR), c = a + NR, d = b2 + NR; idx.push(a, b2, c, b2, d, c); }
-  for (const [ring, s] of [[0, 0], [NS, 1]]) { const c = curve.getPointAt(s), ctr = pos.length / 3; pos.push(c.x, c.y, c.z); for (let j = 0; j < NR; j++) { const a = ring * NR + j, b2 = ring * NR + ((j + 1) % NR); if (s) idx.push(ctr, a, b2); else idx.push(ctr, b2, a); } }
+  if (!closed) for (const [ring, s] of [[0, 0], [NS, 1]]) { const c = curve.getPointAt(s), ctr = pos.length / 3; pos.push(c.x, c.y, c.z); for (let j = 0; j < NR; j++) { const a = ring * NR + j, b2 = ring * NR + ((j + 1) % NR); if (s) idx.push(ctr, a, b2); else idx.push(ctr, b2, a); } }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 function lathe(points, seg = 24) { return new THREE.LatheGeometry(smoothProf(points, .01).map(([x, y]) => new THREE.Vector2(Math.max(0, x), y)), seg); }   // points는 아래 → 위
@@ -145,54 +147,68 @@ function makeCritter(params) {
   const tag = (m) => { m.userData.attached = true; return m; };
   const hh = p.headH, bodyCol = p.body, inkLine = (pts, r, taper = 10) => { const m = new THREE.Mesh(tubeAlong(new THREE.CatmullRomCurve3(pts), (u) => r * (.86 + .14 * Math.sin(u * 19)) * Math.min(1, u * taper + .25, (1 - u) * taper + .25), Math.max(24, pts.length * 4), 8), inkFill()); model.add(m); return m; };
 
-  // 머리: 그림에서 잰 옆 윤곽(가운데가 가장 낮은 얕은 U 턱)을 돌려 깎음. wave는 턱 가운데를 더 처지게(꾸미기)
+  // 머리: 그림에서 잰 옆 윤곽을 돌려 깎음. 턱 아래 앞쪽만 빚어 입을 만들어요:
+  //   볼 사이에서 아래로 삐죽 나온 둥근 끝 V(입) · 그 양옆 살짝 오목 · 볼은 살짝 볼록 (그림 실측: 입 끝이 볼보다 ≈ .09 낮고 폭 ±.27)
   const raw = HEAD_PROF[p.head] || HEAD_PROF.round, k0 = hh / raw[0][1];
   const prof = smoothProf(raw.map(([r, y]) => [r, y * k0]), .012); prof[0][0] = 0; prof[prof.length - 1][0] = 0;
-  const head = shellGeo(prof, { sx: 1, sz: p.depth, uv: (phi, y0) => [.5 + (phi * .95) / FACE_SPAN_X, 1 - (hh - y0) / FACE_SPAN_T],
-    deform: (x, y, z, phi, y0, r) => { if (!p.wave) return [x, y, z]; const d = p.wave * smooth(.3, .02, y0) * smooth(-.1, .5, z / Math.max(.05, r * p.depth)) * Math.exp(-((x / .24) ** 2)); return [x, y - d, z]; } });
+  const head = shellGeo(prof, { sx: 1, sz: p.depth, NC: 160, uv: (phi, y0) => [.5 + (phi * .95) / FACE_SPAN_X, 1 - (hh - y0) / FACE_SPAN_T],
+    deform: (x, y, z, phi, y0, r) => {
+      const front = smooth(.02, .55, z / Math.max(.05, r * p.depth)) * smooth(.36, .03, y0); if (front <= 0) return [x, y, z];
+      const dx = Math.abs(x - p.mouthX), u = dx / p.mouthW, t = .17, uu = (Math.hypot(u, t) - t) / (Math.hypot(1, t) - t);   // 끝만 둥근 V
+      const m = uu < 1 ? p.mouth * Math.pow(1 - uu, 1.6) : 0, ch = p.cheek * Math.exp(-(((dx - .5) / .17) ** 2));
+      const d = (m + ch) * front; return [x, y - d, z + m * front * .3];
+    } });
   const faceTex = { open: paintCritterFace(p, prof, false), blink: paintCritterFace(p, prof, true) };
   const faceMat = mat("#ffffff", { map: faceTex.open });
   part(head, model, [0, 0, 0], faceMat);
 
-  // 몸: 옆선이 곧고 바닥이 평평한 네모 (위는 머리 속에 묻힘)
-  const BN = 2.8, bh = p.bodyH, bodyProf = smoothProf([[0, .4], [.55, .385], [.86, .29], [.975, .12], [1, -.05], [1, -bh + .17], [.985, -bh + .07], [.945, -bh + .015], [.6, -bh], [0, -bh]], .015);
+  // 몸: 머리 밑에 작은 콩 · 달걀 몸 (단면은 타원, 배 아래가 가장 넓고 바닥은 둥글게). 위쪽은 머리 속에 묻혀요
+  const bh = p.bodyH, BW = p.bodyW, BD = p.bodyD;
+  const bodyProf = smoothProf([[0, .42], [.5, .41], [.72, .35], [.8, .22], [.84, .08], [.88, -.02], [.95, -bh * .2], [.99, -bh * .37], [1, -bh * .51], [.98, -bh * .65], [.92, -bh * .78], [.8, -bh * .885], [.6, -bh * .96], [.33, -bh * .994], [0, -bh]], .012);
   bodyProf[0][0] = 0; bodyProf[bodyProf.length - 1][0] = 0;
-  part(shellGeo(bodyProf, { sx: p.bodyW, sz: p.bodyD, n: BN, NC: 80 }), model, [0, 0, 0], mat(bodyCol));
-  const zf = (x) => p.bodyD * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, Math.abs(x) / p.bodyW), BN)), 1 / BN);   // 몸 앞면의 z
+  part(shellGeo(bodyProf, { sx: BW, sz: BD, NC: 80 }), model, [0, 0, 0], mat(bodyCol));
+  const bodyRN = (y) => { if (y >= bodyProf[0][1]) return 0; for (let i = 1; i < bodyProf.length; i++) { const a = bodyProf[i - 1], b = bodyProf[i]; if ((a[1] - y) * (b[1] - y) <= 0) return mix(a[0], b[0], (y - a[1]) / ((b[1] - a[1]) || 1)); } return 0; };
+  const bodyHalfW = (y) => bodyRN(y) * BW;
+  const zf = (x, y = 0) => { const r = bodyRN(y); return r <= 0 ? 0 : BD * r * Math.sqrt(Math.max(0, 1 - (x / (BW * r)) ** 2)); };   // 몸 앞면의 z (높이 y에서)
 
-  // 턱선: 정면에서 본 머리 아래 윤곽(x마다 가장 낮은 점)을 따라 몸 앞면에 굵은 먹선. 입 · 볼 역할
+  // 턱선: 정면에서 본 머리 아래 윤곽(x마다 가장 낮은 점 · 입 끝 포함)을 굵은 먹선으로. 몸 앞면이나 머리 앞면 중 앞쪽에 얹어요
   {
-    const hp = head.attributes.position, bins = 110, low = new Array(bins + 1).fill(1e9), X0 = -1.1, X1 = 1.1;
-    for (let i = 0; i < hp.count; i++) { const x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i); if (z < -.05 || y > hh * .45) continue; const b2 = Math.round((x - X0) / (X1 - X0) * bins); if (b2 >= 0 && b2 <= bins && y < low[b2]) low[b2] = y; }
-    const ex = p.bodyW + .04, pts = [];
-    for (let b2 = 0; b2 <= bins; b2++) { const x = X0 + (b2 / bins) * (X1 - X0); if (Math.abs(x) > ex || low[b2] > 1e8) continue; pts.push([x, low[b2]]); }
-    const ys = movingAvg(pts.map((q) => q[1]), 2, false);
-    const line = pts.map(([x], k) => new THREE.Vector3(x, ys[k] - .008 + Math.sin(x * 7.3 + 1) * .011, zf(clamp(x, -p.bodyW * .999, p.bodyW * .999)) * .985 + .014));
-    if (line.length > 4) inkLine(line, p.chinLine, 18);
-    // 뒤쪽: 머리 아래 경계를 몸 뒷면에 가늘게 이어 그려, 옆 · 뒤에서도 머리와 몸이 나뉘어 보이게
-    const lowB = new Array(bins + 1).fill(1e9);
-    for (let i = 0; i < hp.count; i++) { const x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i); if (z > .05 || y > hh * .45) continue; const b2 = Math.round((x - X0) / (X1 - X0) * bins); if (b2 >= 0 && b2 <= bins && y < lowB[b2]) lowB[b2] = y; }
-    const bx = [], by = [];
-    for (let b2 = bins; b2 >= 0; b2--) { const x = X0 + (b2 / bins) * (X1 - X0); if (Math.abs(x) > p.bodyW * .995 || lowB[b2] > 1e8) continue; bx.push(x); by.push(lowB[b2]); }
-    const bys = movingAvg(by, 3, false), back = bx.map((x, k) => new THREE.Vector3(x, bys[k] - .006, -zf(x) * .985 - .012));
-    const sideF = (s) => { const k = s > 0 ? line.length - 1 : 0; return line[k]; };
-    if (back.length > 4) inkLine([sideF(1), new THREE.Vector3(p.bodyW + .012, (sideF(1).y + back[0].y) / 2, 0), ...back, new THREE.Vector3(-p.bodyW - .012, (sideF(-1).y + back[back.length - 1].y) / 2, 0), sideF(-1)], p.chinLine * .72, 40);
+    const hp = head.attributes.position, bins = 120, X0 = -1.1, X1 = 1.1, bw = (X1 - X0) / bins, bin = (x) => Math.round((x - X0) / bw);
+    const scan = (front) => {
+      const low = new Array(bins + 1).fill(1e9), zAt = new Array(bins + 1).fill(-1e9);
+      for (let i = 0; i < hp.count; i++) { const x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i); if ((front ? z < -.05 : z > .05) || y > hh * .45) continue; const k = bin(x); if (k >= 0 && k <= bins && y < low[k]) low[k] = y; }
+      for (let i = 0; i < hp.count; i++) { const x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i) * (front ? 1 : -1), k = bin(x); if (k < 0 || k > bins || y > low[k] + .07) continue; if (z > zAt[k]) zAt[k] = z; }
+      const xs = [], ys = [], zs = [];
+      for (let k = 0; k <= bins; k++) { const x = X0 + k * bw; if (low[k] > 1e8 || Math.abs(x) > bodyHalfW(low[k]) + .035) continue; xs.push(x); ys.push(low[k]); zs.push(zAt[k]); }
+      const ysm = movingAvg(movingAvg(ys, 2, false), 1, false), zsm = movingAvg(zs, 2, false);
+      return xs.map((x, k) => { const y = ysm[k], zb = zf(clamp(x, -bodyHalfW(y) * .999, bodyHalfW(y) * .999), y); return new THREE.Vector3(x, y - .006, Math.max(zb * .985, zsm[k] - .02) + .016); });
+    };
+    const line = scan(true), back = scan(false).reverse().map((v) => new THREE.Vector3(v.x, v.y, -v.z));
+    line.forEach((v) => { v.y += Math.sin(v.x * 7.3 + 1) * .006; });
+    // 한 바퀴 고리: 앞(굵게, 입 · 볼) → 옆 → 뒤(가늘게) → 옆. 이음매에 먹 덩이가 생기지 않게 관 하나로 이어요
+    if (line.length > 4 && back.length > 4) {
+      const R = line[line.length - 1], L = line[0], B0 = back[0], B1 = back[back.length - 1];
+      const side = (a2, b2, s2) => new THREE.Vector3(s2 * (Math.max(Math.abs(a2.x), Math.abs(b2.x)) + .01), (a2.y + b2.y) / 2, (a2.z + b2.z) / 2 * .2);
+      const curve = new THREE.CatmullRomCurve3([...line, side(R, B0, 1), ...back, side(L, B1, -1)], true, "centripetal");
+      const m = new THREE.Mesh(tubeAlong(curve, (u) => { const q = curve.getPointAt(u % 1); return p.chinLine * (.72 + .28 * smooth(-.05, .2, q.z)) * (.9 + .1 * Math.sin(u * 61)); }, 360, 8, true), inkFill());
+      model.add(m);
+    }
   }
 
-  // 발: 바닥 모서리에서 살짝 비어져 나온 작은 덩이 (그림의 모서리 꺾임)
-  // 다리: 몸 밑 짧고 통통한 기둥(아래로 갈수록 살짝 넓어져 발바닥이 돼요). 엉덩이 관절에서 걸을 때 앞뒤로 흔들어요
+  // 다리: 동그란 배 밑에서 나온 짧고 통통한 기둥 + 앞으로 살짝 둥근 발. 엉덩이 관절에서 걸을 때 앞뒤로 흔들어요
   const LH = p.legH * p.legK, LR = p.legR, legs = [-1, 1].map((s) => {
-    const geo = lathe([[0, -LH - .1], [LR * .72, -LH - .098], [LR * 1.02, -LH - .07], [LR * 1.07, -LH - .02], [LR, -LH * .45], [LR * .93, 0], [LR * .85, .06], [0, .08]], 22); geo.scale(1, 1, 1.12);
-    const hip = new THREE.Group(); hip.position.set(s * p.legX * (p.bodyW / .7), -bh + .1, .02); model.add(hip);
+    const geo = lathe([[0, -LH - .1], [LR * .7, -LH - .098], [LR * 1.02, -LH - .075], [LR * 1.1, -LH - .035], [LR * 1.06, -LH + .01], [LR * .98, -LH * .5], [LR * .95, 0], [LR * .82, .07], [0, .1]], 24);
+    geo.scale(1, 1, 1.12);
+    const hip = new THREE.Group(); hip.position.set(s * p.legX * (BW / .6), -bh + .1, .12); model.add(hip);
     tag(part(geo, hip, [0, 0, 0], mat(bodyCol))); return hip;
   });
 
-  // 팔: 턱 바로 밑 옆구리에서 비죽 나온 뭉툭이. [아래에서 바깥으로 기운 각, 길이]
+  // 팔: 어깨(머리 바로 밑) 옆에서 비죽 나온 작은 뭉툭이. [아래에서 바깥으로 기운 각, 길이]
   const arms = [];
   if (p.arms) [-1, 1].forEach((s, k) => {
-    const [ang, len] = p.arms[k], L = len * p.armK, R0 = .088;
-    const geo = lathe([[0, -L], [R0 * .45, -L + .01], [R0 * .78, -L + .045], [R0, -L * .55], [R0 * 1.02, -.02], [R0 * .9, .04], [0, .06]], 20); geo.scale(1, 1, .82);
-    const joint = new THREE.Group(); joint.position.set(s * (p.bodyW - .05), -.09, .07); joint.rotation.set(-.38, 0, s * ang); model.add(joint);
+    const [ang, len] = p.arms[k], L = len * p.armK, R0 = .085, jy = -.13;
+    const geo = lathe([[0, -L], [R0 * .5, -L + .008], [R0 * .84, -L + .04], [R0, -L * .5], [R0 * 1.02, -.02], [R0 * .9, .045], [0, .07]], 22); geo.scale(1, 1, .86);
+    const joint = new THREE.Group(); joint.position.set(s * (bodyHalfW(jy) - .085), jy, .04); joint.rotation.set(-.24, 0, s * ang); model.add(joint);
     tag(part(geo, joint, [0, 0, 0], mat(bodyCol))); arms.push({ joint, side: s, ang });
   });
 
@@ -219,18 +235,18 @@ function makeCritter(params) {
   // 꼬리
   let tail = null; const tailCol = p.tailCol || bodyCol, ts = p.tailSize, side = p.tailSide;
   if (p.tail === "big") {   // 몸 옆 큰 타원 꼬리 (그림: 가로 .68 · 세로 .95, 중심 x 1.08 · y −.08). 몸 뒤에 있어 몸 옆선에 가려요
-    tail = new THREE.Group(); tail.position.set(side * (p.bodyW + .37 * ts), .03, -.22); model.add(tail);
-    const g2 = new THREE.SphereGeometry(1, 30, 22); g2.scale(.36 * ts, .5 * ts, .22 * ts); const m = tag(part(g2, tail, [0, 0, 0], mat(tailCol))); m.rotation.z = -side * .14;
+    tail = new THREE.Group(); tail.position.set(side * (BW + .3 * ts), -.31, -.42); model.add(tail);
+    const g2 = new THREE.SphereGeometry(1, 30, 22); g2.scale(.36 * ts, .5 * ts, .22 * ts); const m = tag(part(g2, tail, [0, 0, 0], mat(tailCol))); m.rotation.z = -side * .14; m.userData.inkRamp = .015;
   } else if (p.tail === "ball") {   // 옆구리 아래 까만 공
-    tail = new THREE.Group(); tail.position.set(side * (p.bodyW + .1), -bh * .74, -.02); model.add(tail);
+    tail = new THREE.Group(); tail.position.set(side * (bodyHalfW(-bh * .68) + .05), -bh * .68, -.06); model.add(tail);
     tag(part(new THREE.SphereGeometry(.085 * ts, 18, 14), tail, [0, 0, 0], mat(tailCol)));
   } else if (p.tail === "puff") {   // 옆구리 작은 혹
-    tail = new THREE.Group(); tail.position.set(side * (p.bodyW + .05), -bh * .62, -.06); model.add(tail);
+    tail = new THREE.Group(); tail.position.set(side * (bodyHalfW(-bh * .6) + .03), -bh * .6, -.08); model.add(tail);
     const g2 = new THREE.SphereGeometry(1, 18, 14); g2.scale(.075 * ts, .1 * ts, .08 * ts); tag(part(g2, tail, [0, 0, 0], mat(tailCol)));
   }
   // 리본: 그림처럼 붓선으로만 (고리 둘 · 매듭 · 끈 둘). 색을 고르면 고리를 그 색으로 채워요
   if (p.bow) {
-    const onBody = (x, y) => new THREE.Vector3(x, y, zf(x) * .99 + .018), lw = p.line * .45;
+    const onBody = (x, y) => new THREE.Vector3(x, y, zf(x, y) * .99 + .018), lw = p.line * .45;
     const loop = (cx, cy, rx, ry, rot) => { const pts = []; for (let a = 0; a <= Math.PI * 2 + .01; a += Math.PI / 14) { const x = Math.cos(a) * rx, y = Math.sin(a) * ry; pts.push(onBody(cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot))); } return pts; };
     inkLine(loop(-.2, -.075, .17, .065, -.2), lw, 60); inkLine(loop(.18, -.085, .16, .065, .22), lw, 60);
     inkLine([onBody(-.02, -.06), onBody(-.07, -.14), onBody(-.12, -.22)], lw, 6); inkLine([onBody(.02, -.065), onBody(.06, -.15), onBody(.1, -.22)], lw, 6);
@@ -241,12 +257,12 @@ function makeCritter(params) {
   // 붙은 부품(귀 · 팔 · 발 · 꼬리)은 머리 · 몸 속에 묻힌 부분의 먹선을 꺼요 → 이음매에서 선이 삐져나오지 않고 밖으로 나온 윤곽만 남아요
   {
     const headSD = (x, y, z) => { const yy = clamp(y, 0, hh), d = Math.hypot(x, z / p.depth) - rAt(yy); return Math.max(d, y - hh, -y - .02); };
-    const bodySD = (x, y, z) => { const q = Math.pow(Math.abs(x) / p.bodyW, BN) + Math.pow(Math.abs(z) / p.bodyD, BN); return Math.max((Math.pow(q, 1 / BN) - 1) * Math.min(p.bodyW, p.bodyD), -bh - y, y - .4); };
+    const bodySD = (x, y, z) => Math.max((Math.hypot(x / BW, z / BD) - bodyRN(clamp(y, -bh + .001, .419))) * Math.min(BW, BD), -bh - y, y - .42);
     model.updateMatrixWorld(true); const inv = model.matrixWorld.clone().invert(), v = new THREE.Vector3();
     const attached = []; model.traverse((o) => { if (o.isMesh && o.userData.attached) attached.push(o); });
     for (const m of attached) {
       const M = inv.clone().multiply(m.matrixWorld), pos = m.geometry.attributes.position, kk = m.geometry.attributes.inkK;
-      for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(M); kk.setX(i, smooth(0, .05, Math.min(headSD(v.x, v.y, v.z), bodySD(v.x, v.y, v.z)))); }
+      for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(M); kk.setX(i, smooth(0, m.userData.inkRamp || .05, Math.min(headSD(v.x, v.y, v.z), bodySD(v.x, v.y, v.z)))); }
       kk.needsUpdate = true;
     }
   }
