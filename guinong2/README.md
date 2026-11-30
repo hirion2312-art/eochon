@@ -4,6 +4,7 @@
 
 - 맵 기획: 징검다리 군도(시안 D 2차안). 기획 지도는 https://claude.ai/artifact/DtJoFh7LYty2mou4CDNNdC
 - 지금 화면(아티팩트): 섬 https://claude.ai/artifact/B7SFtPAtCKbW867r5aYJc9 · 캐릭터 공방 https://claude.ai/artifact/KwdKb8ETH71NbhBwhzthRi — 고친 뒤 `dist/`의 html을 같은 주소에 다시 게시해요
+- **다음 세션은 먼저 [`HANDOFF.md`](HANDOFF.md)를 읽어요** (일하는 법 · 정한 것 · 코드 지도 · 점검 · 다음 할 일 · Tripo로 이어 가기)
 - 준비 노트: [`../GUINONG2.md`](../GUINONG2.md)
 - 바뀐 것: [`CHANGELOG.md`](CHANGELOG.md)
 
@@ -16,6 +17,8 @@
 | `src/js/*.js` | 게임 코드. **이름 순서대로 이어 붙여** 모듈 스크립트 하나가 돼요. 파일끼리 맨 위 이름을 그대로 같이 써요 |
 | `tools/build.py` | `dist/index.html` 한 장으로 합치기 (결과물은 커밋하지 않아요) |
 | `tools/shot.js` | Playwright로 섬마다 · 위에서 · 정면 · 들어오는 길 스크린샷 |
+| `tools/check/` | 화면 점검 스크립트 모음(판자집 · 역 · 캐릭터 · 3D 모델 통로) |
+| `assets/models/` | 밖에서 만든 3D 모델(.glb · Tripo 등). 빌드가 `dist/models/`로 복사해요 |
 | `src/studio.html` · `src/studio/` | 캐릭터 공방 화면 (빌드하면 `dist/studio.html`). 공용 js는 `00_core` · `80_character`만 써요 |
 | `ref/` | 캐릭터 원본 그림 (공방의 「처음 그림」) |
 

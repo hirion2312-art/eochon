@@ -219,3 +219,30 @@ function windowUnit(w, h, { cols = 2, rows = 3, frameMat, depth = .16, glow = nu
   const sill = new THREE.Mesh(uvBox(w + .3, .06, depth + .12), fm); sill.position.set(0, -h / 2 - t - .03, .06); sill.castShadow = true; g.add(sill);
   return g;
 }
+
+/* ---------- 밖에서 만든 3D 모델 (.glb · 예: Tripo) ----------
+   파일은 guinong2/assets/models/<이름>.glb 에 두면 빌드가 dist/models/로 복사해요. 아티팩트에 올릴 때는 files로 함께 올려요.
+   placeModel(부모, "이름", { pos, rotY, height, fallback })
+   - 빈 그룹을 바로 돌려주고, 모델이 오면 그 안에 넣어요(화면이 멈추지 않아요).
+   - height: 모델 높이를 이 값(m)에 맞춰 키워요/줄여요. 바닥(가장 낮은 점)을 그룹 원점에 맞춰요.
+   - fallback(그룹): 파일이 없거나 못 읽으면 대신 코드로 만들어 넣어요(그래서 모델 없이도 게임이 돌아가요).
+   - ink: true 면 캐릭터와 같은 먹선(뒷면 부풀림)을 둘러요. */
+const MODELS = { cache: new Map(), loader: null, base: "models/" };
+function loadModel(name) {
+  if (!MODELS.loader) MODELS.loader = new GLTFLoader();
+  if (!MODELS.cache.has(name)) MODELS.cache.set(name, new Promise((ok, no) => MODELS.loader.load(MODELS.base + name + ".glb", (g) => ok(g.scene), undefined, no)));
+  return MODELS.cache.get(name).then((src) => src.clone(true));
+}
+function placeModel(parent, name, { pos = [0, 0, 0], rotY = 0, height = null, fallback = null, ink = false, inkColor = "#1b1815", inkWidth = .02 } = {}) {
+  const g = new THREE.Group(); g.position.set(...pos); g.rotation.y = rotY; g.userData.model = name; parent.add(g);
+  loadModel(name).then((m) => {
+    const meshes = []; m.traverse((o) => { if (o.isMesh) meshes.push(o); });   // 먼저 모아 두고 먹선을 붙여요 (돌면서 붙이면 끝없이 돌아요)
+    const inkM = ink ? inkMaterial(inkColor, inkWidth) : null;
+    for (const o of meshes) { o.castShadow = true; o.receiveShadow = true; if (inkM && o.geometry) { if (!o.geometry.attributes.inkK) o.geometry.setAttribute("inkK", new THREE.BufferAttribute(new Float32Array(o.geometry.attributes.position.count).fill(1), 1)); o.add(new THREE.Mesh(o.geometry, inkM)); } }
+    const box = new THREE.Box3().setFromObject(m), sz = box.getSize(new THREE.Vector3());
+    if (height && sz.y > 0) m.scale.multiplyScalar(height / sz.y);
+    const b2 = new THREE.Box3().setFromObject(m), c = b2.getCenter(new THREE.Vector3()); m.position.x -= c.x; m.position.z -= c.z; m.position.y -= b2.min.y;
+    g.add(m);
+  }).catch((e) => { console.warn("모델을 못 불러와서 코드로 대신 그려요:", name, e && e.message ? e.message : e); if (fallback) fallback(g); });
+  return g;
+}

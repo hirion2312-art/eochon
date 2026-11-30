@@ -107,7 +107,7 @@ async function boot() {
     applyTime(kstHour()); camUpdate(0); renderer.compile(scene, camera);
     $("loading").classList.add("done"); setTimeout(() => $("loading").remove(), 900);
     requestAnimationFrame(frameLoop);
-    window.G2 = { CAM, PRESETS, goTo, enter: enterBuilding, exit: exitBuilding, HOME, STN, BLD, ride: rideTrain, camera: () => camera, startDrive, stopDrive, setHour: (h) => { HOUR = h; }, groundAt, scene: () => scene, NAT, renderer: () => renderer };
+    window.G2 = { CAM, PRESETS, goTo, enter: enterBuilding, exit: exitBuilding, HOME, STN, BLD, ride: rideTrain, placeModel, camera: () => camera, startDrive, stopDrive, setHour: (h) => { HOUR = h; }, groundAt, scene: () => scene, NAT, renderer: () => renderer };
   } catch (e) { console.error(e); step("앗, 섬을 만들다 문제가 생겼어요: " + e.message, 100); }
 }
 boot();

@@ -3,8 +3,9 @@
    그래서 파일끼리 맨 위 이름(const · function)을 그대로 같이 써요. 겹치는 이름을 만들지 않게 조심해요. */
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";   // 밖에서 만든 3D 모델(.glb · Tripo 등)을 불러올 때 (84_build_kit의 placeModel)
 
-const VER = "0.7.0";
+const VER = "0.7.1";
 const U = 1.5;                                   // 기획 지도 1칸 = 1.5m
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

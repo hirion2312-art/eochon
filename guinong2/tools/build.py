@@ -21,9 +21,10 @@ if local:
     pkg = pathlib.Path(sys.argv[sys.argv.index("--local") + 1]).resolve()
     vend = dist / "vendor"
     if vend.exists(): shutil.rmtree(vend)
-    (vend / "jsm" / "utils").mkdir(parents=True)
+    (vend / "jsm" / "utils").mkdir(parents=True); (vend / "jsm" / "loaders").mkdir(parents=True)
     shutil.copy(pkg / "build" / "three.module.js", vend / "three.module.js")
     shutil.copy(pkg / "examples" / "jsm" / "utils" / "BufferGeometryUtils.js", vend / "jsm" / "utils" / "BufferGeometryUtils.js")
+    shutil.copy(pkg / "examples" / "jsm" / "loaders" / "GLTFLoader.js", vend / "jsm" / "loaders" / "GLTFLoader.js")
     three, addons = "./vendor/three.module.js", "./vendor/jsm/"
 else:
     three = f"https://cdn.jsdelivr.net/npm/three@{THREE_VER}/build/three.module.js"
@@ -32,6 +33,14 @@ else:
 ref = root / "ref" / "sketch-2026-11-29.jpg"
 ref_uri = "data:image/jpeg;base64," + base64.b64encode(ref.read_bytes()).decode() if ref.exists() else ""
 dist.mkdir(exist_ok=True)
+# 3D 모델: assets/models/*.glb → dist/models/ (아티팩트에 올릴 땐 Artifact의 files로 함께 올려요: {"models/이름.glb": "guinong2/dist/models/이름.glb"})
+models_src, models_out = root / "assets" / "models", dist / "models"
+if models_out.exists(): shutil.rmtree(models_out)
+glbs = sorted(models_src.glob("*.glb")) if models_src.exists() else []
+if glbs:
+    models_out.mkdir()
+    for m in glbs: shutil.copy(m, models_out / m.name)
+    print(f"모델 {len(glbs)}개 → dist/models/: " + ", ".join(m.name for m in glbs))
 for name, (html_p, css_p, parts) in ENTRIES.items():
     html = html_p.read_text(encoding="utf8")
     css = css_p.read_text(encoding="utf8")

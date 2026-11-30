@@ -1,0 +1,148 @@
+# 귀농생활2 인수인계 (다음 세션용)
+
+> 마지막 정리: 2026-11-30 · v0.7.1 · 브랜치 `claude/nifty-shannon-92mwt3`
+> 새 세션은 이 문서 → [`README.md`](README.md) → [`CHANGELOG.md`](CHANGELOG.md) 순서로 읽고 시작해요.
+> 이 세션에서 쓰던 임시 폴더는 사라져요. 필요한 것은 모두 이 저장소에 옮겨 뒀어요.
+
+## 1. 이게 뭐예요
+
+어촌생활(같은 저장소 루트의 `index.html`)을 토대로 새로 만드는 **힐링 시뮬레이션 멀티플레이 게임**이에요. `guinong2/` 폴더 하나에 따로 있어요.
+
+- 섬(본 화면): https://claude.ai/artifact/B7SFtPAtCKbW867r5aYJc9 ← `guinong2/dist/index.html`
+- 캐릭터 공방: https://claude.ai/artifact/KwdKb8ETH71NbhBwhzthRi ← `guinong2/dist/studio.html`
+- 맵 기획 지도(2차안): https://claude.ai/artifact/DtJoFh7LYty2mou4CDNNdC · 시안 5개: https://claude.ai/artifact/BJTx3rVUigFb5XtzYC8dLH
+- 준비 노트(어촌생활에서 배운 것): 저장소 루트 [`../GUINONG2.md`](../GUINONG2.md)
+
+다른 세션에서 아티팩트를 고칠 땐 Artifact 게시에 위 **주소를 `url`로 넘겨요**. 같은 주소에 다시 올리려면 먼저 `action: "read"`로 읽어야 해요. 주소 없이 올리면 새 주소가 생겨요.
+
+## 2. 사용자와 일하는 법 (꼭 지켜요)
+
+- **한국어**, 친근한 존댓말. 결과는 짧게, 스크린샷과 함께 보여 드려요.
+- **퀄리티 최우선**. 건물이든 캐릭터든 대충 만든 맨 색 상자는 올리지 않아요. 벽 · 창 · 지붕에 질감을 꼭 넣어요(`84_build_kit.js` 질감들).
+- 건물은 **하나씩, 정성껏**. 건물마다 **바깥 · 안 · 전용 UI** 세 가지를 다 만들어요. 전용 UI는 가게마다 생김새와 쓰임이 모두 달라야 해요(비슷한 목록 화면 금지).
+- 만들고 나면 **위에서 · 정면 · 비스듬히 · 밤 · 안 · 휴대폰 화면**을 직접 찍어 보고 고친 뒤 올려요(`tools/check/`).
+- 캐릭터는 사용자가 그린 그림을 기준으로, **눈대중이 아니라 픽셀로 재서** 맞춰요. 그림 속 손그림의 우연한 비대칭(팔 길이 등)은 따르지 않아요. 애매한 비대칭은 물어봐요.
+- 업데이트할 때마다: `src/js/00_core.js`의 `VER` 올리기 → `CHANGELOG.md` 맨 위에 사용자 눈높이로 적기 → 필요하면 `README.md` 고치기 → 빌드 · 점검 → 커밋 → 아티팩트 두 개 다시 게시.
+  - 새 기능은 가운데 자리(0.7.0 → 0.8.0), 고치기만이면 끝자리.
+- 커밋은 세션 브랜치에만 올려요. `main`에 올리면 어촌생활 웹사이트가 자동 배포되므로, 귀농생활2 작업은 `main`에 올리지 않아요(사용자가 따로 말하기 전까지).
+- 특정 기존 게임(이름 · 캐릭터 · 그림 · 상표)을 베끼지 않아요. 트럭 · 열차 · 간판도 상표 없는 고유 디자인으로.
+
+## 3. 지금까지 정한 것
+
+**게임**
+- 멀티플레이 예정. 서버 연결은 어촌생활처럼 `window.claude.use("db" | "user" | "room")`. 아직 연결 전이라 저장은 브라우저(localStorage)예요.
+- 시작 흐름: 역에 내림 → 기사님 트럭으로 섬 구경(「들어오는 길」) → 주택가 판자집 → 집을 천천히 늘림.
+- 맵: 「징검다리 군도」 섬 7 + 1. 건물 터 35곳(`10_data.js`의 `B`), 바다열차 순환선이 군도 바깥을 돌아요.
+- 실패 없음 · 서두르지 않음 · 하루 리듬 · 꾸미기 · 이웃의 정. 시간은 **실제 한국 시각**을 따라요.
+
+**캐릭터** (`src/js/80_character.js`, 공방은 `src/studio/`)
+- 사용자 그림: `ref/sketch-2026-11-29.jpg` (조각: `ref/crops/`).
+- **강아지 몸 · 머리 · 얼굴 배치가 모든 동물의 기본형**(`CRIT_BASE`)이에요. 시작 동물(`CRIT_PRESETS`: 강아지 · 다람쥐 · 고양이 · 토끼 · 곰 · 여우)은 그 위에 부품 · 무늬 · 색만 다른 묶음이에요.
+- 볼 사이 턱선에서 아래로 삐죽 나온 둥근 V가 **입**이에요. 몸은 작고 둥근 콩 · 달걀 몸이고, 다리는 짧고 가늘어요.
+- 부품 `CRIT_PARTS`: 귀 9 · 꼬리 8 · 눈 6 · 눈썹 5 · 코 4 · 입 6 · 꾸밈 4 · 무늬 9. 표정 `CRIT_EXPRS` 9가지.
+- 렌더: 뒷면 부풀림 먹선(`inkMaterial`) + 거의 평평한 색 + 캔버스에 그린 얼굴.
+
+**아직 답을 못 받은 질문** (사용자에게 다시 물어볼 것)
+1. 기본 얼굴(강아지 그림)의 비대칭(오른쪽 눈이 조금 높고 입이 살짝 오른쪽)을 그대로 둘지, 좌우를 맞출지.
+2. 다람쥐도 처음부터 둥근 머리를 쓸지, 원래 그림처럼 「찹쌀떡」 머리로 시작할지.
+3. 배포처(어촌생활과 같은 웹사이트 · 별도 Firebase 등)와 어촌생활과 같은 세계인지.
+
+## 4. 코드 지도
+
+`src/js/*.js`를 **이름 순서대로 이어 붙여** 모듈 하나가 돼요(`tools/build.py`). 파일끼리 맨 위 이름을 같이 써요.
+
+| 파일 | 내용 · 핵심 이름 |
+|---|---|
+| `00_core.js` | three 불러오기(+ `GLTFLoader`), `VER`, 단위 `U`(지도 1칸 = 1.5m), `W2`(지도 → 세계 좌표), 노이즈 · 곡선 · `canvasTex` |
+| `10_data.js` | 기획 지도 데이터: `ISLES` · `B`(건물 터 35) · `PLAN`(섬 · 산 · 길 · 철길 · 집터 · 역) |
+| `20_terrain.js` · `30_water_sky.js` | 땅 높이 · 터 다지기(`stampRect` 등) · 지형, 바다 · 하늘 · 시간대 색(`todAt`, `kstHour`) |
+| `40_paths.js` | 길 · 다리 · 철길(`ROADS`, `RAILS`, `slab`, `frame`), 재질 `PMAT`, `instanced`, `BOX`/`CYL`, `ROCKGEO` |
+| `50_plots.js` | 건물 터(`PADS`) · 광장(`PLAZAS`) · 연못 · 집터(`LOTS`) · 팻말(`SIGNS`). **건물을 지은 터는 말뚝 · 팻말을 건너뛰어요**(건물 등록의 `plots`) |
+| `60_nature.js` · `70_view.js` | 나무 · 풀 · 꽃 / 카메라(`CAM`, `goTo`, `PRESETS`), 「들어오는 길」(`startDrive`, `CAM.drive`: `speed` · `eye` · `onEnd`로 열차 타기에도 써요) |
+| `80_character.js` | 캐릭터 몸 모델 `makeCritter(critParams(종류, 바꿀 값))` |
+| `84_build_kit.js` | **건물 공용 도구**: 질감(판자 · 함석 · 블록 · 흙 · 회벽 · 판벽 · 기와 · 보도블록 · 타일 · 징두리), 모양(`uvBox` · `wallShape` · `corrugated` · `softBox` · `jarGeo` · `windowUnit`), 건물 등록 `BUILDINGS`, 누르기 → 카드(`#bcard`) → 「들어가기」(또는 `action`), 안 화면(`enterBuilding` · `insideUpdate` · 벽 잘라 보기 · `insideFit`), **3D 모델 통로 `placeModel`** |
+| `85_home.js` | 건물 ① 내 판자집 (`HOME`, 전용 UI 「집 수첩」) |
+| `86_station.js` | 건물 ② 어촌역 + 역전 광장 · 기사님 트럭 (`STN`, 「매표소 창구」, `rideTrain`) |
+| `90_main.js` | 렌더러 · 시간 적용(`applyTime`에서 건물마다 `…ExteriorUpdate`) · 시작 순서(`boot`) · 콘솔용 `window.G2` |
+
+**건물 하나 짓는 틀** (`85_home.js` · `86_station.js`를 본보기로)
+```js
+BUILDINGS.push({ id, name, isle, plots: [터 번호], desc,
+  exterior(parent) { /* 섬에 짓고 */ return { group, door, doorYaw }; },
+  interior() { /* 자기 장면 */ return { scene, title, uiClass, target, yaw0, pitch0, dist0, limits, walls: [{ full, stub, n }], update(dt, hr, t), dispose() }; },
+  ui(box, I) { /* 전용 UI를 box에 그려요. CSS는 src/style.css에 .uiClass 아래로 */ } });
+```
+- 안 화면의 벽은 `walls`에 넣으면 카메라 쪽 벽이 아랫단만 남아요. 벽에 붙은 물건(창 · 선반 · 액자)은 그 벽 그룹에 넣어야 같이 숨어요.
+- 밤 불빛: 바깥 창은 `glassMat()`을 쓰고 `…ExteriorUpdate`에서 `emissiveIntensity`를 시간에 맞춰요. 따로 켜고 끄려면 재질을 `clone()`해요(판자집이 그래요).
+
+## 5. 빌드 · 점검
+
+```bash
+python3 guinong2/tools/build.py
+```
+- 배포용(three 0.160.0을 CDN에서). 결과 `guinong2/dist/`는 커밋하지 않아요.
+
+인터넷이 막힌 곳에서 점검할 땐 three 패키지를 받아 `--local`로 빌드해요.
+
+```bash
+mkdir -p /tmp/three && cd /tmp/three && npm pack three@0.160.0 && tar xzf three-0.160.0.tgz
+```
+
+```bash
+python3 guinong2/tools/build.py --local /tmp/three/package
+```
+
+```bash
+cd guinong2/dist && python3 -m http.server 8790
+```
+
+- 점검 스크립트는 [`tools/check/`](tools/check/README.md)에 있어요(판자집 · 역 · 캐릭터 · 모델 통로).
+- Playwright는 swiftshader로 돌아서 느려요. 장면이 무거우면 기다리는 시간을 넉넉히 줘요.
+- 콘솔: `G2.setHour(20.5)`, `G2.enter("home" | "station")`, `G2.exit()`, `G2.ride("sand")`, `G2.placeModel(G2.scene(), "이름", { pos, height })`.
+
+## 6. 다음 할 일
+
+**건물 짓는 순서** (README에도 있어요)
+1. ✅ 내 판자집 · 2. ✅ 어촌역 + 역전 광장
+3. **동사무소** (`B` 21번, 본섬 윗마을) — 전입 신고 · 마을 소식 · 이웃 게시판. ← 다음
+4. 부동산 (22번) — 집 늘리기 · 집터
+5. 섬마을마트 (24번, 들섬) — 살림 · 씨앗
+6. 상점가(11~17번) → 포구섬(3~10번) → 들섬 → 모래톱섬 → 작은 섬들(역마다 스탬프가 하나씩 열려요)
+
+**그 밖에**
+- 순환선의 다른 역(모래톱 · 해돋이 · 별빛)은 아직 빈 터예요. 열차를 타고 내리면 빈 터가 보여요.
+- 서버 연결(멀티플레이) · 걷기(캐릭터를 직접 움직이기)는 아직이에요.
+
+## 7. Tripo(3D 모델 만들기)로 이어 가기
+
+사용자가 Tripo MCP를 붙여 작업하고 싶어 해요.
+
+**연결**
+- 클라우드 세션: https://claude.ai/customize/connectors 에서 Tripo 커넥터를 추가한 뒤 **새 세션**을 시작해요. 커넥터는 세션이 시작될 때 읽혀요.
+- 내 컴퓨터의 Claude Code:
+
+```bash
+claude mcp add --transport http --scope user --client-id studio-claude-code --callback-port 3000 tripo https://msapi.tripo3d.ai/mcp
+```
+
+**모델 넣는 길** (이미 깔아 뒀어요, v0.7.1)
+1. Tripo로 만든 모델을 `.glb`로 받아 `guinong2/assets/models/<이름>.glb`에 둬요(영어 소문자 · 숫자 · `-`).
+2. 코드에서 `placeModel(부모, "이름", { pos: [x, y, z], rotY, height: 미터, ink: true, fallback: (g) => { /* 코드 모델 */ } })`.
+   - `height`로 크기를 맞추고 바닥을 원점에 붙여요. `ink: true`는 캐릭터 같은 먹선을 둘러요.
+   - 파일이 없거나 못 읽으면 `fallback`이 대신 그려서, 모델이 없어도 게임은 돌아가요.
+3. 빌드하면 `dist/models/`로 복사돼요. 아티팩트에 올릴 땐 `files`로 함께 올려요.
+   - 예: `{"models/radio.glb": "guinong2/dist/models/radio.glb"}`. 파일 하나 15MB 이하예요.
+4. `tools/check/glbchk.js`로 불러와지는지 확인해요.
+
+**Tripo에 맞는 일 · 주의할 것**
+- 잘 맞는 것: 가구 · 살림 · 소품(라디오 · 난로 · 자판기 · 화분 · 옹기), 탈것(트럭 · 열차 · 배), 가게 진열품처럼 복잡한 작은 물건.
+- 건물 뼈대(벽 · 지붕 · 창)는 지금처럼 코드로 지어요. 크기 맞추기 · 밤 불빛 · 벽 잘라 보기를 쓰기 때문이에요.
+- **캐릭터는 사용자 그림 기준 코드 모델을 그대로 써요.** 바꾸려면 사용자에게 먼저 물어요.
+- 화풍 맞추기: 부드러운 파스텔 · 단순한 모양 · 낮은 폴리곤. 프롬프트에 "cute low-poly, soft pastel, simple shapes, Korean countryside"처럼 적고, 필요하면 `ink: true`로 먹선을 둘러요.
+- 용량: 모델 하나 1~3MB 안쪽을 목표로 해요. 너무 크면 Tripo의 낮은 폴리곤 · 압축 옵션을 써요.
+- 사용 조건: Tripo로 만든 모델을 게임에 넣어 공개해도 되는지(상업적 이용 포함) 사용자 계정 요금제의 조건을 먼저 확인해 달라고 해요.
+- 쓴 모델은 아래 표에 적어요.
+
+| 이름(.glb) | 어디에 | 높이(m) | 만든 방법 |
+|---|---|---|---|
+| (아직 없음) | | | |
