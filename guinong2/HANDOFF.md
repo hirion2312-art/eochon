@@ -117,7 +117,9 @@ cd guinong2/dist && python3 -m http.server 8790
 
 사용자가 Tripo MCP를 붙여 작업하고 싶어 해요.
 
-**연결**
+**Skill (설치됨)**: 저장소에 `.claude/skills/tripo-studio-mcp/`로 들어 있어요(2026-11-30, `npx skills add Tripo-Developer/Tripo-Studio-MCP --skill tripo-studio-mcp -a claude-code`, 버전 기록 `skills-lock.json`). 이 저장소로 여는 세션은 자동으로 이 Skill을 써요. Tripo 도구를 부르기 전에 이 Skill의 `references/`(크레딧 · 생성 · 내보내기 · 복구)를 먼저 읽어요. 크레딧이 드는 작업은 사용자에게 먼저 비용을 말하고 물어봐요.
+
+**연결 (MCP · 아직 안 됨)**
 - 클라우드 세션: https://claude.ai/customize/connectors 에서 Tripo 커넥터를 추가한 뒤 **새 세션**을 시작해요. 커넥터는 세션이 시작될 때 읽혀요.
 - 내 컴퓨터의 Claude Code:
 

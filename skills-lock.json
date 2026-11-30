@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "tripo-studio-mcp": {
+      "source": "Tripo-Developer/Tripo-Studio-MCP",
+      "commit": "420fb628508c7fc3e220ee19d302fb623e4203c5",
+      "sourceType": "github",
+      "skillPath": "skills/tripo-studio-mcp/SKILL.md",
+      "computedHash": "41ab9e19c4f7766c2f64871021779031a822cafd01b3ab0effc77befe4a30f3b"
+    }
+  }
+}
