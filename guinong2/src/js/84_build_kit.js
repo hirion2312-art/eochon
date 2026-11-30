@@ -209,6 +209,42 @@ function wainscotTex() {   // 벽 아랫단 나무 판 (세로 판 · 꿀색)
       g.strokeStyle = "rgba(90,55,25,.18)"; for (let k = 0; k < 4; k++) { const gx = x + 4 + R() * 24; g.beginPath(); g.moveTo(gx, 0); g.bezierCurveTo(gx + 3, h * .3, gx - 3, h * .7, gx + 1, h); g.stroke(); } }
   });
 }
+function brickTex() {   // 붉은 벽돌 (길이쌓기): 1m에 5장 × 15켜, 장마다 색 · 그을음이 조금씩 달라요
+  return kitTex("brick", 512, (g, w, h) => {
+    const R = mulberry(83), ch = h / 15, bw = w / 5; g.fillStyle = "#c9bfae"; g.fillRect(0, 0, w, h);
+    for (let r = 0; r < 15; r++) for (let k = -1; k < 6; k++) { const x = k * bw + (r % 2 ? bw / 2 : 0), y = r * ch, v = R(), t = R() * 18 - 9;
+      const c = v < .12 ? [120, 62, 46] : v < .3 ? [176, 92, 66] : v < .85 ? [158, 78, 56] : [190, 112, 80]; g.fillStyle = `rgb(${c[0] + t | 0},${c[1] + t * .6 | 0},${c[2] + t * .5 | 0})`; g.fillRect(x + 3, y + 3, bw - 6, ch - 6);
+      g.fillStyle = "rgba(255,230,200,.10)"; g.fillRect(x + 3, y + 3, bw - 6, 3); g.fillStyle = "rgba(40,15,8,.16)"; g.fillRect(x + 3, y + ch - 6, bw - 6, 3);
+      for (let i = 0; i < 10; i++) { g.fillStyle = `rgba(${R() < .5 ? "60,25,15" : "230,190,160"},${R() * .18})`; g.fillRect(x + 4 + R() * (bw - 10), y + 4 + R() * (ch - 10), 2 + R() * 3, 2); } }
+    for (let i = 0; i < 30; i++) { const x = R() * w, y = R() * h * .5, l = 40 + R() * 140, gr = g.createLinearGradient(0, y, 0, y + l); gr.addColorStop(0, "rgba(70,60,50,.10)"); gr.addColorStop(1, "rgba(70,60,50,0)"); g.fillStyle = gr; g.fillRect(x, y, 3 + R() * 6, l); }
+  });
+}
+function rubbleTex() {   // 돌 석축: 크고 작은 막돌을 켜로 쌓고 줄눈 (재질 색으로 돌 색)
+  return kitTex("rubble", 512, (g, w, h) => {
+    const R = mulberry(97); g.fillStyle = "#6f6a60"; g.fillRect(0, 0, w, h); let y = 0;
+    while (y < h) { const rh = 46 + R() * 40; let x = -R() * 60;
+      while (x < w) { const sw = 60 + R() * 90, v = 165 + R() * 50 | 0, t = R() * 16 - 8; g.fillStyle = `rgb(${v + t | 0},${v - 2 | 0},${v - 10 - t | 0})`; const r = 10 + R() * 10;
+        g.beginPath(); g.roundRect ? g.roundRect(x + 4, y + 4, sw - 8, rh - 8, r) : g.rect(x + 4, y + 4, sw - 8, rh - 8); g.fill();
+        const gr = g.createLinearGradient(0, y, 0, y + rh); gr.addColorStop(0, "rgba(255,255,255,.14)"); gr.addColorStop(1, "rgba(0,0,0,.2)"); g.fillStyle = gr; g.fill();
+        for (let i = 0; i < 8; i++) { g.fillStyle = `rgba(${R() < .5 ? "60,55,45" : "230,225,210"},${R() * .2})`; g.fillRect(x + 8 + R() * (sw - 16), y + 8 + R() * (rh - 16), 3, 2); } x += sw; }
+      y += rh; }
+    for (let i = 0; i < 24; i++) { g.fillStyle = `rgba(80,110,60,${.2 + R() * .2})`; g.beginPath(); g.arc(R() * w, R() * h, 4 + R() * 10, 0, 7); g.fill(); }
+  });
+}
+function vinylTex() {   // 관공서 바닥: 30cm 데코타일 (미색 · 회녹색 엇갈림) + 잔 얼룩
+  return kitTex("vinyl", 256, (g, w, h) => {
+    const R = mulberry(87), n = 3, s = w / n;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { g.fillStyle = (x + y) % 2 ? "#cfd3c4" : "#ece6d6"; g.fillRect(x * s, y * s, s, s); }
+    for (let i = 0; i < 2600; i++) { g.fillStyle = ["rgba(110,110,95,.22)", "rgba(255,255,255,.35)", "rgba(90,120,100,.18)"][i % 3]; g.fillRect(R() * w, R() * h, 1.3 + R() * 1.6, 1.3); }
+    g.fillStyle = "rgba(80,80,70,.28)"; for (let k = 0; k <= n; k++) { g.fillRect(k * s - 1, 0, 2, h); g.fillRect(0, k * s - 1, w, 2); }
+  });
+}
+function corkTex() {   // 코르크 판
+  return kitTex("cork", 256, (g, w, h) => {
+    const R = mulberry(89); g.fillStyle = "#c79a62"; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 5000; i++) { g.fillStyle = R() < .5 ? `rgba(120,80,40,${R() * .4})` : `rgba(235,200,150,${R() * .4})`; g.beginPath(); g.arc(R() * w, R() * h, .5 + R() * 1.8, 0, 7); g.fill(); }
+  });
+}
 /* 창: 틀 · 창살(cols × rows) · 유리. 벽면(z = 0) 앞쪽에 붙여요. 반환: 그룹 */
 function windowUnit(w, h, { cols = 2, rows = 3, frameMat, depth = .16, glow = null } = {}) {
   const g = new THREE.Group(), fm = frameMat || stdMat("#f3efe6", { roughness: .6 }), t = .07;
@@ -229,7 +265,7 @@ function windowUnit(w, h, { cols = 2, rows = 3, frameMat, depth = .16, glow = nu
    - ink: true 면 캐릭터와 같은 먹선(뒷면 부풀림)을 둘러요. */
 const MODELS = { cache: new Map(), loader: null, base: "models/" };
 function loadModel(name) {
-  if (!MODELS.loader) MODELS.loader = new GLTFLoader();
+  if (!MODELS.loader) { MODELS.loader = new GLTFLoader(); MODELS.loader.setMeshoptDecoder(MeshoptDecoder); }
   if (!MODELS.cache.has(name)) MODELS.cache.set(name, new Promise((ok, no) => MODELS.loader.load(MODELS.base + name + ".glb", (g) => ok(g.scene), undefined, no)));
   return MODELS.cache.get(name).then((src) => src.clone(true));
 }

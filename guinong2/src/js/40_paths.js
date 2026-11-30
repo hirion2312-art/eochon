@@ -1,7 +1,7 @@
 /* ===================== 길 · 다리 · 철길 · 부두 · 방파제 =====================
    길은 기획 지도의 선을 2m 간격으로 나눠 「높이 길」(profile)을 만들고, 그 높이로 땅을 다진 뒤 띠 메시를 깔아요.
    바다 위 구간은 다리가 돼요: 상판 · 난간 · 교각이 저절로 붙어요. 바다열차 순환선도 같은 방식(바다 위는 고가). */
-const ROADS = PLAN.roads.map((r) => ({ k: r.k, name: r.name, pts: resample(crOpen(r.p.map(W2), 8), 2), hw: r.k === "main" ? 3.3 : r.k === "lane" ? 2.2 : .9 }));
+const ROADS = PLAN.roads.map((r) => ({ k: r.k, name: r.name, to: r.to, pts: resample(crOpen(r.p.map(W2), 8), 2), hw: r.k === "main" ? 3.3 : r.k === "lane" ? 2.2 : .9 }));
 const RAILS = [
   { loop: true, pts: (() => { const c = crClosed(PLAN.loop.map(W2), 10); c.push(c[0].slice()); return resample(c, 2); })() },
   { loop: false, pts: resample(crOpen(PLAN.mainRail.map(W2), 8), 2) },
@@ -20,6 +20,8 @@ function profile(pts, kind, loop) {
 function planPaths() {
   for (const r of ROADS) {
     r.prof = profile(r.pts, "road", false);
+    if (r.to) { const pad = PADS.find((p) => p.n === r.to);   // 건물 앞에서 끝나는 길: 끝 36m를 그 터 높이까지 천천히 올려요(내려요)
+      if (pad) { let s = 0; for (let i = r.prof.length - 1; i >= 0; i--) { if (i < r.prof.length - 1) s += Math.hypot(r.prof[i + 1][0] - r.prof[i][0], r.prof[i + 1][1] - r.prof[i][1]); const t = 1 - smooth(4, 36, s); r.prof[i][2] = mix(r.prof[i][2], pad.h, t); } } }
     if (r.k === "path") stampLine(r.prof, .8, 3, .9, { w: .55, dirtR: 1.1 });
     else stampLine(r.prof, r.hw + .5, 8, r.k === "main" ? .55 : .7, { dirtR: 1.8, force: true });
   }

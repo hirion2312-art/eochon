@@ -55,6 +55,7 @@ function applyTime(hr) {
   const fk = clamp(.35 + t.light * .68, .35, 1); for (const f of FRIENDS) f.setLight(fk);
   homeExteriorUpdate(performance.now() / 1000, t.light, t.night);
   stationExteriorUpdate(performance.now() / 1000, hr, t.light, t.night);
+  officeExteriorUpdate(performance.now() / 1000, hr, t.light, t.night);
   const cc = t.hor.clone().lerp(col("#ffffff"), .55).multiplyScalar(.45 + t.light * .6); for (const c of CLOUDS) c.material.color.copy(cc);
   const hh = Math.floor(hr), mm = Math.floor((hr - hh) * 60), ap = hh < 12 ? "오전" : "오후", h12 = hh % 12 === 0 ? 12 : hh % 12;
   $("timeLabel").textContent = `${ap} ${h12}:${String(mm).padStart(2, "0")}`; if (HOUR === null) $("timeRange").value = hr.toFixed(2);
@@ -97,7 +98,7 @@ async function boot() {
     step("섬 모양 그리는 중", 6); await tick(); buildSD();
     step("땅 높이 재는 중", 18); await tick(); computeBase();
     step("건물 터 다지는 중", 30); await tick(); planPlots(); finishHeights();
-    step("길 · 다리 · 철길 자리 잡는 중", 40); await tick(); planPaths(); finishHeights();
+    step("길 · 다리 · 철길 자리 잡는 중", 40); await tick(); planPaths(); for (const b of BUILDINGS) if (b.settle) for (const n of b.plots || []) { const p = PADS.find((q) => q.n === n); if (p) settlePad(p); } finishHeights();
     step("땅 빚는 중", 50); await tick(); initRenderer(); buildSky(scene); buildTerrain(scene); buildWater(scene);
     step("길 놓는 중", 62); await tick(); buildPaths(scene);
     step("집 짓는 중", 68); await tick(); buildBuildings(scene); bindInsideControls($("gl"));
@@ -107,7 +108,7 @@ async function boot() {
     applyTime(kstHour()); camUpdate(0); renderer.compile(scene, camera);
     $("loading").classList.add("done"); setTimeout(() => $("loading").remove(), 900);
     requestAnimationFrame(frameLoop);
-    window.G2 = { CAM, PRESETS, goTo, enter: enterBuilding, exit: exitBuilding, HOME, STN, BLD, ride: rideTrain, placeModel, camera: () => camera, startDrive, stopDrive, setHour: (h) => { HOUR = h; }, groundAt, scene: () => scene, NAT, renderer: () => renderer };
+    window.G2 = { CAM, PRESETS, goTo, enter: enterBuilding, exit: exitBuilding, HOME, STN, OFC, BLD, ROADS, ride: rideTrain, placeModel, camera: () => camera, startDrive, stopDrive, setHour: (h) => { HOUR = h; }, groundAt, scene: () => scene, NAT, renderer: () => renderer };
   } catch (e) { console.error(e); step("앗, 섬을 만들다 문제가 생겼어요: " + e.message, 100); }
 }
 boot();

@@ -71,16 +71,27 @@ function stampDisc(cx, cz, r, target, margin, dirt) {
   eachCell(cx, cz, r + margin, (k, x, z) => { const dist = Math.max(0, Math.hypot(x - cx, z - cz) - r); put(k, 1 - smooth(1, margin, dist), target); if (dirt) DIRT[k] = Math.max(DIRT[k], (1 - smooth(.2, 1.6, dist)) * dirt); });
 }
 function stampLine(prof, hw, margin, dirt, o = {}) {
+  // force(길 · 철길): 칸마다 「가장 가까운」 길 점의 높이만 써요. 비탈길에서 앞 점 높이가 덮어써 길이 땅에 묻히지 않게요.
+  const near = o.force ? new Map() : null;
   for (const [px, pz, ph] of prof) {
     if (!o.sea && sdAt(px, pz) < -1.5) continue;
     eachCell(px, pz, hw + margin, (k, x, z) => {
-      const dist = Math.max(0, Math.hypot(x - px, z - pz) - hw);
-      put(k, (1 - smooth(.6, margin, dist)) * (o.w || 1), ph + (o.dy || -.06), o.force);
+      const raw = Math.hypot(x - px, z - pz), dist = Math.max(0, raw - hw), wt = (1 - smooth(.6, margin, dist)) * (o.w || 1);
+      if (near) { const c = near.get(k); if (!c || raw < c[0]) near.set(k, [raw, wt, ph + (o.dy || -.06)]); } else put(k, wt, ph + (o.dy || -.06), false);
       if (dirt) DIRT[k] = Math.max(DIRT[k], (1 - smooth(.3, o.dirtR || 1.6, dist)) * dirt);
       if (o.mud) MUD[k] = Math.max(MUD[k], (1 - smooth(.5, margin, dist)) * o.mud);
       if (o.sand) SANDX[k] = Math.max(SANDX[k], (1 - smooth(.3, margin * .7, dist)) * o.sand);
     });
   }
+  if (near) for (const [k, [, wt, t]] of near) put(k, wt, t, true);
+}
+/* 건물을 지은 터 다시 다지기 (settle: true인 건물): 길이 옆 터를 깎아 마당이 떠 보이지 않게, 터 안은 터 높이로 · 바깥 2.5m에서 풀어져요 */
+function settlePad(p, margin = 2.5) {
+  const c = Math.cos(p.a), s = Math.sin(p.a);
+  eachCell(p.cx, p.cz, Math.hypot(p.w, p.d) / 2 + margin, (k, x, z) => {
+    const ox = x - p.cx, oz = z - p.cz, lx = ox * c + oz * s, lz = -ox * s + oz * c, dist = Math.hypot(Math.max(Math.abs(lx) - p.w / 2, 0), Math.max(Math.abs(lz) - p.d / 2, 0));
+    const wt = 1 - smooth(0, margin, dist); if (wt > 0) put(k, wt, p.h, true);
+  });
 }
 function avgBase(cx, cz, w, d, ang) {
   const c = Math.cos(ang), s = Math.sin(ang); let sum = 0, n = 0;

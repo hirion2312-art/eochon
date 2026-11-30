@@ -1,6 +1,6 @@
 # 귀농생활2 인수인계 (다음 세션용)
 
-> 마지막 정리: 2026-11-30 · v0.7.1 · 브랜치 `claude/nifty-shannon-92mwt3`
+> 마지막 정리: 2026-11-30 · v0.8.0 · 브랜치 `claude/nifty-shannon-92mwt3`
 > 새 세션은 이 문서 → [`README.md`](README.md) → [`CHANGELOG.md`](CHANGELOG.md) 순서로 읽고 시작해요.
 > 이 세션에서 쓰던 임시 폴더는 사라져요. 필요한 것은 모두 이 저장소에 옮겨 뒀어요.
 
@@ -46,6 +46,7 @@
 1. 기본 얼굴(강아지 그림)의 비대칭(오른쪽 눈이 조금 높고 입이 살짝 오른쪽)을 그대로 둘지, 좌우를 맞출지.
 2. 다람쥐도 처음부터 둥근 머리를 쓸지, 원래 그림처럼 「찹쌀떡」 머리로 시작할지.
 3. 배포처(어촌생활과 같은 웹사이트 · 별도 Firebase 등)와 어촌생활과 같은 세계인지.
+4. Tripo로 만든 모델을 게임에 넣어 공개해도 되는지(요금제의 상업적 이용 조건) 확인했는지.
 
 ## 4. 코드 지도
 
@@ -55,19 +56,20 @@
 |---|---|
 | `00_core.js` | three 불러오기(+ `GLTFLoader`), `VER`, 단위 `U`(지도 1칸 = 1.5m), `W2`(지도 → 세계 좌표), 노이즈 · 곡선 · `canvasTex` |
 | `10_data.js` | 기획 지도 데이터: `ISLES` · `B`(건물 터 35) · `PLAN`(섬 · 산 · 길 · 철길 · 집터 · 역) |
-| `20_terrain.js` · `30_water_sky.js` | 땅 높이 · 터 다지기(`stampRect` 등) · 지형, 바다 · 하늘 · 시간대 색(`todAt`, `kstHour`) |
+| `20_terrain.js` · `30_water_sky.js` | 땅 높이 · 터 다지기(`stampRect` · `settlePad` 등. 길 · 철길 다지기는 칸마다 가장 가까운 길 점 높이를 따라요) · 지형, 바다 · 하늘 · 시간대 색(`todAt`, `kstHour`) |
 | `40_paths.js` | 길 · 다리 · 철길(`ROADS`, `RAILS`, `slab`, `frame`), 재질 `PMAT`, `instanced`, `BOX`/`CYL`, `ROCKGEO` |
 | `50_plots.js` | 건물 터(`PADS`) · 광장(`PLAZAS`) · 연못 · 집터(`LOTS`) · 팻말(`SIGNS`). **건물을 지은 터는 말뚝 · 팻말을 건너뛰어요**(건물 등록의 `plots`) |
 | `60_nature.js` · `70_view.js` | 나무 · 풀 · 꽃 / 카메라(`CAM`, `goTo`, `PRESETS`), 「들어오는 길」(`startDrive`, `CAM.drive`: `speed` · `eye` · `onEnd`로 열차 타기에도 써요) |
 | `80_character.js` | 캐릭터 몸 모델 `makeCritter(critParams(종류, 바꿀 값))` |
-| `84_build_kit.js` | **건물 공용 도구**: 질감(판자 · 함석 · 블록 · 흙 · 회벽 · 판벽 · 기와 · 보도블록 · 타일 · 징두리), 모양(`uvBox` · `wallShape` · `corrugated` · `softBox` · `jarGeo` · `windowUnit`), 건물 등록 `BUILDINGS`, 누르기 → 카드(`#bcard`) → 「들어가기」(또는 `action`), 안 화면(`enterBuilding` · `insideUpdate` · 벽 잘라 보기 · `insideFit`), **3D 모델 통로 `placeModel`** |
+| `84_build_kit.js` | **건물 공용 도구**: 질감(판자 · 함석 · 블록 · 흙 · 회벽 · 판벽 · 기와 · 보도블록 · 타일 · 징두리 · 붉은 벽돌 `brickTex` · 데코타일 `vinylTex` · 코르크 `corkTex` · 돌 석축 `rubbleTex`), 모양(`uvBox` · `wallShape` · `corrugated` · `softBox` · `jarGeo` · `windowUnit`), 건물 등록 `BUILDINGS`, 누르기 → 카드(`#bcard`) → 「들어가기」(또는 `action`), 안 화면(`enterBuilding` · `insideUpdate` · 벽 잘라 보기 · `insideFit`), **3D 모델 통로 `placeModel`** |
 | `85_home.js` | 건물 ① 내 판자집 (`HOME`, 전용 UI 「집 수첩」) |
 | `86_station.js` | 건물 ② 어촌역 + 역전 광장 · 기사님 트럭 (`STN`, 「매표소 창구」, `rideTrain`) |
+| `87_office.js` | 건물 ③ 본섬 동사무소 (`OFC`, 「민원 창구」: 번호표 · 전입 신고 → 섬 주민 카드 · 마을 방송 `castScript` · 이웃 게시판). 기록 `g2.office.v1`. Tripo 소품 6가지를 `placeModel`로 |
 | `90_main.js` | 렌더러 · 시간 적용(`applyTime`에서 건물마다 `…ExteriorUpdate`) · 시작 순서(`boot`) · 콘솔용 `window.G2` |
 
 **건물 하나 짓는 틀** (`85_home.js` · `86_station.js`를 본보기로)
 ```js
-BUILDINGS.push({ id, name, isle, plots: [터 번호], desc,
+BUILDINGS.push({ id, name, isle, plots: [터 번호], settle: true /* 길이 옆 터를 깎으면 터를 다시 평평하게 */, desc,
   exterior(parent) { /* 섬에 짓고 */ return { group, door, doorYaw }; },
   interior() { /* 자기 장면 */ return { scene, title, uiClass, target, yaw0, pitch0, dist0, limits, walls: [{ full, stub, n }], update(dt, hr, t), dispose() }; },
   ui(box, I) { /* 전용 UI를 box에 그려요. CSS는 src/style.css에 .uiClass 아래로 */ } });
@@ -96,22 +98,23 @@ python3 guinong2/tools/build.py --local /tmp/three/package
 cd guinong2/dist && python3 -m http.server 8790
 ```
 
-- 점검 스크립트는 [`tools/check/`](tools/check/README.md)에 있어요(판자집 · 역 · 캐릭터 · 모델 통로).
+- 점검 스크립트는 [`tools/check/`](tools/check/README.md)에 있어요(판자집 · 역 · 동사무소 · 캐릭터 · 모델 통로).
+- Windows에서 Playwright 브라우저를 받기 어려우면 설치된 Edge로 돌려요: `CH=msedge node office.js <폴더>`. `python3`이 없으면 `python`으로 빌드해요.
 - Playwright는 swiftshader로 돌아서 느려요. 장면이 무거우면 기다리는 시간을 넉넉히 줘요.
-- 콘솔: `G2.setHour(20.5)`, `G2.enter("home" | "station")`, `G2.exit()`, `G2.ride("sand")`, `G2.placeModel(G2.scene(), "이름", { pos, height })`.
+- 콘솔: `G2.setHour(20.5)`, `G2.enter("home" | "station" | "office")`, `G2.exit()`, `G2.ride("sand")`, `G2.placeModel(G2.scene(), "이름", { pos, height })`.
 
 ## 6. 다음 할 일
 
 **건물 짓는 순서** (README에도 있어요)
-1. ✅ 내 판자집 · 2. ✅ 어촌역 + 역전 광장
-3. **동사무소** (`B` 21번, 본섬 윗마을) — 전입 신고 · 마을 소식 · 이웃 게시판. ← 다음
-4. 부동산 (22번) — 집 늘리기 · 집터
+1. ✅ 내 판자집 · 2. ✅ 어촌역 + 역전 광장 · 3. ✅ 본섬 동사무소 (v0.8.0)
+4. **부동산** (`B` 22번, 동사무소 바로 북쪽 언덕) — 집 늘리기 · 집터. ← 다음. 동사무소 앞 골목길(`10_data.js` `roads`의 `to: 21`)에서 갈라지는 길을 새로 내야 해요.
 5. 섬마을마트 (24번, 들섬) — 살림 · 씨앗
 6. 상점가(11~17번) → 포구섬(3~10번) → 들섬 → 모래톱섬 → 작은 섬들(역마다 스탬프가 하나씩 열려요)
 
 **그 밖에**
 - 순환선의 다른 역(모래톱 · 해돋이 · 별빛)은 아직 빈 터예요. 열차를 타고 내리면 빈 터가 보여요.
 - 서버 연결(멀티플레이) · 걷기(캐릭터를 직접 움직이기)는 아직이에요.
+- 서버가 생기면 동사무소 이웃 게시판 쪽지(`OFC.st.notes`)와 전입 신고(`OFC.st.reg`)를 공유 컬렉션으로 옮겨요. 마을 방송 원고(`castScript`)에 서버 소식(새 이웃 · 쪽지)을 이어 붙이면 돼요.
 
 ## 7. Tripo(3D 모델 만들기)로 이어 가기
 
@@ -119,7 +122,7 @@ cd guinong2/dist && python3 -m http.server 8790
 
 **Skill (설치됨)**: 저장소에 `.claude/skills/tripo-studio-mcp/`로 들어 있어요(2026-11-30, `npx skills add Tripo-Developer/Tripo-Studio-MCP --skill tripo-studio-mcp -a claude-code`, 버전 기록 `skills-lock.json`). 이 저장소로 여는 세션은 자동으로 이 Skill을 써요. Tripo 도구를 부르기 전에 이 Skill의 `references/`(크레딧 · 생성 · 내보내기 · 복구)를 먼저 읽어요. 크레딧이 드는 작업은 사용자에게 먼저 비용을 말하고 물어봐요.
 
-**연결 (MCP · 아직 안 됨)**
+**연결 (MCP · 됨, 2026-11-30)** — 이 컴퓨터의 Claude Code에 붙였어요. 다른 곳에서 새로 붙일 때:
 - 클라우드 세션: https://claude.ai/customize/connectors 에서 Tripo 커넥터를 추가한 뒤 **새 세션**을 시작해요. 커넥터는 세션이 시작될 때 읽혀요.
 - 내 컴퓨터의 Claude Code:
 
@@ -147,4 +150,14 @@ claude mcp add --transport http --scope user --client-id studio-claude-code --ca
 
 | 이름(.glb) | 어디에 | 높이(m) | 만든 방법 |
 |---|---|---|---|
-| (아직 없음) | | | |
+| `office-ticket` (663KB) | 동사무소 민원실 · 문 옆 번호표 발행기 | 1.3 | Tripo text_to_model · HD v3.1 · 2K 질감 · 면 8000 (모델 `01a22cd4-9512-76a5-ba6b-89e11fe66327`) |
+| `office-water` (601KB) | 민원실 오른쪽 앞 구석 정수기 | 1.25 | 같은 설정 (`01a22cd6-138d-7590-8d2d-1e57db71aef6`) |
+| `office-amp` (773KB) | 직원 쪽 마을 방송 책상 위 앰프 · 마이크 | 0.5 | 같은 설정 (`01a22cd8-49b5-7a70-bfb6-2df973180404`) |
+| `office-cabinet` (830KB) | 직원 쪽 뒤벽 서류 캐비닛 ×2 | 1.15 | 같은 설정 · 면 6000 (`01a22cda-51ac-7841-a171-897e208a6dfc`) |
+| `office-plant` (655KB) | 민원실 오른쪽 벽 앞 · 문 옆 고무나무 화분 ×2 | 1.55 · 1.25 | 같은 설정 (`01a22cdf-c63e-7de0-8669-0ce7c2443a4d`) |
+| `office-bicycle` (1.1MB) | 동사무소 마당 자전거 거치대 | 1.0 | 같은 설정 · 면 10000 (`01a22ce2-2a13-7f42-83f1-cd685cdd1fcf`) |
+
+- 프롬프트 끝에 늘 "cute low-poly game prop, soft pastel colors, simple rounded shapes, Korean countryside, no text, no logo", 빼기 프롬프트 "text, letters, logo, brand, realistic photo, clutter"를 붙였어요. 참고 비용은 모델 하나에 약 25크레딧(HD 15 + 2K 질감 10).
+- Tripo .glb는 `EXT_meshopt_compression`이라 `GLTFLoader`에 `MeshoptDecoder`를 붙여 뒀어요(`00_core.js` · `84_build_kit.js`). `--local` 빌드는 `libs/meshopt_decoder.module.js`도 복사해요.
+- 받기: `tripo_get_model_asset`의 `model_url`(서명 주소)을 그대로 받아요. 이 컴퓨터 Git Bash의 curl은 HTTP/2를 못 써서 node `fetch`로 받았어요.
+- 사용 조건(게임에 넣어 공개 · 상업적 이용)은 사용자 요금제 조건을 확인해 달라고 말씀드렸어요. 답은 아직이에요.

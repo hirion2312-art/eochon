@@ -21,10 +21,11 @@ if local:
     pkg = pathlib.Path(sys.argv[sys.argv.index("--local") + 1]).resolve()
     vend = dist / "vendor"
     if vend.exists(): shutil.rmtree(vend)
-    (vend / "jsm" / "utils").mkdir(parents=True); (vend / "jsm" / "loaders").mkdir(parents=True)
+    (vend / "jsm" / "utils").mkdir(parents=True); (vend / "jsm" / "loaders").mkdir(parents=True); (vend / "jsm" / "libs").mkdir(parents=True)
     shutil.copy(pkg / "build" / "three.module.js", vend / "three.module.js")
     shutil.copy(pkg / "examples" / "jsm" / "utils" / "BufferGeometryUtils.js", vend / "jsm" / "utils" / "BufferGeometryUtils.js")
     shutil.copy(pkg / "examples" / "jsm" / "loaders" / "GLTFLoader.js", vend / "jsm" / "loaders" / "GLTFLoader.js")
+    shutil.copy(pkg / "examples" / "jsm" / "libs" / "meshopt_decoder.module.js", vend / "jsm" / "libs" / "meshopt_decoder.module.js")
     three, addons = "./vendor/three.module.js", "./vendor/jsm/"
 else:
     three = f"https://cdn.jsdelivr.net/npm/three@{THREE_VER}/build/three.module.js"
