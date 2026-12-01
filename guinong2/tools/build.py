@@ -4,7 +4,7 @@
    사용법 (저장소 폴더에서)
      python3 guinong2/tools/build.py                       → CDN의 three.js를 쓰는 배포용
      python3 guinong2/tools/build.py --local <three 폴더>  → 그 폴더(npm 패키지 three)를 dist/vendor로 복사해 쓰는 시험용
-     python3 guinong2/tools/build.py --embed-models        → 아티팩트용: 모델(.glb)을 페이지 안에 base64로 넣어요 (아티팩트는 .glb 파일을 따로 못 올려요)
+     python3 guinong2/tools/build.py --embed-models        → 아티팩트용: 모델(.glb)을 페이지 안에 base64로 넣어요 (아티팩트는 .glb 파일을 따로 못 올려요). 16MB가 넘으면 --embed-skip=이름,이름 으로 몇 개 빼요
    결과물 dist/는 커밋하지 않아요(.gitignore). 아티팩트 게시는 dist/의 html로 해요."""
 import base64, pathlib, shutil, sys
 
@@ -50,7 +50,8 @@ for name, (html_p, css_p, parts) in ENTRIES.items():
     for k in ["/*@@CSS@@*/", "/*@@JS@@*/", "@@THREE@@", "@@ADDONS@@"]:
         assert html.count(k) == 1, f"{name}: {k} 자리를 찾지 못했어요"
     if name == "index.html" and "--embed-models" in sys.argv and glbs:
-        blob = ",".join(f'"{m.stem}":"{base64.b64encode(m.read_bytes()).decode()}"' for m in glbs)
+        skip = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--embed-skip=")), [])   # 아티팩트 16MB 한도 때문에 뺄 모델 (질감은 줄이지 않아요 · 서버판엔 다 있어요)
+        blob = ",".join(f'"{m.stem}":"{base64.b64encode(m.read_bytes()).decode()}"' for m in glbs if m.stem not in skip)
         html = html.replace('<script type="importmap">', "<script>window.__G2_MODELS={" + blob + "};</script>\n<script type=\"importmap\">", 1)
     out = html.replace("/*@@CSS@@*/", css).replace("@@THREE@@", three).replace("@@ADDONS@@", addons).replace("@@REF@@", ref_uri).replace("/*@@JS@@*/", js)
     if local:   # 시험용은 브라우저가 표준 모드로 읽게 껍데기를 씌워요 (아티팩트는 게시할 때 씌워 줘요)
