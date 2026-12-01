@@ -43,7 +43,7 @@
 - 캐릭터: Tripo 몸 1개(관절 18개) 위에 시작 동물 6 · 부품 · 표정(v0.10.0) · 섬을 직접 걷기(v0.11.0). 서버 · 아티팩트 둘 다 v0.11.0으로 올렸어요(2026-12-01)
 - 걸어 다니기(v0.11.0): 다섯 섬과 건물 4곳 · 트럭까지 걸어가요. 해돋이섬 · 별빛섬은 열차로, 등대섬은 아직 못 가요. 서버 · 아티팩트에 올렸어요(2026-12-01)
 - 섬: 징검다리 군도 8섬 · 건물 터 35 · 순환선 4역. 길 · 터 정리 끝(`tools/check/survey.js`로 확인)
-- Tripo 모델 28개(동사무소 6 · 섬 소품 8 · 복덕방 6 · 마트 8) — 7장 표. 아티팩트는 16MB 한도라 `--embed-skip=island-fan,office-bicycle,office-water,office-amp,island-radio`로 5개를 빼고 올려요(그 자리는 코드 모양 · 서버판엔 다 있어요). 질감은 줄이지 않아요(정식은 서버로)
+- Tripo 모델 28개(동사무소 6 · 섬 소품 8 · 복덕방 6 · 마트 8) — 7장 표. 아티팩트는 16MB 한도라 **가장 새 건물 모델부터 약 11MB만** 넣어요(v0.12.0: 마트 8 · 복덕방 5). 나머지는 `--embed-skip=`으로 빼서 코드 모양으로 보여요 — 서버판엔 다 있어요. v0.12.0 목록: `island-fan,island-mailbox,island-onggi,island-pyeongsang,island-radio,island-stove,island-truck,island-vending,office-amp,office-bicycle,office-cabinet,office-plant,office-ticket,office-water,realty-safe` 질감은 줄이지 않아요(정식은 서버로)
 - 서버: https://guinong.140-238-11-169.sslip.io (Oracle · 5-1장) · 배포 `bash guinong2/tools/deploy.sh`
 - 아직: 멀티플레이 API · 실제 집 공사(복덕방 계약 다음) · 상점가부터 남은 건물 · 마트 씨앗을 심는 밭 가꾸기 — [`WORK.md`](WORK.md)
 
