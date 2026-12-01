@@ -95,9 +95,9 @@ function stationExterior(parent) {
       for (let i = 0; i < n - 1; i++) { const a2 = i * 2, b2 = a2 + 1, c2 = a2 + 2, d2 = a2 + 3; idx.push(a2, b2, c2, b2, d2, c2); }
       if (side) { const o = pos.length / 3; for (let x = X0, i = 0; x <= X1 + 1e-6; x += ST, i++) { const z = fa(x); pos.push(x, y, z, x, y - side, z); uv.push(x, 0, x, side); } for (let i = 0; i < n - 1; i++) { const a2 = o + i * 2, b2 = a2 + 1, c2 = a2 + 2, d2 = a2 + 3; idx.push(a2, c2, b2, b2, c2, d2); } }
       const g2 = new THREE.BufferGeometry(); g2.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g2.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g2.setIndex(idx); g2.computeVertexNormals(); const m = new THREE.Mesh(g2, mat); m.receiveShadow = true; m.castShadow = true; G.add(m); return m; };
-    ribbon(edge, inner, FL, M.conc, FL + .6);
+    ribbon(edge, inner, FL, M.conc, FL + 2.6);   // 옆벽을 깊게 (승강장 끝 아래 땅이 낮아도 빈틈이 안 보이게)
     ribbon((x) => edge(x) + .02, (x) => edge(x) + .2, FL + .006, M.white); ribbon((x) => edge(x) + .45, (x) => edge(x) + .8, FL + .008, M.yellow);
-    for (const xe of [X0, X1]) { const z0 = edge(xe), z1 = inner(xe), m = add(uvBox(.3, FL + .6, Math.abs(z1 - z0)), M.conc, xe + (xe < 0 ? .15 : -.15), FL / 2 - .3, (z0 + z1) / 2); void m; }
+    for (const xe of [X0, X1]) { const z0 = edge(xe), z1 = inner(xe), m = add(uvBox(.3, FL + 2.6, Math.abs(z1 - z0)), M.conc, xe + (xe < 0 ? .15 : -.15), FL / 2 - 1.3, (z0 + z1) / 2); void m; }
     S.postZ = (x) => Math.max(edge(x) + .55, -D / 2 - 4.3);
   }
   // 지붕: 앞 비탈 · 뒤 비탈(승강장 위로 길게 이어짐)

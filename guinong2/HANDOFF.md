@@ -1,6 +1,6 @@
 # 귀농생활2 인수인계 (다음 세션용)
 
-> 마지막 정리: 2026-12-01 · v0.8.1 · 브랜치 `claude/nifty-shannon-92mwt3`
+> 마지막 정리: 2026-12-01 · v0.8.2 · 브랜치 `claude/nifty-shannon-92mwt3`
 > 새 세션은 이 문서 → [`WORK.md`](WORK.md)(누가 무엇을 하는 중인지) → [`README.md`](README.md) → [`CHANGELOG.md`](CHANGELOG.md) 순서로 읽고 시작해요.
 > 이 세션에서 쓰던 임시 폴더는 사라져요. 필요한 것은 모두 이 저장소에 옮겨 뒀어요.
 
@@ -88,7 +88,7 @@
 |---|---|
 | `00_core.js` | three 불러오기(+ `GLTFLoader`), `VER`, 단위 `U`(지도 1칸 = 1.5m), `W2`(지도 → 세계 좌표), 노이즈 · 곡선 · `canvasTex` |
 | `10_data.js` | 기획 지도 데이터: `ISLES` · `B`(건물 터 35) · `PLAN`(섬 · 산 · 길 · 철길 · 집터 · 역) |
-| `20_terrain.js` · `30_water_sky.js` | 땅 높이 · 터 다지기(`stampRect` · `settlePad` 등. 길 · 철길 다지기는 칸마다 가장 가까운 길 점 높이를 따라요. 갈림길은 `40_paths.js`의 `joinEnds`가 끝 높이를 맞추고 큰길을 마지막에 다져요) · 지형, 바다 · 하늘 · 시간대 색(`todAt`, `kstHour`) |
+| `20_terrain.js` · `30_water_sky.js` | 땅 높이 · 터 다지기(`stampRect` · `settlePad` 등. 길 · 철길 다지기는 칸마다 가장 가까운 길 점 높이를 따라요. 갈림길은 `40_paths.js`의 `joinEnds`가 끝 높이를 맞추고 큰길을 마지막에 다져요. 그리기는 `planJunctions`가 가지길을 자르고 이음매 판 · 막다른 길 회차 판을 깔아요) · 지형, 바다 · 하늘 · 시간대 색(`todAt`, `kstHour`) |
 | `40_paths.js` | 길 · 다리 · 철길(`ROADS`, `RAILS`, `slab`, `frame`), 재질 `PMAT`, `instanced`, `BOX`/`CYL`, `ROCKGEO` |
 | `50_plots.js` | 건물 터(`PADS`) · 광장(`PLAZAS`) · 연못 · 집터(`LOTS`) · 팻말(`SIGNS`). **건물을 지은 터는 말뚝 · 팻말을 건너뛰어요**(건물 등록의 `plots`) |
 | `60_nature.js` · `70_view.js` | 나무 · 풀 · 꽃 / 카메라(`CAM`, `goTo`, `PRESETS`), 「들어오는 길」(`startDrive`, `CAM.drive`: `speed` · `eye` · `onEnd`로 열차 타기에도 써요) |

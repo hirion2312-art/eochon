@@ -72,6 +72,11 @@ function pathMaterials() {
   const conc = canvasTex(256, 256, (g, w, h) => { const R = mulberry(15); g.fillStyle = "#dcd6ca"; g.fillRect(0, 0, w, h); speck(g, w, h, 2500, ["#d2ccc0", "#e6e1d6", "#cbc5b8"], .5, 1.5, R); g.fillStyle = "rgba(120,110,95,.25)"; for (let y = 0; y < h; y += 64) g.fillRect(0, y, w, 1.5); }, true);
   PMAT.main = new THREE.MeshStandardMaterial({ map: road, roughness: .93, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   PMAT.lane = new THREE.MeshStandardMaterial({ map: lane, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  const plain = canvasTex(256, 256, (g, w, h) => { const R = mulberry(4); g.fillStyle = "#a9a49a"; g.fillRect(0, 0, w, h); speck(g, w, h, 2600, ["#9c978d", "#b4afa5", "#a29d93", "#bdb8ae"], .6, 1.8, R);
+    for (let i = 0; i < 8; i++) { g.strokeStyle = "rgba(70,66,60,.22)"; g.lineWidth = 1; g.beginPath(); let x = R() * w, y = R() * h; g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (R() - .5) * 18; y += R() * 14; g.lineTo(x, y); } g.stroke(); } }, true);
+  const lanePlain = canvasTex(256, 256, (g, w, h) => { const R = mulberry(6); g.fillStyle = "#c4a985"; g.fillRect(0, 0, w, h); speck(g, w, h, 2400, ["#b39875", "#d3bb98", "#a88e6c", "#ddc8a8", "#9d8668"], .8, 2.4, R); }, true);
+  PMAT.jmain = new THREE.MeshStandardMaterial({ map: plain, roughness: .93, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });   // 갈림길 이음매 판 (큰길)
+  PMAT.jlane = new THREE.MeshStandardMaterial({ map: lanePlain, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });   // (골목)
   PMAT.ballast = new THREE.MeshStandardMaterial({ map: ballast, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   PMAT.plank = new THREE.MeshStandardMaterial({ map: plank, roughness: .85 });
   PMAT.conc = new THREE.MeshStandardMaterial({ map: conc, roughness: .9 });
@@ -118,13 +123,50 @@ function spans(prof, test, pad = 2) {   // 조건이 이어지는 구간들 [i0,
 }
 const BOX = new THREE.BoxGeometry(1, 1, 1), CYL = new THREE.CylinderGeometry(.5, .5, 1, 14);
 
+/* 갈림길: 길 끝이 다른 길에 닿는 곳마다 ① 가지길을 큰길 가장자리 안쪽에서 자르고 ② 무늬 없는 포장 판(큰길 폭 + 모서리를 비스듬히 넓힌 입구)으로 덮어요
+   → 가지길의 네모난 끝 · 흰 테두리 · 점선이 큰길 위로 겹쳐 보이지 않아요. 넓은 길이 좁은 길 끝에 닿는 경우(들어오는 길 끝 → 골목)는 좁은 길 쪽에서 한 번만 만들어요 */
+const JUNCTIONS = [];
+function planJunctions() {
+  JUNCTIONS.length = 0;
+  const near = (prof, x, z) => { let bi = 0, bd = 1e9; prof.forEach((q, i) => { const d = Math.hypot(q[0] - x, q[1] - z); if (d < bd) { bd = d; bi = i; } }); return { i: bi, d: bd }; };
+  ROADS.forEach((r) => { if (r.k === "path") return; r.drawProf = r.prof.slice();
+    for (const end of [0, 1]) { const e = end ? r.prof[r.prof.length - 1] : r.prof[0]; let best = null;
+      for (const o of ROADS) { if (o === r || o.k === "path") continue; const n = near(o.prof, e[0], e[1]); if (n.d < o.hw + 2 && (!best || o.hw > best.o.hw || (o.hw === best.o.hw && n.d < best.d))) best = { o, ...n }; }   // 닿는 길이 여럿이면 넓은 길을 기준으로
+      if (!best) {   // 막다른 길 끝: 둥근 회차 판 (네모나게 뚝 끊기지 않게)
+        const R = r.hw + (r.k === "main" ? 1.4 : .6), pts = []; for (let k = 0; k < 20; k++) { const t = k / 20 * Math.PI * 2; pts.push([e[0] + Math.cos(t) * R, e[1] + Math.sin(t) * R]); }
+        JUNCTIONS.push({ q: e, o: r, r, pts, k: r.k === "main" ? "main" : "lane" }); continue; }
+      if (r.hw > best.o.hw) continue;
+      const o = best.o, q = o.prof[best.i], [tx, tz, nx, nz] = frame(o.prof, best.i);
+      // 가지길 자르기: 큰길 중심에서 o.hw + .9 안쪽 점은 그리지 않아요
+      const cut = o.hw + .9, P = r.drawProf; while (P.length > 2) { const k = end ? P.length - 1 : 0; if (Math.hypot(P[k][0] - q[0], P[k][1] - q[1]) < cut) { if (end) P.pop(); else P.shift(); } else break; }
+      // 입구: 가지길 위에서 큰길 중심부터 o.hw + 1.7 떨어진 점 · 그 점의 가지길 폭
+      const RP = r.prof; let mi = end ? RP.length - 1 : 0; for (let k = 0; k < RP.length; k++) { const i = end ? RP.length - 1 - k : k; mi = i; if (Math.hypot(RP[i][0] - q[0], RP[i][1] - q[1]) >= o.hw + 1.7) break; }
+      const [, , bnx, bnz] = frame(RP, mi), m = RP[mi], L = r.hw + 1.6, hw = o.hw;
+      const pts = [[q[0] - tx * L - nx * hw, q[1] - tz * L - nz * hw], [q[0] + tx * L - nx * hw, q[1] + tz * L - nz * hw], [q[0] + tx * L + nx * hw, q[1] + tz * L + nz * hw], [q[0] - tx * L + nx * hw, q[1] - tz * L + nz * hw], [m[0] + bnx * r.hw, m[1] + bnz * r.hw], [m[0] - bnx * r.hw, m[1] - bnz * r.hw]];
+      JUNCTIONS.push({ q, o, r, pts, k: o.k === "main" ? "main" : "lane" });
+    } });
+}
+function hull2(pts) { const P = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+  for (const p of P) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of P.slice().reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  return lo.slice(0, -1).concat(up.slice(0, -1)); }
+function junctionMesh(J) {   // 볼록 껍질을 부채꼴로: 높이는 두 길 중 가까운 점 높이 + 길 윗면
+  const H = hull2(J.pts), hAt = (x, z) => { let bd = 1e9, h = J.q[2]; for (const pr of [J.o.prof, J.r.prof]) for (const q of pr) { const d = (q[0] - x) ** 2 + (q[1] - z) ** 2; if (d < bd) { bd = d; h = q[2]; } } return h + .075; };
+  const ring = []; for (let i = 0; i < H.length; i++) { const a = H[i], b = H[(i + 1) % H.length]; for (let t = 0; t < 1; t += .25) ring.push([mix(a[0], b[0], t), mix(a[1], b[1], t)]); }
+  const cx = ring.reduce((s, p) => s + p[0], 0) / ring.length, cz = ring.reduce((s, p) => s + p[1], 0) / ring.length, pos = [], uv = [], idx = [];
+  const put = (x, z) => { pos.push(x, hAt(x, z), z); uv.push(x / 6, z / 6); };
+  put(cx, cz); for (const [x, z] of ring) put(mix(cx, x, .5), mix(cz, z, .5)); for (const [x, z] of ring) put(x, z);
+  const n = ring.length; for (let i = 0; i < n; i++) { const j = (i + 1) % n, a = 1 + i, b = 1 + j, c = 1 + n + i, d = 1 + n + j; idx.push(0, b, a, a, b, c, b, d, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
 function buildPaths(scene) {
-  pathMaterials();
+  pathMaterials(); planJunctions();
   const G = new THREE.Group(); G.name = "paths"; scene.add(G);
+  for (const J of JUNCTIONS) { const m = addMesh(G, junctionMesh(J), J.k === "main" ? PMAT.jmain : PMAT.jlane, false, true); m.renderOrder = 1; }
   const posts = [], bars = [], pillars = [], sleepers = [];
   for (const r of ROADS) {
     if (r.k === "path") continue;
-    addMesh(G, slab(r.prof, { hw: r.hw, top: .07, vScale: r.k === "main" ? 13 : 9 }), PMAT[r.k], false, true);
+    addMesh(G, slab(r.drawProf || r.prof, { hw: r.hw, top: .07, vScale: r.k === "main" ? 13 : 9 }), PMAT[r.k], false, true);
     for (const [i0, i1] of spans(r.prof, (p) => groundAt(p[0], p[1]) < p[2] - 1.2, 3)) {   // 다리
       const sub = r.prof.slice(i0, i1 + 1);
       addMesh(G, slab(sub, { hw: r.hw + .45, top: .02, thick: .95, vScale: 6 }), PMAT.conc);

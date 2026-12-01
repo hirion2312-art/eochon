@@ -6,7 +6,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";   // 밖에서 만든 3D 모델(.glb · Tripo 등)을 불러올 때 (84_build_kit의 placeModel)
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";   // Tripo .glb는 EXT_meshopt_compression으로 눌러 담겨 와요
 
-const VER = "0.8.1";
+const VER = "0.8.2";
 const U = 1.5;                                   // 기획 지도 1칸 = 1.5m
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
