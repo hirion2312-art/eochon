@@ -130,7 +130,11 @@ function walkSave() { try { localStorage.setItem("g2.walk.v1", JSON.stringify({ 
 function walkLoad() { try { const s = JSON.parse(localStorage.getItem("g2.walk.v1") || "null"); return s && [s.x, s.y, s.z].every(Number.isFinite) ? s : null; } catch (e) { return null; } }
 
 /* ---------- 시작 · 그만 ---------- */
-function walkHome() { const s = HOME.ext ? HOME.ext.spot : new THREE.Vector3(CAM.tx, 0, CAM.tz); const a = HOME.ext ? HOME.ext.face : 0; return { x: s.x + Math.sin(a) * 1.9, z: s.z + Math.cos(a) * 1.9, face: a }; }   // 두 친구보다 조금 앞
+function walkHome() {   // 집 앞: 같은 친구로 걸으면 그 친구가 서 있던 자리에서 (남은 친구가 카메라 앞을 가리지 않게), 아니면 두 친구보다 조금 앞
+  const s = HOME.ext ? HOME.ext.spot : new THREE.Vector3(CAM.tx, 0, CAM.tz), a = HOME.ext ? HOME.ext.face : 0, f = FRIENDS[["squirrel", "puppy"].indexOf(WALK.who)];
+  if (f) return { x: f.root.position.x + Math.sin(a) * .5, z: f.root.position.z + Math.cos(a) * .5, face: a };
+  return { x: s.x + Math.sin(a) * 1.9, z: s.z + Math.cos(a) * 1.9, face: a };
+}
 async function startWalk(at) {
   const W = WALK; if (W.on || W.loading || BLD.inside) return;
   if (!W.ready) { W.loading = true; $("walkBtn").disabled = true; toast("걸을 준비를 하고 있어요…"); try { await prepareWalk(); } catch (e) { console.error(e); toast("걸을 준비를 하다 문제가 생겼어요"); return; } finally { W.loading = false; $("walkBtn").disabled = false; } }
@@ -138,8 +142,9 @@ async function startWalk(at) {
   beginWalk(at);
 }
 function beginWalk(at) {
-  const W = WALK, saved = walkLoad(), want = at || saved || walkHome(), home = walkHome();
+  const W = WALK, saved = walkLoad();
   if (!W.c) setWho((saved && saved.who) || "squirrel");
+  const want = at || saved || walkHome(), home = walkHome();
   W.on = true; hideTwin(); W.on = false;   // 자리를 찾기 전에 같은 친구부터 숨겨요
   const s = freeSpot(want.x, want.z, want.y) || freeSpot(home.x, home.z); if (!s) { hideTwin(); toast("걸을 수 있는 자리를 찾지 못했어요"); return; }
   Object.assign(W, { on: true, x: s.x, y: s.y, z: s.z, showY: s.y, speed: 0, near: null }); if (Number.isFinite(want.face)) W.face = want.face;
