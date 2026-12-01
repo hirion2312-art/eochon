@@ -300,6 +300,63 @@ body.inside #card, body.inside #bottom, body.inside #toggles, body.inside #label
 .ofcUI .papers button[aria-pressed="true"] { outline: 2px solid #2f6b55; outline-offset: 1px; transform: rotate(0); }
 .ofcUI .pinIt { border: 0; border-radius: 10px; padding: 9px 14px; background: #2f6b55; color: #fbf6ea; font-weight: 700; font-size: 13.5px; }
 
+/* 건물 ④ 복덕방 장부 */
+.rltUI { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(env(safe-area-inset-top, 0px) + 70px); bottom: 16px; width: 384px; display: flex; }
+.rltUI .ledger { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; margin-right: 34px; padding: 12px 12px 12px 22px; background: repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 2px, transparent 2px 5px), #7a3328; border-radius: 6px 14px 14px 6px; box-shadow: inset 0 0 0 2px #93473a, inset 0 0 0 5px #6a2a20, 0 18px 30px -16px rgba(60, 20, 10, .75); }
+.rltUI .spine { position: absolute; left: 0; top: 0; bottom: 0; width: 12px; border-radius: 6px 0 0 6px; background: linear-gradient(90deg, #4f1f17, #7a3328); }
+.rltUI .spine::before, .rltUI .spine::after { content: ""; position: absolute; left: 2px; right: 2px; height: 3px; background: #c9a356; top: 22%; } .rltUI .spine::after { top: auto; bottom: 22%; }
+.rltUI .lgHead { display: flex; justify-content: space-between; align-items: baseline; margin: 0 2px 10px; color: #e9d39a; }
+.rltUI .lgHead b { font-family: var(--f-display); font-size: 21px; letter-spacing: .32em; text-shadow: 0 1px 0 #4f1f17; } .rltUI .lgHead span { font-size: 11px; color: #d9b78a; }
+.rltUI .idx { position: absolute; right: -34px; top: 54px; display: grid; gap: 6px; }
+.rltUI .idx button { width: 34px; padding: 10px 2px; border: 0; border-radius: 0 10px 10px 0; font-size: 11.5px; line-height: 1.25; font-weight: 700; color: #3e2a1c; box-shadow: inset 2px 0 4px rgba(0,0,0,.18); transition: width .15s; }
+.rltUI .idx button:nth-child(1) { background: #f2c94c; } .rltUI .idx button:nth-child(2) { background: #8fc1a0; } .rltUI .idx button:nth-child(3) { background: #f2a08e; }
+.rltUI .idx button[aria-selected="true"] { width: 40px; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.rltUI .page { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; background: linear-gradient(90deg, rgba(120,90,50,.12), transparent 14px), repeating-linear-gradient(#fbf6ea 0 25px, #e9e0cb 25px 26px); border-radius: 4px 8px 8px 4px; box-shadow: inset 0 0 0 1px #e2d8c2; }
+.rltUI .page[hidden] { display: none; }
+.rltUI .say { margin: 2px 0 10px; font-family: var(--f-display); font-size: 16px; color: #4a2c1e; } .rltUI .say small { display: block; font-family: var(--f-body); font-size: 12px; color: var(--mute); margin-top: 2px; }
+.rltUI .note { font-size: 12px; color: var(--mute); line-height: 1.6; margin: 10px 0 0; }
+.rltUI .cad { display: block; width: 100%; height: auto; border: 2px solid #2f4a3c; border-radius: 4px; background: #e9f1e2; }
+.rltUI .cad .lot rect { fill: #fbf7ee; stroke: #2f6b55; stroke-width: 1.2; stroke-dasharray: 4 3; cursor: pointer; transition: fill .15s; }
+.rltUI .cad .lot:hover rect, .rltUI .cad .lot:focus rect { fill: #fff3cf; } .rltUI .cad .lot:focus { outline: none; }
+.rltUI .cad .lot.pick rect { fill: #fbe7a1; } .rltUI .cad .lot.mine rect { fill: #f6dccb; stroke: #d6652a; stroke-width: 2.2; stroke-dasharray: none; }
+.rltUI .cad .lot.on rect { stroke: #7a3328; stroke-width: 2.6; stroke-dasharray: none; }
+.rltUI .cad .no { font: 700 9px var(--f-mono); fill: #2f4a3c; } .rltUI .cad .mk { font-size: 20px; fill: #d6652a; text-anchor: middle; } .rltUI .cad .mk.h { fill: #c94b3b; } .rltUI .cad .n { font-size: 9px; fill: #2f4a3c; text-anchor: end; }
+.rltUI .lotCard { margin-top: 10px; padding: 10px 12px; background: #fffdf6; border: 1px solid #e2d8c2; border-radius: 8px; box-shadow: 0 6px 12px -10px rgba(60,40,20,.6); }
+.rltUI .lotCard.empty { font-size: 13px; color: var(--mute); text-align: center; }
+.rltUI .lcTop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; } .rltUI .lcTop b { font-family: var(--f-display); font-size: 17px; color: #4a2c1e; }
+.rltUI .tag { font-style: normal; font-size: 11px; padding: 2px 8px; border-radius: 99px; background: #eaf3ec; color: #2f6b55; } .rltUI .tag.me { background: #f6dccb; color: #b4501f; }
+.rltUI dl { display: grid; grid-template-columns: 72px 1fr; gap: 3px 8px; margin: 0; font-size: 13.5px; } .rltUI dt { color: var(--mute); } .rltUI dd { margin: 0; color: var(--ink); font-weight: 700; }
+.rltUI .pickBtn, .rltUI .sign, .rltUI .goSee { margin-top: 10px; border: 0; border-radius: 10px; padding: 9px 14px; background: #7a3328; color: #fbf6ea; font-weight: 700; font-size: 13.5px; }
+.rltUI .pickBtn[aria-pressed="true"] { background: #fbe7a1; color: #7a3328; box-shadow: inset 0 0 0 2px #e9b52e; }
+.rltUI .sign { width: 100%; } .rltUI .sign:disabled { background: #d9cfbb; color: #8a7e68; }
+.rltUI .road { display: flex; justify-content: space-between; list-style: none; margin: 0 0 12px; padding: 0; position: relative; }
+.rltUI .road::before { content: ""; position: absolute; left: 18px; right: 18px; top: 19px; border-top: 2px dashed #c9b89a; }
+.rltUI .road li { position: relative; display: grid; justify-items: center; gap: 3px; width: 58px; font-size: 10.5px; color: var(--mute); text-align: center; }
+.rltUI .road svg { width: 38px; height: 38px; padding: 3px; border-radius: 50%; background: #fbf6ea; border: 2px solid #d9cfbb; fill: none; stroke: #8a7e68; stroke-width: 1.6; stroke-linejoin: round; }
+.rltUI .road li.past svg { border-color: #8fc1a0; stroke: #2f6b55; } .rltUI .road li.now svg { border-color: #d6652a; stroke: #b4501f; background: #fff3cf; box-shadow: 0 0 0 3px #fbe7a1; } .rltUI .road li.now b { color: #b4501f; }
+.rltUI .road li.next svg { border-style: dashed; border-color: #7a3328; stroke: #7a3328; } .rltUI .road b { font-weight: 700; }
+.rltUI .nextBox { padding: 10px 12px; background: #fffdf6; border: 1px solid #e2d8c2; border-radius: 8px; }
+.rltUI .reqs { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.rltUI .reqs li { display: grid; grid-template-columns: 20px 1fr auto; gap: 8px; align-items: center; font-size: 13.5px; }
+.rltUI .reqs i { width: 18px; height: 18px; border-radius: 4px; border: 2px solid #c9b89a; display: grid; place-items: center; font-style: normal; font-size: 12px; color: #2f6b55; background: #fff; }
+.rltUI .reqs li.ok i { border-color: #2f6b55; background: #eaf3ec; } .rltUI .reqs li.ok span { color: var(--mute); text-decoration: line-through; text-decoration-color: rgba(47,107,85,.5); }
+.rltUI .reqs em { font-style: normal; font: 12px var(--f-mono); color: #8a7e68; }
+.rltUI .contract { position: relative; margin-top: 10px; padding: 12px 14px 48px; background: #fffdf6; border: 3px double #7a3328; font-family: var(--f-display); color: #3e2a1c; animation: slipOut .5s cubic-bezier(.2,.8,.3,1.2); }
+.rltUI .contract b { display: block; text-align: center; letter-spacing: .4em; font-size: 17px; color: #7a3328; margin-bottom: 6px; } .rltUI .contract p { margin: 4px 0; font-size: 13.5px; line-height: 1.6; } .rltUI .contract .sm { font-family: var(--f-body); font-size: 11px; color: var(--mute); }
+.rltUI .seals { position: absolute; right: 12px; bottom: 8px; display: flex; gap: 8px; }
+.rltUI .seals span { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 2px solid #c94b3b; color: #c94b3b; font-size: 11px; font-weight: 700; transform: rotate(-8deg); background: rgba(201,75,59,.06); }
+.rltUI .seals .press { animation: sealPress .7s .5s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes sealPress { 0% { transform: scale(2.2) rotate(-20deg); opacity: 0; } 60% { transform: scale(.92) rotate(-6deg); opacity: 1; } 100% { transform: scale(1) rotate(-8deg); opacity: 1; } }
+.rltUI .glass { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 8px; padding: 14px 8px 10px; border-radius: 6px; background: linear-gradient(160deg, rgba(220,236,240,.9), rgba(190,214,222,.65)); box-shadow: inset 0 0 0 3px #3a2a1e; }
+.rltUI .ad { position: relative; display: grid; justify-items: center; gap: 2px; padding: 12px 4px 8px; border: 0; background: #fbf7ee; transform: rotate(var(--r)); box-shadow: 0 4px 8px -6px rgba(0,0,0,.5); transition: transform .15s; }
+.rltUI .ad:hover, .rltUI .ad.on { transform: rotate(0) translateY(-2px); } .rltUI .ad.on { outline: 2px solid #7a3328; }
+.rltUI .ad .tape { position: absolute; top: -6px; left: 50%; width: 34px; height: 12px; margin-left: -17px; background: rgba(255,240,180,.75); transform: rotate(-3deg); }
+.rltUI .ad em { font-style: normal; font-family: var(--f-display); font-size: 16px; font-weight: 700; color: #2f6b55; } .rltUI .ad.hot em { color: #c94b3b; } .rltUI .ad.later { opacity: .78; } .rltUI .ad.later em { color: #8a7e68; }
+.rltUI .ad b { font-size: 12px; line-height: 1.3; color: var(--ink); } .rltUI .ad small { font-size: 10.5px; color: var(--mute); }
+.rltUI .talk { position: relative; margin-top: 14px; padding: 10px 12px; background: #fffdf6; border: 2px solid #4a2c1e; border-radius: 12px; }
+.rltUI .talk::before { content: ""; position: absolute; top: -9px; left: 22px; width: 14px; height: 14px; background: #fffdf6; border-left: 2px solid #4a2c1e; border-top: 2px solid #4a2c1e; transform: rotate(45deg); }
+.rltUI .talk .who { font-size: 11px; font-weight: 700; color: #7a3328; } .rltUI .talk p { margin: 4px 0 0; font-family: var(--f-display); font-size: 14.5px; line-height: 1.6; color: #3e2a1c; }
+
 @media (max-width: 640px) {
   #card { padding: 9px 12px; } #card h1 { font-size: 19px; } #stat { display: none; }
   #timeBox { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 74px); right: 50%; transform: translateX(50%); }
@@ -309,12 +366,13 @@ body.inside #card, body.inside #bottom, body.inside #toggles, body.inside #label
   #hint { display: none; }
   #caption { bottom: calc(env(safe-area-inset-bottom, 0px) + 130px); }
   body.inside #timeBox { top: calc(env(safe-area-inset-top, 0px) + 70px); bottom: auto; right: max(16px, env(safe-area-inset-right, 0px)); transform: none; }
-  .homeUI, .stnUI, .ofcUI { left: 10px; right: 10px; top: auto; bottom: 8px; width: auto; height: 46vh; }
+  .homeUI, .stnUI, .ofcUI, .rltUI { left: 10px; right: 10px; top: auto; bottom: 8px; width: auto; height: 46vh; }
   .homeUI .nb { padding: 14px 12px 12px 30px; }
   .homeUI .pats { grid-template-columns: repeat(4, 1fr); gap: 6px; }
   #inTop h2 { font-size: 17px; }
   body.inside #timeBox { top: calc(env(safe-area-inset-top, 0px) + 84px); }
   .ofcUI .desk { padding: 8px; } .ofcUI .led { padding: 5px 10px; } .ofcUI .led .num { font-size: 26px; } .ofcUI .slot { width: 70px; } .ofcUI .pull { padding-top: 28px; background-position: 0 -4px; }
+  .rltUI .ledger { margin-right: 30px; padding: 8px 8px 8px 18px; } .rltUI .lgHead { margin-bottom: 6px; } .rltUI .lgHead b { font-size: 17px; } .rltUI .idx { top: 40px; right: -30px; } .rltUI .idx button { width: 30px; padding: 7px 1px; font-size: 10.5px; } .rltUI .page { padding: 9px; } .rltUI .road li { width: 50px; }
   .ofcUI .wins { margin: 6px 0; } .ofcUI .wins button { padding: 5px 4px; grid-auto-flow: column; gap: 5px; align-items: center; border-radius: 14px 14px 6px 6px; } .ofcUI .page { padding: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { #labels > div, #caption, #toast, #loading { transition: none; } }

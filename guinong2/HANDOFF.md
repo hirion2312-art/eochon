@@ -37,13 +37,13 @@
 - 맵 기획 지도(2차안): https://claude.ai/artifact/DtJoFh7LYty2mou4CDNNdC · 시안 5개: https://claude.ai/artifact/BJTx3rVUigFb5XtzYC8dLH
 - 준비 노트(어촌생활에서 배운 것): 저장소 루트 [`../GUINONG2.md`](../GUINONG2.md)
 
-**지금 상황 한눈에 (2026-12-01 · v0.8.1)**
-- 지은 건물 3: ① 내 판자집 ② 어촌역 + 역전 광장 · 기사님 트럭 ③ 본섬 동사무소 — 셋 다 바깥 · 안 · 전용 UI(집 수첩 · 매표소 창구 · 민원 창구)
+**지금 상황 한눈에 (2026-12-01 · v0.9.0)**
+- 지은 건물 4: ① 내 판자집 ② 어촌역 + 역전 광장 · 기사님 트럭 ③ 본섬 동사무소 ④ 윗마을 복덕방 — 모두 바깥 · 안 · 전용 UI(집 수첩 · 매표소 창구 · 민원 창구 · 복덕방 장부)
 - 캐릭터: 기본형 1개 위에 시작 동물 6 · 부품 · 표정(공방 아티팩트)
 - 섬: 징검다리 군도 8섬 · 건물 터 35 · 순환선 4역. 길 · 터 정리 끝(`tools/check/survey.js`로 확인)
-- Tripo 모델 14개(동사무소 6 · 섬 소품 8) — 7장 표. 질감은 줄이지 않아요(정식은 서버로)
+- Tripo 모델 20개(동사무소 6 · 섬 소품 8 · 복덕방 6) — 7장 표. 질감은 줄이지 않아요(정식은 서버로)
 - 서버: https://guinong.140-238-11-169.sslip.io (Oracle · 5-1장) · 배포 `bash guinong2/tools/deploy.sh`
-- 아직: 멀티플레이 API · 걷기 · 부동산부터 남은 건물 — [`WORK.md`](WORK.md)
+- 아직: 멀티플레이 API · 걷기 · 실제 집 공사(복덕방 계약 다음) · 섬마을마트부터 남은 건물 — [`WORK.md`](WORK.md)
 
 다른 세션에서 아티팩트를 고칠 땐 Artifact 게시에 위 **주소를 `url`로 넘겨요**. 같은 주소에 다시 올리려면 먼저 `action: "read"`로 읽어야 해요. 주소 없이 올리면 새 주소가 생겨요.
 
@@ -97,6 +97,7 @@
 | `85_home.js` | 건물 ① 내 판자집 (`HOME`, 전용 UI 「집 수첩」) |
 | `86_station.js` | 건물 ② 어촌역 + 역전 광장 · 기사님 트럭 (`STN`, 「매표소 창구」, `rideTrain`) |
 | `87_office.js` | 건물 ③ 본섬 동사무소 (`OFC`, 「민원 창구」: 번호표 · 전입 신고 → 섬 주민 카드 · 마을 방송 `castScript` · 이웃 게시판). 기록 `g2.office.v1`. Tripo 소품 6가지를 `placeModel`로 |
+| `88_realty.js` | 건물 ④ 윗마을 복덕방 (`RLT`, 「복덕방 장부」: 집터 지도 · 찜 · 집 늘리기 조건 → 건축 계약서 `RLT.st.contract` · 매물 쪽지 → 현장 보기). 기와지붕 `giwaRoof` · 질감 `giwaTex` · `hanjiTex` · `stoneSlabTex` · 지적도 `drawCadastral`. 기록 `g2.realty.v1` |
 | `90_main.js` | 렌더러 · 시간 적용(`applyTime`에서 건물마다 `…ExteriorUpdate`) · 시작 순서(`boot`) · 콘솔용 `window.G2` |
 
 **건물 하나 짓는 틀** (`85_home.js` · `86_station.js`를 본보기로)
@@ -151,9 +152,9 @@ cd guinong2/dist && python3 -m http.server 8790
 ## 6. 다음 할 일
 
 **건물 짓는 순서** (README에도 있어요)
-1. ✅ 내 판자집 · 2. ✅ 어촌역 + 역전 광장 · 3. ✅ 본섬 동사무소 (v0.8.0)
-4. **부동산** (`B` 22번, 동사무소 바로 북쪽 언덕) — 집 늘리기 · 집터. ← 다음. 동사무소 앞 골목길(`10_data.js` `roads`의 `to: 21`)에서 갈라지는 길을 새로 내야 해요.
-5. 섬마을마트 (24번, 들섬) — 살림 · 씨앗
+1. ✅ 내 판자집 · 2. ✅ 어촌역 + 역전 광장 · 3. ✅ 본섬 동사무소 (v0.8.0) · 4. ✅ 윗마을 복덕방 (v0.9.0)
+5. **섬마을마트** (24번, 들섬) — 살림 · 씨앗 ← 다음
+- 복덕방 계약(`RLT.st.contract.stage`)을 받아 판자집을 실제로 늘리는 공사 — `HOME.st.stage`를 올리고 `85_home.js` 바깥 · 안을 단계별로 바꿔요. 지금은 예약만 돼요.
 6. 상점가(11~17번) → 포구섬(3~10번) → 들섬 → 모래톱섬 → 작은 섬들(역마다 스탬프가 하나씩 열려요)
 
 **그 밖에**
@@ -210,7 +211,13 @@ claude mcp add --transport http --scope user --client-id studio-claude-code --ca
 | `island-radio` (607KB) | 판자집 선반 라디오 | .24 | 면 5000 (`01a22f88-1486-7d2b-8446-a30811c20c0d`) |
 | `island-fan` (997KB) | 판자집 선풍기 (날개는 안 돌아요) | .95 | 면 6000 (`01a22f89-d622-7562-ad2e-aa5787b9254e`) |
 | `island-onggi` (618KB) | 판자집 장독대 옹기 세트 | .95 | 면 7000 (`01a22f8b-c321-70d6-ba23-a0f639bccb68`) |
-| `island-pyeongsang` (539KB) | 판자집 마당 평상 (귤 바구니 포함) | .9 | 면 7000 (`01a22f8c-fa8c-71b2-9898-f54d35e69361`) |
+| `island-pyeongsang` (539KB) | 판자집 마당 평상 (귤 바구니 포함) · 복덕방 마당 평상 | .9 | 면 7000 (`01a22f8c-fa8c-71b2-9898-f54d35e69361`) |
+| `realty-baduk` (740KB) | 복덕방 마당 평상 위 바둑판 · 바둑통 | .42 | 면 8000 (`01a22fb8-a6dd-754b-ad50-3aa7e81d91db`) |
+| `realty-safe` (570KB) | 복덕방 안 왼쪽 뒤 구석 초록 무쇠 금고 | .95 | 면 8000 (`01a22fbf-87da-7dd7-86bc-bb42b7f02185`) |
+| `realty-chair` (873KB) | 복덕방 손님 자리 등나무 의자 ×2 | .95 | 면 8000 (`01a22fc5-c160-7954-9799-50759c890f5a`) |
+| `realty-clock` (619KB) | 복덕방 뒤벽 벽시계 (앞이 +x라 rotY −90°) | .95 | 면 8000 (`01a22fc8-d8e8-720b-b436-53a2ef288dc1`) |
+| `realty-diorama` (894KB) | 복덕방 진열장 맨 위 기와집 모형 | .32 | 면 10000 (`01a22fcb-a5cd-7736-9f73-f635b928ff25`) |
+| `realty-phone` (660KB) | 복덕방 사장님 책상 위 까만 다이얼 전화 | .16 | 면 6000 (`01a22fcc-ce36-7a35-beb6-7228eac60dac`) |
 
 - 코드 모델 바꾸기: `placeModel(그룹, 이름, { hide: [...그룹.children] })` — 모델이 오면 코드 조각을 숨기고, 못 오면 그대로 보여요. 숨긴 조각은 눌러서 고르기(건물 카드)에 그대로 쓰여요.
 - 프롬프트 끝에 늘 "cute low-poly game prop, soft pastel colors, simple rounded shapes, Korean countryside, no text, no logo", 빼기 프롬프트 "text, letters, logo, brand, realistic photo, clutter"를 붙였어요. 참고 비용은 모델 하나에 약 25크레딧(HD 15 + 2K 질감 10).
