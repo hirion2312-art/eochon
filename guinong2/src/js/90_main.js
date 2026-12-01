@@ -9,7 +9,8 @@ function spawnFriends(scene) {
   const spot = HOME.ext ? HOME.ext.spot : new THREE.Vector3(me.x + dx * (me.d / 2 + 2.4), 0, me.z + dz * (me.d / 2 + 2.4)), cx = spot.x, cz = spot.z, px = dz, pz = -dx;   // 팻말 앞(길 쪽) · 카메라에서 보면 왼쪽부터 다람쥐 · 강아지
   ["squirrel", "puppy"].forEach((k, i) => {
     const c = makeCritter(critParams(k, { unit: .46, outline: .022, blinkSeed: i * 1.3 })), o = (i - .5) * 1.7, x = cx + px * o, z = cz + pz * o;
-    c.root.position.set(x, groundAt(x, z), z); c.root.rotation.y = Math.atan2(dx, dz) + (i - .5) * .3; scene.add(c.root); FRIENDS.push(c);
+    c.root.position.set(x, groundAt(x, z) + .07, z);   /* 마당 바닥 판(땅 위 .04)에 짧은 발이 안 묻히게 */
+    c.root.rotation.y = Math.atan2(dx, dz) + (i - .5) * .3; scene.add(c.root); FRIENDS.push(c);
   });
   PRESETS.push({ id: "friends", name: "두 친구", x: cx + dx * .6, z: cz + dz * .6, dist: 9, pitch: .2, yaw: Math.atan2(dx, dz) });
 }

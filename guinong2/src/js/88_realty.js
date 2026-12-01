@@ -250,11 +250,10 @@ function realtyInterior() {
   I.hemi = new THREE.HemisphereLight(0xdfeeff, 0x8a6a48, .55); S.add(I.hemi);
   I.sun = new THREE.DirectionalLight(0xfff1dc, 1.2); I.sun.position.set(3, 8, 9); I.sun.castShadow = true; I.sun.shadow.mapSize.set(1024, 1024); const sc = I.sun.shadow.camera; sc.left = sc.bottom = -9; sc.right = sc.top = 9; sc.near = 1; sc.far = 26; I.sun.shadow.bias = -.0006; S.add(I.sun, I.sun.target);
   // 토선생(토끼 사장님, 동그란 안경 · 조끼) · 두 친구(봉당)
-  I.boss = makeCritter(critParams("bunny", { unit: .46, outline: .022, body: "#f3efe8", blinkSeed: 5.2, lips: "smile" })); I.boss.root.position.set(-2.9, .3, -2.05); S.add(I.boss.root);
-  { const P = I.boss.params, gm = new THREE.Group(); gm.position.set(P.eyeCX, P.eyeY, P.depth * .98); I.boss.model.add(gm);
+  I.boss = makeCritter(critParams("bunny", { unit: .46, outline: .022, body: "#f3efe8", blinkSeed: 5.2, lips: "smile", vest: "#7a6a4e" })); I.boss.root.position.set(-2.9, .3, -2.05); S.add(I.boss.root);
+  { const P = I.boss.params, gm = new THREE.Group(); gm.position.set(P.eyeCX, P.eyeY, P.depth * .98); I.boss.head.add(gm);
     for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.TorusGeometry(.19, .022, 6, 20), M.brass); r.position.x = s * P.eyeGap; gm.add(r); }
-    const br = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, P.eyeGap * 2 - .38, 6), M.brass); br.rotation.z = Math.PI / 2; gm.add(br);
-    const vest = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14, 0, Math.PI * 2, Math.PI * .45, Math.PI * .5), stdMat("#7a6a4e", { roughness: .9 })); vest.scale.set(P.bodyW * 1.03, P.bodyH * .9, P.bodyD * 1.05); vest.position.y = -.05; I.boss.model.add(vest); }
+    const br = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, P.eyeGap * 2 - .38, 6), M.brass); br.rotation.z = Math.PI / 2; gm.add(br); }
   I.friends = [["squirrel", 1.2, .6, .5], ["puppy", -1.0, 2.35, -.7]].map(([k, x, z, ry], i) => { const c = makeCritter(critParams(k, { unit: .46, outline: .022, blinkSeed: i * 1.3 })); c.root.position.set(x, z > 1.5 ? -.12 : .02, z); c.root.rotation.y = ry; S.add(c.root); return c; });
   I.update = (dt, hr, t) => {
     const time = performance.now() / 1000, day = t.light, night = t.night;

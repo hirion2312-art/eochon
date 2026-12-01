@@ -9,8 +9,8 @@ const { chromium } = require('playwright');
   const combos = [
     [{ kind: 'puppy', over: { ears: 'mouse', ear: null, tail: 'curl', tailCol: null, spots: true, eyePatch: true, mark: '#8a6a4e', body: '#f3d1dc' } }, [0, 2.8]],
     [{ kind: 'bunny', over: { ears: 'lop', eyes: 'oval', backStripes: true, mark: '#8a6a4e', body: '#fcefcf' } }, [0, 3.14]],
-    [{ kind: 'fox', over: { head: 'mochi', eyes: 'big' } }, [0, .8]],
-    [{ kind: 'puppy', over: { head: 'round', ears: 'pointy', ear: null, tail: 'puff', tailCol: null, brows: 'short', lips: 'smile', bow: true, bowCol: '#f3a6b8' } }, [0, .8]],
+    [{ kind: 'fox', over: { head: 'flat', eyes: 'big' } }, [0, .8]],
+    [{ kind: 'puppy', over: { head: 'flat', ears: 'pointy', ear: null, tail: 'puff', tailCol: null, brows: 'short', lips: 'smile', bow: true, bowCol: '#f3a6b8' } }, [0, .8]],
   ];
   const files = [];
   for (const [slot, yaws] of combos) for (const yaw of yaws) {

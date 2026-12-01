@@ -1,6 +1,6 @@
 """귀농생활2 빌드: HTML 틀에 CSS · JS를 이어 붙여 한 장짜리 페이지를 만들어요.
    - dist/index.html  : 섬 화면 (src/index.html + src/style.css + src/js/*.js 이름 순서)
-   - dist/studio.html : 캐릭터 공방 (src/studio.html + src/studio/studio.css + 00_core · 80_character + src/studio/studio.js)
+   - dist/studio.html : 캐릭터 공방 (src/studio.html + src/studio/studio.css + 00_core · 78 · 79 · 80(캐릭터) + src/studio/studio.js)
    사용법 (저장소 폴더에서)
      python3 guinong2/tools/build.py                       → CDN의 three.js를 쓰는 배포용
      python3 guinong2/tools/build.py --local <three 폴더>  → 그 폴더(npm 패키지 three)를 dist/vendor로 복사해 쓰는 시험용
@@ -14,7 +14,7 @@ src, dist = root / "src", root / "dist"
 js_dir = src / "js"
 ENTRIES = {
     "index.html": (src / "index.html", src / "style.css", sorted(js_dir.glob("*.js"))),
-    "studio.html": (src / "studio.html", src / "studio" / "studio.css", [js_dir / "00_core.js", js_dir / "80_character.js", src / "studio" / "studio.js"]),
+    "studio.html": (src / "studio.html", src / "studio" / "studio.css", [js_dir / "00_core.js", js_dir / "78_critter_mesh.js", js_dir / "79_critter_rig.js", js_dir / "80_character.js", src / "studio" / "studio.js"]),
 }
 
 local = "--local" in sys.argv

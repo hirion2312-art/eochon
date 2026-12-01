@@ -278,7 +278,7 @@ function officeInterior() {
   // 사람들: 고양이 주무관(1번 창구) · 여우 이장님(방송 자리) · 두 친구(번호표 앞)
   const npc = (k, x, y, z, ry, over = {}) => { const c = makeCritter(critParams(k, { unit: .46, outline: .022, ...over })); c.root.position.set(x, y, z); c.root.rotation.y = ry; S.add(c.root); return c; };
   I.clerk = npc("cat", -3.6, .41, -1.25, 0, { blinkSeed: 3.1 }); I.chief = npc("fox", 5.25, 0, -2.7, .45, { blinkSeed: 4.7 });
-  { const cap = grp(0, I.chief.model.position.y + I.chief.params.headH * I.chief.params.unit - .02, 0, 0, I.chief.root); add(new THREE.CylinderGeometry(.36, .36, .02, 24), stdMat("#e9d39a", { roughness: .9 }), 0, 0, 0, cap); add(new THREE.CylinderGeometry(.19, .22, .14, 20), stdMat("#e9d39a", { roughness: .9 }), 0, .07, 0, cap); add(new THREE.CylinderGeometry(.222, .222, .04, 20), stdMat("#2f6b55"), 0, .03, 0, cap); }
+  { const cap = grp(0, I.chief.params.headH - .05, 0, 0, I.chief.head); cap.scale.setScalar(1 / I.chief.params.unit); add(new THREE.CylinderGeometry(.36, .36, .02, 24), stdMat("#e9d39a", { roughness: .9 }), 0, 0, 0, cap); add(new THREE.CylinderGeometry(.19, .22, .14, 20), stdMat("#e9d39a", { roughness: .9 }), 0, .07, 0, cap); add(new THREE.CylinderGeometry(.222, .222, .04, 20), stdMat("#2f6b55"), 0, .03, 0, cap); }
   I.friends = [["squirrel", -1.75, 1.75, -2.4], ["puppy", -.95, 2.05, -2.75]].map(([k, x, z, ry], i) => npc(k, x, 0, z, ry, { blinkSeed: i * 1.3 }));
   I.update = (dt, hr, t) => {
     const time = performance.now() / 1000, day = t.light, night = t.night;

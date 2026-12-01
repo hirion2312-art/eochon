@@ -309,7 +309,8 @@ function stationInterior() {
     const rk = add(new THREE.PlaneGeometry(2.2, 1.3), new THREE.MeshStandardMaterial({ map: rack, roughness: .8 }), IL / 2 - .36, 1.2, .2, S, false); rk.rotation.y = -Math.PI / 2;
     add(softBox(.25, .12, .2, .03), stdMat("#2b2a22"), px + 1.6, .82, -2.6); add(new THREE.CylinderGeometry(.04, .05, .12, 12), M.brass, px - .05, TY + .07, .55); add(uvBox(.18, .03, .12), stdMat("#c94b3b"), px - .1, TY + .03, .3);
     const bear = makeCritter(critParams("bear", { unit: .5, outline: .022, blinkSeed: 2.2 })); bear.root.position.set(px + .62, 0, 0); bear.root.rotation.y = -Math.PI / 2; S.add(bear.root); I.npc = bear;
-    const capY = bear.model.position.y + bear.params.headH * bear.params.unit; const cap = grp(0, capY - .04, 0, 0, bear.root); add(new THREE.CylinderGeometry(.24, .27, .14, 22), M.navy, 0, .05, 0, cap); add(new THREE.CylinderGeometry(.3, .3, .02, 22), M.navy, 0, -.02, .05, cap).scale.set(1, 1, .9);
+    const cap = grp(0, bear.params.headH - .08, 0, 0, bear.head); cap.scale.setScalar(1 / bear.params.unit);   // 머리를 따라 움직여요
+    add(new THREE.CylinderGeometry(.24, .27, .14, 22), M.navy, 0, .05, 0, cap); add(new THREE.CylinderGeometry(.3, .3, .02, 22), M.navy, 0, -.02, .05, cap).scale.set(1, 1, .9);
     add(new THREE.BoxGeometry(.32, .02, .14), stdMat("#1f2b36"), 0, -.02, .26, cap); add(new THREE.CircleGeometry(.04, 12), M.brass, 0, .06, .245, cap, false);
   }
   // 대합실: 긴 의자 · 난로 · 벽시계 · 출발 안내판 · 군도 지도 · 작은 책방 · 화분

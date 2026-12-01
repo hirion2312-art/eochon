@@ -1,5 +1,5 @@
 /* ===================== 캐릭터 공방 =====================
-   두 친구를 나란히 세워 두고, 고른 친구를 꾸며요. 강아지 몸 · 머리 · 얼굴 배치가 모든 동물의 기본형(CRIT_BASE)이고,
+   두 친구를 나란히 세워 두고, 고른 친구를 꾸며요. 모든 동물이 같은 몸(CRIT_BASE, 다람쥐 그림으로 만든 Tripo 몸)을 쓰고,
    「시작 동물」은 그 위에 귀 · 꼬리 · 무늬 · 색을 끼운 묶음일 뿐이에요. 귀 · 꼬리 · 눈 · 눈썹 · 코 · 입 · 표정 · 무늬를 마음대로 섞어요.
    바꾼 값은 이 브라우저에만 저장돼요(localStorage). 「설정 복사」로 값을 꺼낼 수 있어요. */
 const SLOTS0 = [{ kind: "squirrel", over: {} }, { kind: "puppy", over: {} }];
@@ -18,9 +18,8 @@ const critters = SLOTS0.map(() => null);
 function paramsOf(i) {
   const s = SLOTS[i], base = critParams(s.kind), o = s.over;
   const p = { ...base, ...o };
-  p.eyeR = base.eyeR * (o.eyeK ?? 1); p.headH = base.headH * (o.headK ?? 1); if (o.tailK != null) p.tailSize = o.tailK;
-  if (o.plump != null) p.bodyW = o.plump;
-  if ((o.arms === undefined) && base.arms === null && o.wantArms) p.arms = [[.75, .2], [.75, .2]];
+  p.eyeR = base.eyeR * (o.eyeK ?? 1); if (o.tailK != null) p.tailSize = o.tailK;
+  p.tex = 2048;   // 공방은 가까이서 보므로 얼굴 그림을 크게
   p.blinkSeed = i * 1.3;
   return p;
 }
@@ -72,7 +71,7 @@ function panel() {
   const p = paramsOf(sel), o = SLOTS[sel].over, face = (kv) => { delete SLOTS[sel].over.expr; set(kv); };
   $("whoName").textContent = p.name || "친구"; $("whoDot").style.background = p.body === "#ffffff" ? "#2f2a25" : p.body;
   chipRow("kind", Object.entries(CRIT_PRESETS).map(([k, v]) => [k, v.name]), (v) => SLOTS[sel].kind === v, (v) => { SLOTS[sel] = { kind: v, over: {} }; save(); rebuild(sel); panel(); });
-  chipRow("head", [["dome", "둥근 지붕"], ["mochi", "찹쌀떡"], ["round", "동글"]], (v) => p.head === v, (v) => set({ head: v }));
+  chipRow("head", [["flat", "납작한 머리"], ["dome", "둥근 머리"]], (v) => (CRIT_HEADS[p.head] ? p.head : "flat") === v, (v) => set({ head: v }));
   chipRow("ears", CRIT_PARTS.ears, (v) => p.ears === v, (v) => set({ ears: v }));
   chipRow("tail", CRIT_PARTS.tail, (v) => p.tail === v, (v) => set({ tail: v }));
   chipRow("expr", CRIT_EXPRS.map(([k, l]) => [k, l]), (v) => (o.expr || "basic") === v, setExpr);
@@ -81,6 +80,8 @@ function panel() {
   chipRow("nose", CRIT_PARTS.nose, (v) => p.nose === v, (v) => set({ nose: v, ...NOSE_KINDS[v] }));
   chipRow("lips", CRIT_PARTS.lips, (v) => p.lips === v, (v) => face({ lips: v }));
   chipRow("extras", CRIT_PARTS.extras, (v) => !!p[v], (v) => face({ [v]: !p[v] }));
+  chipRow("earPat", CRIT_PARTS.earPat, (v) => p.earPat === v, (v) => set({ earPat: v }));
+  chipRow("tailPat", CRIT_PARTS.tailPat, (v) => p.tailPat === v, (v) => set({ tailPat: v }));
   chipRow("marks", CRIT_PARTS.patterns, (v) => !!p[v], (v) => set({ [v]: !p[v] }));
   swRow("cBody", BODY_SW, p.body, (c) => set({ body: c }));
   swRow("cMark", MARK_SW, p.mark, (c) => set({ mark: c }), "먹색");
@@ -90,7 +91,6 @@ function panel() {
   swRow("cTail", EAR_SW, p.tailCol, (c) => set({ tailCol: c }));
   const bind = (id, val, fn) => { const el = $(id); el.value = val; el.oninput = () => { Object.assign(SLOTS[sel].over, fn(+el.value)); clearTimeout(bind.t); bind.t = setTimeout(() => { save(); rebuild(sel); }, 60); }; };
   bind("eyeSize", o.eyeK ?? 1, (v) => ({ eyeK: v })); bind("eyeX", p.eyeGap, (v) => ({ eyeGap: v })); bind("eyeT", p.eyeY, (v) => ({ eyeY: v })); bind("browY", p.browY, (v) => ({ browY: v }));
-  bind("mouth", p.mouth, (v) => ({ mouth: v })); bind("plump", p.bodyW, (v) => ({ plump: v })); bind("headK", o.headK ?? 1, (v) => ({ headK: v })); bind("armK", o.armK ?? 1, (v) => ({ armK: v })); bind("legK", o.legK ?? 1, (v) => ({ legK: v })); bind("bodyHk", p.bodyH, (v) => ({ bodyH: v }));
   bind("earK", p.earK, (v) => ({ earK: v })); bind("tailK", p.tailSize, (v) => ({ tailK: v }));
 }
 document.querySelectorAll("#tabs [data-tab]").forEach((b) => (b.onclick = () => {
@@ -114,7 +114,7 @@ function frame(now) {
   critters.forEach((c, i) => c && c.animate(t, { speed: walking ? 1 : 0, phase: phase + i * 1.1 }));
   const s = SPOTS[sel]; ring.position.x = s[0]; ring.position.z = s[2]; ring.material.opacity = .55 + Math.sin(t * 3) * .25;
   if (CAM_OVR) { camera.position.set(...CAM_OVR.pos); camera.lookAt(...CAM_OVR.look); renderer.render(scene, camera); requestAnimationFrame(frame); return; }
-  const narrow = camera.aspect < 1, dist = narrow ? 15 : 11;   /* 좁은 화각 · 눈높이에서: 그림처럼 원근이 거의 없게 */
+  const narrow = camera.aspect < 1, dist = narrow ? 15 : 11; scene.fog.near = dist + 1; scene.fog.far = dist + 13;   /* 캐릭터 색이 안개에 바래지 않게 */   /* 좁은 화각 · 눈높이에서: 그림처럼 원근이 거의 없게 */
   camera.position.set(0, narrow ? .75 : .62, dist); camera.lookAt(0, narrow ? .62 : .52, -.15);
   renderer.render(scene, camera); requestAnimationFrame(frame);
 }
