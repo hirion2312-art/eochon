@@ -1,0 +1,7 @@
+{
+  "name": "guinong2-server",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": { "start": "node --no-warnings server.js" }
+}

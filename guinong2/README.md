@@ -63,6 +63,7 @@ cd guinong2/dist && python3 -m http.server 8790
 node guinong2/tools/shot.js <출력 폴더> 10.5
 ```
 
+- **서버(정식): https://guinong.140-238-11-169.sslip.io** — 올리기는 `bash guinong2/tools/deploy.sh` (자세히: HANDOFF 5-1)
 - 아티팩트에 올릴 섬 화면은 `--embed-models`를 붙여 빌드해요(3D 모델을 페이지 안에 넣어요).
 - 브라우저 콘솔의 `G2`로 카메라 · 시각을 바꿀 수 있어요: `G2.setHour(18.5)`, `G2.goTo(G2.PRESETS[1])`, `G2.startDrive()`.
 

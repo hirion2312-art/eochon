@@ -104,6 +104,18 @@ cd guinong2/dist && python3 -m http.server 8790
 - Playwright는 swiftshader로 돌아서 느려요. 장면이 무거우면 기다리는 시간을 넉넉히 줘요.
 - 콘솔: `G2.setHour(20.5)`, `G2.enter("home" | "station" | "office")`, `G2.exit()`, `G2.ride("sand")`, `G2.placeModel(G2.scene(), "이름", { pos, height })`.
 
+## 5-1. 서버 (정식 출시용 · 2026-12-01)
+
+- **주소: https://guinong.140-238-11-169.sslip.io** (Let's Encrypt 인증서 자동). 도메인을 사면 서버의 `/etc/caddy/sites/guinong2.caddy` 첫 줄 주소만 바꾸고 `sudo systemctl reload caddy`.
+- 기계: 치이카와 마을용으로 만든 **Oracle Cloud 무료 ARM**(Ampere 4코어 · 24GB · Ubuntu, IP 140.238.11.169, 사용자 `ubuntu`). 치이카와 쪽 설정(`/opt/village` · `village` 서비스 · Caddyfile 첫 블록)은 그대로 두고 **따로** 얹었어요:
+  - `/opt/guinong2/app`(서버 코드) · `/opt/guinong2/www`(빌드한 화면 · 모델) · `/opt/guinong2/data`(나중 저장소), 설정 `/etc/guinong2.env`
+  - systemd 서비스 `guinong2` → Node 24 `server.js`, 127.0.0.1:8091. Caddy가 HTTPS를 맡아 넘겨줘요(`/etc/caddy/Caddyfile` 끝의 `import /etc/caddy/sites/*.caddy`)
+- 코드: [`server/server.js`](server/server.js)(정적 파일 · `/api/health`, 모델은 `model/gltf-binary`로 · 질감 그대로), [`server/setup.sh`](server/setup.sh)(처음 한 번 설치, 이미 끝남)
+- **배포: `bash guinong2/tools/deploy.sh`** — 빌드(`--embed-models` 없이, 모델은 파일로) → 묶어 보내 www를 바꿔 끼움 → 서비스 다시 켬 → health 확인. SSH 키는 `~/.ssh/oracle_village.key`(원본: 바탕화면 `게임제작/eochon/ssh-key-2026-11-22 (4).key`). **키는 저장소에 넣지 않아요.**
+- 확인: `curl https://guinong.140-238-11-169.sslip.io/api/health` → `{ok, game, version, uptime}`
+- 다음: 멀티플레이 API(`db` · `user` · `room`)를 `server.js`의 `/api/` 아래에 붙이고, 게임의 `window.claude.use`를 서버판에서 이 API로 잇기. 저장은 `/opt/guinong2/data`(SQLite 등).
+- 주의: 이 기계에서 **치이카와 `village` 서비스는 꺼져 있었어요**(데이터는 `/opt/village/data`에 그대로). Caddy를 켜면서 치이카와 주소(140-238-11-169.sslip.io)는 서버가 꺼져 있어 502를 돌려줘요. 치이카와를 다시 켤 땐 `sudo systemctl start village`.
+
 ## 6. 다음 할 일
 
 **건물 짓는 순서** (README에도 있어요)
