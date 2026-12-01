@@ -43,7 +43,7 @@ function labelsUpdate() {
     L.el.style.opacity = vis ? String(clamp((far - d) / (far * .25), 0, 1)) : "0";
     if (vis) L.el.style.transform = `translate(-50%,-100%) translate(${((_v.x + 1) / 2 * W) | 0}px,${((1 - _v.y) / 2 * H) | 0}px)`;
   };
-  for (const L of LBL.pool) place(L, 0, 340);
+  for (const L of LBL.pool) place(L, 0, WALK.on ? 60 : 340);
   for (const L of LBL.isl) place(L, 260, 4000);
 }
 function applyTime(hr) {
@@ -53,7 +53,7 @@ function applyTime(hr) {
   scene.fog.color.copy(t.fog);
   const U2 = WATER.material.uniforms; U2.uLight.value = t.light; U2.uNight.value = t.night; SKYM.material.uniforms.uNight.value = t.night;
   STARS.material.opacity = t.night * .95;
-  const fk = clamp(.35 + t.light * .68, .35, 1); for (const f of FRIENDS) f.setLight(fk);
+  const fk = clamp(.35 + t.light * .68, .35, 1); for (const f of FRIENDS) f.setLight(fk); if (WALK.c) WALK.c.setLight(fk);
   homeExteriorUpdate(performance.now() / 1000, t.light, t.night);
   stationExteriorUpdate(performance.now() / 1000, hr, t.light, t.night);
   officeExteriorUpdate(performance.now() / 1000, hr, t.light, t.night);
@@ -80,7 +80,7 @@ function frameLoop(now) {
   const dt = Math.min(.05, (now - lastT) / 1000); lastT = now; UNI.time.value = now / 1000;
   const hr = HOUR === null ? kstHour() : HOUR;
   if (BLD.inside) { applyTime(hr); insideUpdate(dt, hr); renderer.render(BLD.inside.scene, BLD.inside.cam); requestAnimationFrame(frameLoop); return; }
-  keyUpdate(dt); camUpdate(dt);
+  keyUpdate(dt); walkUpdate(dt, now); camUpdate(dt);
   applyTime(hr);
   const far = clamp(CAM.drive ? 1800 : CAM.dist * 2.6 + 700, 1000, 4200); scene.fog.far = far; scene.fog.near = far * .28;
   WATER.material.uniforms.uFogFar.value = far; WATER.material.uniforms.uFogNear.value = far * .28;
@@ -106,11 +106,11 @@ async function boot() {
     step("집 짓는 중", 68); await tick(); buildBuildings(scene); bindInsideControls($("gl"));
     step("터 표시하는 중", 72); await tick(); buildPlots(scene);
     step("나무 심는 중", 82); await tick(); buildNature(scene);
-    step("둘러볼 준비", 95); await tick(); makePresets(); spawnFriends(scene); bindControls($("gl")); hud();
+    step("둘러볼 준비", 95); await tick(); makePresets(); spawnFriends(scene); bindControls($("gl")); hud(); bindWalk();
     applyTime(kstHour()); camUpdate(0); renderer.compile(scene, camera);
     $("loading").classList.add("done"); setTimeout(() => $("loading").remove(), 900);
     requestAnimationFrame(frameLoop);
-    window.G2 = { CAM, PRESETS, goTo, enter: enterBuilding, exit: exitBuilding, HOME, STN, OFC, RLT, BLD, ROADS, RAILS, PADS, PLAZAS, LOTS, BUILDINGS, SIGNS, PONDS, ride: rideTrain, placeModel, camera: () => camera, startDrive, stopDrive, setHour: (h) => { HOUR = h; }, groundAt, scene: () => scene, NAT, renderer: () => renderer };
+    window.G2 = { CAM, WALK, startWalk, stopWalk, standAt, freeSpot, walkDoor, walkMove, stripsAt, sdAt, PRESETS, goTo, enter: enterBuilding, exit: exitBuilding, HOME, STN, OFC, RLT, BLD, ROADS, RAILS, PADS, PLAZAS, LOTS, BUILDINGS, SIGNS, PONDS, ride: rideTrain, placeModel, camera: () => camera, startDrive, stopDrive, setHour: (h) => { HOUR = h; }, groundAt, scene: () => scene, NAT, renderer: () => renderer };
   } catch (e) { console.error(e); step("앗, 섬을 만들다 문제가 생겼어요: " + e.message, 100); }
 }
 boot();

@@ -42,6 +42,7 @@
 | `78_critter_mesh.js` | 캐릭터 몸 데이터(자동으로 만든 파일). `ref/critter/parts.json` → `tools/build_critter.py` |
 | `79_critter_rig.js` | 캐릭터 관절 18개 · 귀 10종 · 꼬리 9종 (`CRIT_RIG`) |
 | `80_character.js` | 캐릭터 `makeCritter(critParams(종류, 바꿀 값))`: 얼굴 · 무늬 · 색 · 움직임. 예전 코드 몸은 `legacy/`에(빌드에 안 들어가요) |
+| `89_walk.js` | 걸어 다니기: 이동 · 따라가는 카메라 · 설 수 있는 자리 · 문 앞에서 들어가기 (`WALK`) |
 | `90_main.js` | 렌더러 · 시간 적용 · 이름표 · 시작 순서 |
 
 ## 빌드 · 확인

@@ -14,7 +14,7 @@ function makePresets() {
 }
 const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 function goTo(p, dur = 2.2) {
-  stopDrive();
+  stopDrive(); stopWalk();
   let dy = (p.yaw - CAM.yaw) % (Math.PI * 2); if (dy > Math.PI) dy -= Math.PI * 2; if (dy < -Math.PI) dy += Math.PI * 2;
   CAM.anim = { t: 0, dur, from: { tx: CAM.tx, tz: CAM.tz, yaw: CAM.yaw, pitch: CAM.pitch, ld: Math.log(CAM.dist) }, to: { tx: p.x, tz: p.z, yaw: CAM.yaw + dy, pitch: p.pitch, ld: Math.log(p.dist) } };
   document.querySelectorAll("#isleBar button").forEach((b) => b.classList.toggle("on", b.dataset.id === p.id));
@@ -26,6 +26,7 @@ function camUpdate(dt) {
     CAM.dist = Math.exp(mix(a.from.ld, a.to.ld, k) + lift * Math.abs(a.to.ld - a.from.ld) * .5); if (a.t >= 1) CAM.anim = null;
   }
   if (CAM.drive) return driveUpdate(dt);
+  if (WALK.on) return walkCam(dt);
   CAM.pitch = clamp(CAM.pitch, .06, 1.48); CAM.dist = clamp(CAM.dist, 6, 1500);
   CAM.tx = clamp(CAM.tx, WB.x0 + 40, WB.x0 + WB.w - 40); CAM.tz = clamp(CAM.tz, WB.z0 + 40, WB.z0 + WB.d - 40);
   const gy = Math.max(groundAt(CAM.tx, CAM.tz), 0); CAM.ty = mix(CAM.ty, gy, Math.min(1, dt * 4));
@@ -44,10 +45,10 @@ function bindControls(el) {
     if (CAM.drive || BLD.inside) return;
     if (ptrs.size >= 2) {
       const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-      if (pinch) { CAM.dist *= pinch.d / Math.max(1, d); pan(m.x - pinch.m.x, m.y - pinch.m.y); } pinch = { d, m }; return;
+      if (pinch) { CAM.dist *= pinch.d / Math.max(1, d); if (!WALK.on) pan(m.x - pinch.m.x, m.y - pinch.m.y); } pinch = { d, m }; return;
     }
     const dx = e.clientX - last.x, dy = e.clientY - last.y; last = { x: e.clientX, y: e.clientY };
-    if (mode === "rot") { CAM.yaw -= dx * .0052; CAM.pitch += dy * .0042; } else pan(dx, dy);
+    if (mode === "rot" || WALK.on) { CAM.yaw -= dx * .0052; CAM.pitch += dy * .0042; } else pan(dx, dy);
   });
   const up = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) mode = null; else { const p = [...ptrs.values()][0]; last = { x: p.x, y: p.y }; } };
   el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
@@ -58,7 +59,7 @@ function bindControls(el) {
 }
 function pan(dx, dy) { const k = CAM.dist * .0016, s = Math.sin(CAM.yaw), c = Math.cos(CAM.yaw); CAM.tx -= (dx * c + dy * s) * k; CAM.tz -= (-dx * s + dy * c) * k; }
 function keyUpdate(dt) {
-  const K = CAM.keys; if (!K || !K.size || CAM.drive) return;
+  const K = CAM.keys; if (!K || !K.size || CAM.drive || WALK.on) return;
   const v = CAM.dist * .9 * dt, s = Math.sin(CAM.yaw), c = Math.cos(CAM.yaw); let f = 0, r = 0;
   if (K.has("w") || K.has("arrowup")) f += 1; if (K.has("s") || K.has("arrowdown")) f -= 1; if (K.has("d") || K.has("arrowright")) r += 1; if (K.has("a") || K.has("arrowleft")) r -= 1;
   if (f || r) { CAM.anim = null; CAM.tx += (-s * f + c * r) * v; CAM.tz += (-c * f - s * r) * v; }
@@ -66,12 +67,13 @@ function keyUpdate(dt) {
 }
 /* ---------- 들어오는 길 (기사님 트럭 자리) ---------- */
 function startDrive() {
+  walkDepart();
   const prof = ROADS[0].prof, c = [0]; for (let i = 1; i < prof.length; i++) c.push(c[i - 1] + Math.hypot(prof[i][0] - prof[i - 1][0], prof[i][1] - prof[i - 1][1]));
   const views = PLAN.views.map(([mx, my, deg, title, line]) => { const [x, z] = W2([mx, my]); let bi = 0, bd = 1e9; prof.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - z); if (d < bd) { bd = d; bi = i; } }); const a = deg * Math.PI / 180; return { s: c[bi], dx: Math.cos(a), dz: Math.sin(a), title, line }; });
   CAM.anim = null; CAM.drive = { prof, c, s: 14, views, look: null, len: c[c.length - 1], cap: -1 };
   document.body.classList.add("driving"); $("driveBtn").textContent = "그만 보기";
 }
-function stopDrive() { if (!CAM.drive) return; const D = CAM.drive; CAM.drive = null; if (D.onEnd) { document.body.classList.remove("driving"); $("driveBtn").textContent = "들어오는 길 보기"; showCaption(null); D.onEnd(D); return; } document.body.classList.remove("driving"); $("driveBtn").textContent = "들어오는 길 보기"; showCaption(null); }
+function stopDrive() { if (!CAM.drive) return; const D = CAM.drive; CAM.drive = null; if (D.onEnd) { document.body.classList.remove("driving"); $("driveBtn").textContent = "들어오는 길 보기"; showCaption(null); D.onEnd(D); return; } document.body.classList.remove("driving"); $("driveBtn").textContent = "들어오는 길 보기"; showCaption(null); walkArrive(CAM.tx, CAM.tz); }
 function driveAt(D, s) {
   const { prof, c } = D; s = clamp(s, 0, D.len); let i = 1; while (i < c.length - 1 && c[i] < s) i++;
   const t = (s - c[i - 1]) / ((c[i] - c[i - 1]) || 1), a = prof[i - 1], b = prof[i];
@@ -89,5 +91,5 @@ function driveUpdate(dt) {
   CAM.tx = p.x; CAM.tz = p.z;
   const cap = w > .45 ? vi : -1; if (cap !== D.cap) { D.cap = cap; showCaption(cap >= 0 ? D.views[cap] : null, cap); }
   if (D.s >= D.len && D.onEnd) { stopDrive(); return; }
-  if (D.s >= D.len) { stopDrive(); const home = PRESETS.find((q) => q.id === "home"); CAM.yaw = Math.atan2(-fx, -fz); CAM.pitch = .2; CAM.dist = 12; CAM.ty = p.y; if (home) goTo(home, 2.6); toast("다 왔어요. 여기가 내 판자집이에요. 집을 누르면 들어갈 수 있어요"); }
+  if (D.s >= D.len) { stopDrive(); if (WALK.on) { toast("다 왔어요. 여기서부터 걸어가요"); return; } const home = PRESETS.find((q) => q.id === "home"); CAM.yaw = Math.atan2(-fx, -fz); CAM.pitch = .2; CAM.dist = 12; CAM.ty = p.y; if (home) goTo(home, 2.6); toast("다 왔어요. 여기가 내 판자집이에요. 집을 누르면 들어갈 수 있어요"); }
 }

@@ -32,9 +32,14 @@
   <p id="hint">끌어서 돌리기 · 오른쪽 끌기나 두 손가락으로 옮기기 · 휠이나 집기로 가까이</p>
 
   <nav id="bottom">
+    <button id="walkBtn" type="button">걸어 다니기</button>
+    <div id="walkBar" hidden><button id="walkWho" type="button" aria-label="다른 친구로 바꾸기">다람쥐 ↻</button><button id="walkHome" type="button">집 앞으로</button></div>
     <button id="driveBtn" type="button">들어오는 길 보기</button>
     <div id="isleBar" role="group" aria-label="섬으로 가기"></div>
   </nav>
+
+  <div id="stick" aria-label="걷기 조이스틱"><i id="stickKnob"></i></div>
+  <button id="walkAct" type="button" hidden><kbd>E</kbd><b></b><span>들어가기</span></button>
 
   <aside id="bcard" hidden aria-live="polite">
     <p class="eyebrow" id="bcIsle"></p>

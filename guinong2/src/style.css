@@ -376,3 +376,23 @@ body.inside #card, body.inside #bottom, body.inside #toggles, body.inside #label
   .ofcUI .wins { margin: 6px 0; } .ofcUI .wins button { padding: 5px 4px; grid-auto-flow: column; gap: 5px; align-items: center; border-radius: 14px 14px 6px 6px; } .ofcUI .page { padding: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { #labels > div, #caption, #toast, #loading { transition: none; } }
+
+/* ---------- 걸어 다니기 ---------- */
+#walkBtn { flex: none; border: 0; background: var(--leaf); color: #fff; font-weight: 700; padding: 11px 18px; border-radius: 14px; box-shadow: var(--shadow); }
+#walkBtn:disabled { opacity: .6; }
+#walkBar { display: flex; gap: 8px; } #walkBar[hidden] { display: none; }
+#walkBar button { flex: none; border: 1px solid var(--line); background: var(--paper); padding: 9px 14px; border-radius: 999px; font-size: 14px; box-shadow: var(--shadow); white-space: nowrap; }
+body.walking #isleBar, body.walking #driveBtn, body.walking #hint, body.driving #walkBtn { display: none; }
+#walkAct { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); transform: translateX(-50%); display: flex; align-items: center; gap: 9px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 11px 16px; border-radius: 14px; box-shadow: var(--shadow); font-size: 15px; white-space: nowrap; }
+#walkAct[hidden], body.inside #walkAct, body.driving #walkAct { display: none; }
+#walkAct kbd { font: 500 13px var(--f-mono); padding: 2px 8px; border-radius: 6px; background: var(--ink); color: var(--paper); }
+#walkAct span { color: var(--accent); font-weight: 700; }
+#stick { display: none; position: absolute; left: calc(env(safe-area-inset-left, 0px) + 22px); bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); width: 124px; height: 124px; border-radius: 50%; background: color-mix(in srgb, var(--paper) 55%, transparent); border: 2px solid color-mix(in srgb, var(--ink) 28%, transparent); touch-action: none; user-select: none; -webkit-user-select: none; }
+#stickKnob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); pointer-events: none; }
+@media (max-width: 820px), (pointer: coarse) {
+  body.walking:not(.inside):not(.driving) #stick { display: block; }
+  body.walking #timeBox, body.walking #toggles { display: none; }
+  body.inside.walking #timeBox { display: flex; }
+  #walkAct { left: auto; right: calc(env(safe-area-inset-right, 0px) + 16px); bottom: calc(env(safe-area-inset-bottom, 0px) + 124px); transform: none; flex-direction: column; align-items: flex-start; gap: 3px; }
+  #walkAct kbd { display: none; }
+}

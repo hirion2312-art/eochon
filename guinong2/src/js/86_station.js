@@ -412,10 +412,10 @@ function stationUI(box, I) {
 function rideTrain(toId) {   // 열차 타기: 어촌역에서 선로를 따라 그 역까지 (아래 「그만 보기」로 바로 내려요)
   const r = rideRoute(toId), stop = LOOP_STOPS.find((s) => s.id === toId), prof = r.pts.map(([x, z, h]) => [x, z, h + 1.2]), c = [0];
   for (let i = 1; i < prof.length; i++) c.push(c[i - 1] + Math.hypot(prof[i][0] - prof[i - 1][0], prof[i][1] - prof[i - 1][1]));
-  CAM.anim = null; if (STN.train) STN.train.visible = false;
+  walkDepart(); CAM.anim = null; if (STN.train) STN.train.visible = false;
   CAM.drive = { prof, c, s: 8, views: [], look: null, len: c[c.length - 1], cap: -1, speed: 30, eye: 1.9,
     onEnd: (D) => { if (STN.train) STN.train.visible = true; const [x, z] = W2(stop.at), p = prof[prof.length - 1], fx = p[0] - prof[Math.max(0, prof.length - 6)][0], fz = p[1] - prof[Math.max(0, prof.length - 6)][1];
-      CAM.tx = x; CAM.tz = z; CAM.yaw = Math.atan2(-fx, -fz); CAM.pitch = .3; CAM.dist = 40; goTo({ id: stop.isle, x, z, dist: 95, pitch: .5, yaw: Math.atan2(-fx, -fz) + .6 }, 2.4); toast(`${stop.name}에 내렸어요${D.s < D.len - 5 ? " (중간에 내려 바로 왔어요)" : ""}`); } };
+      CAM.tx = x; CAM.tz = z; CAM.yaw = Math.atan2(-fx, -fz); CAM.pitch = .3; CAM.dist = 40; goTo({ id: stop.isle, x, z, dist: 95, pitch: .5, yaw: Math.atan2(-fx, -fz) + .6 }, 2.4); toast(`${stop.name}에 내렸어요${D.s < D.len - 5 ? " (중간에 내려 바로 왔어요)" : ""}`); walkArrive(x, z); } };
   document.body.classList.add("driving"); $("driveBtn").textContent = "바로 내리기"; toast(`바다열차 · ${r.dir} · ${stop.name}까지`);
 }
 

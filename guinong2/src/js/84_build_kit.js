@@ -122,7 +122,7 @@ function fadeTo(fn) { const f = $("fade"); f.classList.add("on"); setTimeout(() 
 /* ---------- 안 화면: 건물마다 자기 장면 · 자기 카메라(벽 잘라 보기) · 전용 UI ---------- */
 function enterBuilding(id) {
   const b = BUILDINGS.find((x) => x.id === id); if (!b || BLD.inside) return;
-  if (b.ext && b.ext.door) { const d = b.ext.door; goTo({ id: "", x: d.x, z: d.z, dist: 9, pitch: .32, yaw: b.ext.doorYaw ?? CAM.yaw }, 1.1); }
+  if (!WALK.on && b.ext && b.ext.door) { const d = b.ext.door; goTo({ id: "", x: d.x, z: d.z, dist: 9, pitch: .32, yaw: b.ext.doorYaw ?? CAM.yaw }, 1.1); }
   setTimeout(() => fadeTo(() => {
     const I = b.interior(); I.b = b; I.cam = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, .05, 200);
     I.view = { yaw: I.yaw0 ?? .55, pitch: I.pitch0 ?? .72, dist: I.dist0 ?? 9, tYaw: I.yaw0 ?? .55, tPitch: I.pitch0 ?? .72, tDist: I.dist0 ?? 9 };
