@@ -52,7 +52,7 @@ const { chromium } = require('playwright');
   });
   console.log(JSON.stringify(result, null, 1));
 
-  for (const id of ['home', 'station', 'office', 'realty']) {
+  for (const id of ['home', 'station', 'office', 'realty', 'mart']) {
     await p.evaluate((n) => { const G2 = window.G2, q = G2.BUILDINGS.find((t) => t.id === n), d = G2.walkDoor(q), s = G2.freeSpot(d.x, d.z); Object.assign(G2.WALK, s, { showY: s.y, face: q.ext.doorYaw + Math.PI }); Object.assign(G2.CAM, { yaw: q.ext.doorYaw + .5, pitch: .25, dist: 7 }); }, id);
     await p.waitForTimeout(1800); await p.screenshot({ path: `${out}/walk-${tag}-${id}.png` });
   }

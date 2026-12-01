@@ -37,14 +37,15 @@
 - 맵 기획 지도(2차안): https://claude.ai/artifact/DtJoFh7LYty2mou4CDNNdC · 시안 5개: https://claude.ai/artifact/BJTx3rVUigFb5XtzYC8dLH
 - 준비 노트(어촌생활에서 배운 것): 저장소 루트 [`../GUINONG2.md`](../GUINONG2.md)
 
-**지금 상황 한눈에 (2026-12-01 · v0.11.0)**
-- 지은 건물 4: ① 내 판자집 ② 어촌역 + 역전 광장 · 기사님 트럭 ③ 본섬 동사무소 ④ 윗마을 복덕방 — 모두 바깥 · 안 · 전용 UI(집 수첩 · 매표소 창구 · 민원 창구 · 복덕방 장부)
+**지금 상황 한눈에 (2026-12-01 · v0.12.0)**
+- 지은 건물 5: ① 내 판자집 ② 어촌역 + 역전 광장 · 기사님 트럭 ③ 본섬 동사무소 ④ 윗마을 복덕방 ⑤ 들섬 섬마을마트 — 모두 바깥 · 안 · 전용 UI(집 수첩 · 매표소 창구 · 민원 창구 · 복덕방 장부 · 장보기 수첩)
+- **Tripo 협찬 릴스**(2026-12-01 사용자): 제작 과정을 릴스로 올려요. Tripo로 소품을 만들 때마다 `making/<건물>/`에 프롬프트 · 미리보기(`tripo-*.webp`) · 넣기 전 · 후 화면(같은 카메라)을 남기고 `tools/check/reel_cards.js`로 세로 카드를 만들어요. **「전」 화면은 모델을 받기 전에 찍어요**(받은 뒤라면 `dist/models/`에서 그 건물 모델만 지우고 찍기). 본보기: `making/mart/`
 - 캐릭터: Tripo 몸 1개(관절 18개) 위에 시작 동물 6 · 부품 · 표정(v0.10.0) · 섬을 직접 걷기(v0.11.0). 서버 · 아티팩트 둘 다 v0.11.0으로 올렸어요(2026-12-01)
 - 걸어 다니기(v0.11.0): 다섯 섬과 건물 4곳 · 트럭까지 걸어가요. 해돋이섬 · 별빛섬은 열차로, 등대섬은 아직 못 가요. 서버 · 아티팩트에 올렸어요(2026-12-01)
 - 섬: 징검다리 군도 8섬 · 건물 터 35 · 순환선 4역. 길 · 터 정리 끝(`tools/check/survey.js`로 확인)
-- Tripo 모델 20개(동사무소 6 · 섬 소품 8 · 복덕방 6) — 7장 표. 아티팩트는 16MB 한도라 `--embed-skip=island-fan,office-bicycle,office-water,office-amp,island-radio`로 5개를 빼고 올려요(그 자리는 코드 모양 · 서버판엔 다 있어요). 질감은 줄이지 않아요(정식은 서버로)
+- Tripo 모델 28개(동사무소 6 · 섬 소품 8 · 복덕방 6 · 마트 8) — 7장 표. 아티팩트는 16MB 한도라 `--embed-skip=island-fan,office-bicycle,office-water,office-amp,island-radio`로 5개를 빼고 올려요(그 자리는 코드 모양 · 서버판엔 다 있어요). 질감은 줄이지 않아요(정식은 서버로)
 - 서버: https://guinong.140-238-11-169.sslip.io (Oracle · 5-1장) · 배포 `bash guinong2/tools/deploy.sh`
-- 아직: 멀티플레이 API · 실제 집 공사(복덕방 계약 다음) · 섬마을마트부터 남은 건물 — [`WORK.md`](WORK.md)
+- 아직: 멀티플레이 API · 실제 집 공사(복덕방 계약 다음) · 상점가부터 남은 건물 · 마트 씨앗을 심는 밭 가꾸기 — [`WORK.md`](WORK.md)
 
 다른 세션에서 아티팩트를 고칠 땐 Artifact 게시에 위 **주소를 `url`로 넘겨요**. 같은 주소에 다시 올리려면 먼저 `action: "read"`로 읽어야 해요. 주소 없이 올리면 새 주소가 생겨요.
 
@@ -107,6 +108,7 @@
 | `86_station.js` | 건물 ② 어촌역 + 역전 광장 · 기사님 트럭 (`STN`, 「매표소 창구」, `rideTrain`) |
 | `87_office.js` | 건물 ③ 본섬 동사무소 (`OFC`, 「민원 창구」: 번호표 · 전입 신고 → 섬 주민 카드 · 마을 방송 `castScript` · 이웃 게시판). 기록 `g2.office.v1`. Tripo 소품 6가지를 `placeModel`로 |
 | `88_realty.js` | 건물 ④ 윗마을 복덕방 (`RLT`, 「복덕방 장부」: 집터 지도 · 찜 · 집 늘리기 조건 → 건축 계약서 `RLT.st.contract` · 매물 쪽지 → 현장 보기). 기와지붕 `giwaRoof` · 질감 `giwaTex` · `hanjiTex` · `stoneSlabTex` · 지적도 `drawCadastral`. 기록 `g2.realty.v1` |
+| `88m_mart.js` | 건물 ⑤ 들섬 섬마을마트 (`MART`, 「장보기 수첩」: 장보기 `MART_ITEMS` 18가지 · 씨앗 달력 `MART_SEEDCAL` · 계산대 → 영수증 · 적립 도장 10칸 → 선물 `MART_GIFTS` · 살림 바구니 `MART.st.bag`). 가게 앞이 북쪽 큰길을 보게 터 안에 한 번 더 돌린 그룹(`MART.frame.G`). 돈은 아직 없음. 기록 `g2.mart.v1` |
 | `89_walk.js` | 걸어 다니기(`WALK`): 이동 · 카메라 · 설 수 있는 자리(`standAt`) · 문 앞 단추 · 조이스틱. 아래 「걷기」를 봐요 |
 | `90_main.js` | 렌더러 · 시간 적용(`applyTime`에서 건물마다 `…ExteriorUpdate`) · 시작 순서(`boot`) · 콘솔용 `window.G2` |
 
@@ -174,9 +176,10 @@ cd guinong2/dist && python3 -m http.server 8790
 
 **건물 짓는 순서** (README에도 있어요)
 1. ✅ 내 판자집 · 2. ✅ 어촌역 + 역전 광장 · 3. ✅ 본섬 동사무소 (v0.8.0) · 4. ✅ 윗마을 복덕방 (v0.9.0)
-5. **섬마을마트** (24번, 들섬) — 살림 · 씨앗 ← 다음
+5. ✅ 들섬 섬마을마트 (v0.12.0)
+- 마트 씨앗(`MART.st.bag`의 seed 갈래)을 들섬 밭 · 비닐하우스에 심는 밭 가꾸기 — 다음 큰 놀이감이에요.
 - 복덕방 계약(`RLT.st.contract.stage`)을 받아 판자집을 실제로 늘리는 공사 — `HOME.st.stage`를 올리고 `85_home.js` 바깥 · 안을 단계별로 바꿔요. 지금은 예약만 돼요.
-6. 상점가(11~17번) → 포구섬(3~10번) → 들섬 → 모래톱섬 → 작은 섬들(역마다 스탬프가 하나씩 열려요)
+6. **상점가(11~17번)** ← 다음 → 포구섬(3~10번) → 들섬 → 모래톱섬 → 작은 섬들(역마다 스탬프가 하나씩 열려요)
 
 **그 밖에**
 - 순환선의 다른 역(모래톱 · 해돋이 · 별빛)은 아직 빈 터예요. 열차를 타고 내리면 빈 터가 보여요.
@@ -239,6 +242,14 @@ claude mcp add --transport http --scope user --client-id studio-claude-code --ca
 | `realty-clock` (619KB) | 복덕방 뒤벽 벽시계 (앞이 +x라 rotY −90°) | .95 | 면 8000 (`01a22fc8-d8e8-720b-b436-53a2ef288dc1`) |
 | `realty-diorama` (894KB) | 복덕방 진열장 맨 위 기와집 모형 | .32 | 면 10000 (`01a22fcb-a5cd-7736-9f73-f635b928ff25`) |
 | `realty-phone` (660KB) | 복덕방 사장님 책상 위 까만 다이얼 전화 | .16 | 면 6000 (`01a22fcc-ce36-7a35-beb6-7228eac60dac`) |
+| `mart-cart` (1224KB) | 마트 앞 카트 보관대 쇼핑카트 ×3 | 1.0 | 면 8000 (`01a23151-1a93-7b8d-bfef-9e2d0a50fca5`) |
+| `mart-register` (736KB) | 마트 계산대 금전등록기 (rotY 2.5로 비스듬히) | .42 | 면 7000 (`01a23158-7931-71c5-9374-1fe03dd82e19`) |
+| `mart-freezer` (671KB) | 마트 앞 아이스크림 냉동고 | .95 | 면 8000 (`01a2315b-446a-7d83-a530-52ff05818fd9`) |
+| `mart-seedrack` (1163KB) | 마트 안 씨앗 회전 진열대 | 1.7 | 면 10000 (`01a2315c-6a90-72e7-87fa-23997f878e80`) |
+| `mart-basket` (748KB) | 마트 안 장바구니 더미 · 토끼 손님 바구니 | .55 · .32 | 면 7000 (`01a2315e-bece-7510-804d-113ad2b7c1d9`) |
+| `mart-crates` (903KB) | 마트 앞 채소 매대 · 안 채소 코너 상자 묶음 | .55 · .5 | 면 10000 (`01a23161-1fe9-7ed4-86af-3d0a89d57b59`) |
+| `mart-sacks` (913KB) | 마트 앞 쌀 · 비료 포대 팔레트 | .95 | 면 8000 (`01a23165-0ede-7793-a4ce-7b4ec858ddaf`) |
+| `mart-scooter` (709KB) | 마트 앞마당 배달 스쿠터 | 1.15 | 면 8000 (`01a23166-222e-70db-96b1-7a05a108aacc`) |
 
 - 코드 모델 바꾸기: `placeModel(그룹, 이름, { hide: [...그룹.children] })` — 모델이 오면 코드 조각을 숨기고, 못 오면 그대로 보여요. 숨긴 조각은 눌러서 고르기(건물 카드)에 그대로 쓰여요.
 - 프롬프트 끝에 늘 "cute low-poly game prop, soft pastel colors, simple rounded shapes, Korean countryside, no text, no logo", 빼기 프롬프트 "text, letters, logo, brand, realistic photo, clutter"를 붙였어요. 참고 비용은 모델 하나에 약 25크레딧(HD 15 + 2K 질감 10).
