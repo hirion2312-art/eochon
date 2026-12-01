@@ -22,10 +22,22 @@ function planPaths() {
     r.prof = profile(r.pts, "road", false);
     if (r.to) { const pad = PADS.find((p) => p.n === r.to);   // 건물 앞에서 끝나는 길: 끝 36m를 그 터 높이까지 천천히 올려요(내려요)
       if (pad) { let s = 0; for (let i = r.prof.length - 1; i >= 0; i--) { if (i < r.prof.length - 1) s += Math.hypot(r.prof[i + 1][0] - r.prof[i][0], r.prof[i + 1][1] - r.prof[i][1]); const t = 1 - smooth(4, 36, s); r.prof[i][2] = mix(r.prof[i][2], pad.h, t); } } }
+  }
+  // 갈림길: 길 끝이 다른 길(먼저 놓인 길) 위에 닿으면, 그 끝 24m를 닿은 자리 높이에 맞춰요 → 두 길이 같은 높이에서 만나 한쪽이 묻히지 않아요
+  const joinEnds = (list, reach = 6, span = 24) => list.forEach((r, ri) => { if (r.k === "path" || r.loop) return;
+    for (const end of [0, 1]) { const P = r.prof, e = end ? P[P.length - 1] : P[0]; let best = null, bd = reach * reach;
+      list.forEach((o, oi) => { if (oi >= ri || o.k === "path") return; for (const q of o.prof) { const d = (q[0] - e[0]) ** 2 + (q[1] - e[1]) ** 2; if (d < bd) { bd = d; best = q; } } });
+      if (!best) continue; let sAcc = 0;
+      for (let k = 0; k < P.length; k++) { const i = end ? P.length - 1 - k : k; if (k) { const j = end ? i + 1 : i - 1; sAcc += Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]); } if (sAcc > span) break; P[i][2] = mix(P[i][2], best[2], 1 - smooth(0, span, sAcc)); } } });
+  joinEnds(ROADS);
+  const rank = { path: 0, lane: 1, main: 2 };   // 큰길을 마지막에 다져서 갈림길에서 큰길 높이가 이겨요
+  for (const r of [...ROADS].sort((a, c) => rank[a.k] - rank[c.k])) {
     if (r.k === "path") stampLine(r.prof, .8, 3, .9, { w: .55, dirtR: 1.1 });
     else stampLine(r.prof, r.hw + .5, 8, r.k === "main" ? .55 : .7, { dirtR: 1.8, force: true });
   }
-  for (const rl of RAILS) { rl.prof = profile(rl.pts, "rail", rl.loop); stampLine(rl.prof, 2.6, 10, .45, { dy: -.35, force: true }); }
+  for (const rl of RAILS) rl.prof = profile(rl.pts, "rail", rl.loop);
+  joinEnds(RAILS.map((rl) => ({ prof: rl.prof, loop: false, k: "rail" })), 8, 40);
+  for (const rl of RAILS) stampLine(rl.prof, 2.6, 10, .45, { dy: -.35, force: true });
   for (const t of PLAN.tides) stampLine(resample(crOpen(t.map(W2), 8), 2).map(([x, z]) => [x, z, -.05]), 2.4, 6, 0, { sea: true, sand: 1, dy: 0 });
   for (const [x, y, rx, ry] of PLAN.mud) {
     const [cx, cz] = W2([x, y]); const pts = [];

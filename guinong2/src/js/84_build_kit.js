@@ -273,7 +273,7 @@ function loadModel(name) {
   }));
   return MODELS.cache.get(name).then((src) => src.clone(true));
 }
-function placeModel(parent, name, { pos = [0, 0, 0], rotY = 0, height = null, fallback = null, ink = false, inkColor = "#1b1815", inkWidth = .02 } = {}) {
+function placeModel(parent, name, { pos = [0, 0, 0], rotY = 0, height = null, fallback = null, ink = false, inkColor = "#1b1815", inkWidth = .02, onLoad = null, hide = null } = {}) {   // hide: 모델이 오면 숨길 코드 모델 조각들 (못 오면 그대로 보여요)
   const g = new THREE.Group(); g.position.set(...pos); g.rotation.y = rotY; g.userData.model = name; parent.add(g);
   loadModel(name).then((m) => {
     const meshes = []; m.traverse((o) => { if (o.isMesh) meshes.push(o); });   // 먼저 모아 두고 먹선을 붙여요 (돌면서 붙이면 끝없이 돌아요)
@@ -282,7 +282,9 @@ function placeModel(parent, name, { pos = [0, 0, 0], rotY = 0, height = null, fa
     const box = new THREE.Box3().setFromObject(m), sz = box.getSize(new THREE.Vector3());
     if (height && sz.y > 0) m.scale.multiplyScalar(height / sz.y);
     const b2 = new THREE.Box3().setFromObject(m), c = b2.getCenter(new THREE.Vector3()); m.position.x -= c.x; m.position.z -= c.z; m.position.y -= b2.min.y;
-    g.add(m);
+    const bid = (() => { let o = parent; while (o) { if (o.userData && o.userData.bid) return o.userData.bid; o = o.parent; } return null; })();
+    if (bid) m.traverse((o) => { o.userData.bid = bid; });   // 섬에서 눌러 건물 카드가 뜨게
+    g.add(m); if (hide) for (const h of hide) h.visible = false; if (onLoad) onLoad(g, m);
   }).catch((e) => { console.warn("모델을 못 불러와서 코드로 대신 그려요:", name, e && e.message ? e.message : e); if (fallback) fallback(g); });
   return g;
 }

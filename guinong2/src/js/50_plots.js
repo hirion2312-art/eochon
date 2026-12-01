@@ -51,11 +51,16 @@ function buildPlots(scene) {
     const c = Math.cos(a), s = Math.sin(a), corners = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([lx, lz]) => [cx + lx * c - lz * s, cz + lx * s + lz * c]);
     const pts = [];
     for (let e = 0; e < 4; e++) { const A = corners[e], Bc = corners[(e + 1) % 4], L = Math.hypot(Bc[0] - A[0], Bc[1] - A[1]), n = Math.max(1, Math.round(L / 6)); for (let k = 0; k < n; k++) pts.push([mix(A[0], Bc[0], k / n), mix(A[1], Bc[1], k / n), k === 0]); }
+    // 말뚝은 땅 위에 박아요(터 높이에 띄우지 않아요). 길 위에 서는 말뚝 · 그 줄은 빼서 길을 막지 않게
+    const onRoad = (x, z) => ROADS.some((r) => r.k !== "path" && r.prof.some((q) => (q[0] - x) ** 2 + (q[1] - z) ** 2 < (r.hw + .8) ** 2));
+    const ok = pts.map(([x, z]) => !onRoad(x, z) && sdAt(x, z) > .5);
     pts.forEach(([x, z, corner], i) => {
-      const y = Math.max(groundAt(x, z), h - .05); posts.push([x, y + .5, z, .09, 1.05, .09]);
+      if (!ok[i]) return;
+      const y = groundAt(x, z); posts.push([x, y + .5, z, .09, 1.05, .09]);
       if (corner) flags.push([x + .12, y + .9, z, .02, .24, .34, a, 0, 0, flagCol]);
-      const [nx2, nz2] = pts[(i + 1) % pts.length], L = Math.hypot(nx2 - x, nz2 - z), y2 = Math.max(groundAt(nx2, nz2), h - .05);
-      ropes.push([(x + nx2) / 2, (y + y2) / 2 + .82, (z + nz2) / 2, L, .028, .028, -Math.atan2(nz2 - z, nx2 - x)]);
+      const j = (i + 1) % pts.length; if (!ok[j]) return;
+      const [nx2, nz2] = pts[j], L = Math.hypot(nx2 - x, nz2 - z), y2 = groundAt(nx2, nz2);
+      ropes.push([(x + nx2) / 2, (y + y2) / 2 + .82, (z + nz2) / 2, Math.hypot(L, y2 - y), .028, .028, -Math.atan2(nz2 - z, nx2 - x), 0, Math.atan2(y2 - y, L)]);
     });
   };
   const built = new Set(BUILDINGS.flatMap((b) => b.plots || []));   // 건물을 지은 터는 말뚝 · 팻말 대신 건물이 서요
@@ -71,7 +76,13 @@ function buildPlots(scene) {
     for (let y = 0; y < h; y += 64) for (let x = (y / 64) % 2 ? -32 : 0; x < w; x += 64) { const v = 196 + R() * 30 | 0; g.fillStyle = `rgb(${v},${v - 6},${v - 16})`; g.fillRect(x + 2, y + 2, 60, 60); }
   }, true);
   slabTex.repeat.set(5, 5);
-  for (const p of PLAZAS) { const m = addMesh(G, new THREE.CircleGeometry(p.r, 56).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: slabTex, roughness: .9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), false, true); m.position.set(p.x, p.h + .03, p.z); }
+  for (const p of PLAZAS) {   // 판석 원: 땅 높이를 따라 깔아요 (길 · 비탈과 만나는 가장자리가 묻히거나 뜨지 않게)
+    const RN = 14, SN = 64, pos = [p.x, groundAt(p.x, p.z) + .04, p.z], uv = [.5, .5], idx = [];
+    for (let r = 1; r <= RN; r++) for (let k = 0; k < SN; k++) { const a = k / SN * Math.PI * 2, d = p.r * r / RN, x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d; pos.push(x, groundAt(x, z) + .04, z); uv.push(.5 + Math.cos(a) * r / RN / 2, .5 + Math.sin(a) * r / RN / 2); }
+    for (let k = 0; k < SN; k++) idx.push(0, 1 + (k + 1) % SN, 1 + k);
+    for (let r = 1; r < RN; r++) for (let k = 0; k < SN; k++) { const a = 1 + (r - 1) * SN + k, b = 1 + (r - 1) * SN + (k + 1) % SN, c = a + SN, d = b + SN; idx.push(a, b, c, b, d, c); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+    addMesh(G, geo, new THREE.MeshStandardMaterial({ map: slabTex, roughness: .9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), false, true); }
   // 연못
   const pondMat = new THREE.MeshStandardMaterial({ color: col("#6fb6c2"), roughness: .06, metalness: .05, transparent: true, opacity: .92 });
   const pr = [], R = mulberry(44);

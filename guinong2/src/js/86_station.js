@@ -147,8 +147,10 @@ function stationExterior(parent) {
   for (const x of [-3, 3]) { const b = grp(x, 0, D / 2 + 3.6, 0); stationBench(b, M); }
   for (const [x, z] of [[-7.4, D / 2 + 1.2], [7.4, D / 2 + 1.2], [-3.6, D / 2 + 2.6], [3.6, D / 2 + 2.6]]) flowerTub(grp(x, 0, z), M, x * 7 + z);
   { const v = grp(7.0, FL, D / 2 + .55, 0); add(softBox(1.0, 1.85, .75, .06), M.red, 0, .93, 0, v); const pn = textCanvasTex(256, 384, (g, w, h) => { g.fillStyle = "#f6f2e6"; g.fillRect(0, 0, w, h); for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { g.fillStyle = ["#e86f5b", "#f1c232", "#7fa7c9", "#8cbf88", "#b79ad6", "#f0b45b"][(r * 4 + c) % 6]; g.fillRect(16 + c * 58, 26 + r * 88, 40, 62); g.fillStyle = "#2b2a22"; g.fillRect(22 + c * 58, 92 + r * 88, 28, 6); } g.fillStyle = "#2b2a22"; g.fillRect(40, 300, 176, 50); });
-    const pm = add(new THREE.PlaneGeometry(.8, 1.15), new THREE.MeshStandardMaterial({ map: pn, emissive: col("#ffffff"), emissiveMap: pn, emissiveIntensity: 0, roughness: .4 }), 0, 1.15, .38, v, false); S.glow.push(pm); }
-  { const mb = grp(-7.2, 0, D / 2 + 4.2); add(new THREE.CylinderGeometry(.28, .3, 1.15, 20), M.red, 0, .58, 0, mb); add(new THREE.SphereGeometry(.28, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.red, 0, 1.15, 0, mb); add(uvBox(.3, .04, .05), M.iron, 0, .95, .28, mb); }
+    const pm = add(new THREE.PlaneGeometry(.8, 1.15), new THREE.MeshStandardMaterial({ map: pn, emissive: col("#ffffff"), emissiveMap: pn, emissiveIntensity: 0, roughness: .4 }), 0, 1.15, .38, v, false); S.glow.push(pm);
+    const vl = new THREE.PointLight(0xfff0d0, 0, 4, 1.8); vl.position.set(0, 1.3, .8); v.add(vl); S.vendLight = vl;
+    placeModel(v, "island-vending", { rotY: -Math.PI / 2, height: 1.85, hide: [...v.children].filter((o) => o !== vl) }); }
+  { const mb = grp(-7.2, 0, D / 2 + 4.2); add(new THREE.CylinderGeometry(.28, .3, 1.15, 20), M.red, 0, .58, 0, mb); add(new THREE.SphereGeometry(.28, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.red, 0, 1.15, 0, mb); add(uvBox(.3, .04, .05), M.iron, 0, .95, .28, mb); placeModel(mb, "island-mailbox", { height: 1.3, hide: [...mb.children] }); }
 
   // 앞마당 양옆 화단 · 회양목 덤불 (빈 흙터를 정원으로)
   { const R = mulberry(41), soil = stdMat("#ffffff", { map: soilTex(), roughness: 1 }), shrub = [stdMat("#4f7d3a", { roughness: .9 }), stdMat("#5f8f44", { roughness: .9 })], fls = ["#f28aa0", "#f6d25b", "#ffffff", "#c8a2e8"];
@@ -244,9 +246,11 @@ function buildTruck(parent) {   // 기사님 트럭: 작은 하늘색 1톤 트�
   for (const [x, z, s] of [[-.4, -.5, .5], [.35, -.6, .45], [-.3, -1.4, .4], [.1, -.55, .38]]) add(softBox(s, s * .8, s, .03), M.box, x, .78 + s * .4 + (x === .1 ? .4 : 0), z);
   const sk = add(new THREE.SphereGeometry(.35, 14, 10), M.sack, .4, 1.0, -1.7); sk.scale.set(1, .7, 1.3);
   for (const [x, z] of [[-.82, 1.3], [.82, 1.3], [-.82, -1.6], [.82, -1.6]]) { const w = add(new THREE.CylinderGeometry(.33, .33, .22, 18), M.dark, x, .33, z); w.rotation.z = Math.PI / 2; const hc = add(new THREE.CylinderGeometry(.15, .15, .24, 12), M.chrome, x, .33, z); hc.rotation.z = Math.PI / 2; }
+  T.userData.bid = "truck"; placeModel(T, "island-truck", { pos: [0, 0, -.1], height: 2.05, hide: [...T.children] });   // Tripo 트럭 (상표 없는 하늘색 1톤). 코드 트럭은 숨겨도 눌러지게 남겨요
   return T;
 }
 function stationExteriorUpdate(t, hr, light, night) {
+  if (STN.vendLight) STN.vendLight.intensity = night * 3;
   for (const m of STN.glow) m.material.emissiveIntensity = night * (m.geometry.type === "SphereGeometry" || m.geometry.type === "CylinderGeometry" ? 2.4 : m.geometry.type === "CircleGeometry" ? 3 : .9);
   for (const l of STN.lamps) l.intensity = night * 9;
   if (STN.clock) { const h = hr % 12, m = (hr * 60) % 60; STN.clock.h.rotation.z = -h / 12 * Math.PI * 2; STN.clock.m.rotation.z = -m / 60 * Math.PI * 2; }
@@ -312,6 +316,7 @@ function stationInterior() {
   for (const [x, z, ry] of [[-4.6, .9, 0], [-4.6, -.9, Math.PI], [-.6, .9, 0], [-.6, -.9, Math.PI]]) { const b = grp(x, 0, z, ry); for (let i = 0; i < 3; i++) add(uvBox(3.0, .06, .14), M.wood, 0, .46, -.17 + i * .17, b); add(uvBox(3.0, .5, .06), M.wood, 0, .82, -.3, b); for (const s of [-1.4, 0, 1.4]) add(uvBox(.08, .46, .5), M.dark, s, .23, -.05, b); }
   { const st = grp(-6.9, 0, -2.7); add(new THREE.CylinderGeometry(.3, .32, .75, 20), M.iron, 0, .5, 0, st); add(new THREE.CylinderGeometry(.34, .34, .05, 20), M.iron, 0, .9, 0, st); add(new THREE.LatheGeometry([[0, 0], [.13, 0], [.15, .08], [.14, .16], [.06, .21], [0, .22]].map(([r, y]) => new THREE.Vector2(r, y)), 18), stdMat("#c9cccc", { metalness: .8, roughness: .25 }), 0, .93, 0, st);
     add(new THREE.CylinderGeometry(.07, .07, WH - .9, 12), M.iron, 0, .9 + (WH - .9) / 2, 0, st); I.stoveGlow = add(new THREE.PlaneGeometry(.2, .12), new THREE.MeshBasicMaterial({ color: col("#ff8a3c"), toneMapped: false }), 0, .4, .305, st, false);
+    placeModel(st, "island-stove", { height: 1.05, hide: st.children.filter((o) => o.geometry && o.geometry.parameters && o.geometry.parameters.height !== WH - .9) });
     I.stoveLight = new THREE.PointLight(0xff8a3c, 2, 4, 1.6); I.stoveLight.position.set(-6.9, .5, -2.3); S.add(I.stoveLight); }
   // 벽시계 (왼쪽 끝벽 · 지금 시각)
   { const face = textCanvasTex(256, 256, (g, w) => { g.fillStyle = "#fbf8f0"; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 4, 0, 7); g.fill(); g.lineWidth = 12; g.strokeStyle = "#6a4a32"; g.stroke(); g.fillStyle = "#2b2a22"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "700 26px 'IBM Plex Mono', monospace"; for (let i = 1; i <= 12; i++) { const a = i / 12 * Math.PI * 2; g.fillText(String(i), w / 2 + Math.sin(a) * 92, w / 2 - Math.cos(a) * 92); } });

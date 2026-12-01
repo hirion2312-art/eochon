@@ -156,10 +156,12 @@ function homeExterior(parent) {
     add(uvBox(2.0, .1, .06), M.dark, 0, top - .08, .62, pg); add(uvBox(2.0, .1, .06), M.dark, 0, top - .08, -.62, pg);
     const bk = add(new THREE.CylinderGeometry(.2, .15, .12, 18, 1, true), stdMat("#b98a4a", { side: THREE.DoubleSide, roughness: .9 }), .45, top + .08, .1, pg); void bk;
     const R = mulberry(3); for (let i = 0; i < 7; i++) { const a = i * .9, d = i ? .1 : 0; add(new THREE.SphereGeometry(.055, 12, 10), M.kaki, .45 + Math.cos(a) * d, top + .14 + (i ? 0 : .03) + R() * .02, .1 + Math.sin(a) * d, pg); }
+    placeModel(pg, "island-pyeongsang", { height: .9, hide: [...pg.children] });
   }
   // 장독대: 돌 단 + 옹기 셋
-  { const jx = -5.2, jz = hz + 1.6; Y(uvBox(2.1, .24, 1.25), M.block, jx, .12, jz);
-    for (const [x, z, h, r] of [[-.55, -.15, .86, .4], [.2, .12, .68, .33], [.75, -.2, .5, .25]]) { const m = Y(jarGeo(h, r), M.onggi, jx + x, .24, jz + z); void m; const lid = new THREE.SphereGeometry(r * .62, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2); lid.scale(1, .32, 1); Y(lid, M.onggi, jx + x, .24 + h, jz + z); } }
+  { const jx = -5.2, jz = hz + 1.6; Y(uvBox(2.1, .24, 1.25), M.block, jx, .12, jz); const jar0 = G.children.length;
+    for (const [x, z, h, r] of [[-.55, -.15, .86, .4], [.2, .12, .68, .33], [.75, -.2, .5, .25]]) { const m = Y(jarGeo(h, r), M.onggi, jx + x, .24, jz + z); void m; const lid = new THREE.SphereGeometry(r * .62, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2); lid.scale(1, .32, 1); Y(lid, M.onggi, jx + x, .24 + h, jz + z); }
+    placeModel(G, "island-onggi", { pos: [jx, .24, jz], height: .95, hide: G.children.slice(jar0) }); }
   // 수돗가: 수도꼭지 · 빨간 고무 대야 · 파란 양동이
   { const sx = -3.5, sz = hz + 2.55; Y(uvBox(1.0, .06, 1.0), M.block, sx, .03, sz);
     Y(new THREE.CylinderGeometry(.03, .03, .78, 10), M.pipe, sx - .3, .45, sz - .3); Y(uvBox(.05, .05, .16), M.pipe, sx - .3, .8, sz - .23); Y(uvBox(.12, .03, .03), M.red, sx - .3, .86, sz - .3);
@@ -300,13 +302,15 @@ function homeInterior() {
     const sp = add(new THREE.CylinderGeometry(.012, .02, .12, 8), mats.steel, .15, .8, 0, g); sp.rotation.z = -1.0;
     add(new THREE.CylinderGeometry(.06, .06, 1.05, 14), mats.iron, -.12, 1.22, 0, g); const h1 = add(new THREE.CylinderGeometry(.06, .06, .36, 14), mats.iron, -.3, 1.75, 0, g); h1.rotation.z = Math.PI / 2;
     add(new THREE.SphereGeometry(.065, 12, 10), mats.iron, -.12, 1.75, 0, g);
-    I.stoveLight = new THREE.PointLight(0xff8a3c, 0, 3.2, 1.6); I.stoveLight.position.set(-1.75, .4, 1.1); S.add(I.stoveLight); }
+    I.stoveLight = new THREE.PointLight(0xff8a3c, 0, 3.2, 1.6); I.stoveLight.position.set(-1.75, .4, 1.1); S.add(I.stoveLight);
+    const pipeY = new Set([1.05, .36]); placeModel(g, "island-stove", { height: .82, hide: g.children.filter((o) => !(o.geometry && o.geometry.type === "CylinderGeometry" && pipeY.has(o.geometry.parameters.height)) && !(o.geometry && o.geometry.type === "SphereGeometry")) }); }
   // 선반 (오른쪽 벽 앞): 라디오 · 책
   { const g = grp(IW / 2 - .16, 1.32, .95, 0, W.right); add(uvBox(.3, .035, 1.15), mats.wood, 0, 0, 0, g); for (const z of [-.45, .45]) add(uvBox(.04, .18, .04), mats.dark, .12, -.1, z, g);
     const radio = grp(0, .02, -.25, -Math.PI / 2, g); add(softBox(.36, .2, .14, .025), stdMat("#9b5a3b", { roughness: .45 }), 0, .1, 0, radio);
     const grill = textCanvasTex(128, 64, (c, w, h) => { c.fillStyle = "#e8dcc0"; c.fillRect(0, 0, w, h); c.fillStyle = "#6b5a44"; for (let y = 6; y < h; y += 8) c.fillRect(6, y, w * .55, 3); c.beginPath(); c.arc(w * .82, h * .35, 9, 0, 7); c.fill(); c.beginPath(); c.arc(w * .82, h * .72, 7, 0, 7); c.fill(); });
     add(new THREE.PlaneGeometry(.3, .14), new THREE.MeshStandardMaterial({ map: grill, roughness: .7 }), 0, .1, .072, radio, false); add(new THREE.CylinderGeometry(.006, .006, .22, 6), mats.steel, .14, .26, 0, radio).rotation.z = -.4;
     const books = grp(0, .02, .25, 0, g); [["#c75a4a", .2], ["#4f7aa8", .23], ["#e4c35a", .18], ["#6f9a64", .21], ["#8a6aa8", .17]].forEach(([c, h], i) => { const b = add(uvBox(.16, h, .045), stdMat(c, { roughness: .8 }), 0, h / 2, -.1 + i * .05, books); if (i === 4) { b.rotation.x = .35; b.position.z += .02; } });
+    placeModel(radio, "island-radio", { pos: [0, 0, 0], height: .24, hide: [...radio.children] });
     I.props.radio = radio; I.props.books = books; }
   // 달력 (오늘 날짜) · 액자 (두 친구 그림)
   { const kst = new Date(Date.now() + 9 * 3600e3), m = kst.getUTCMonth() + 1, d = kst.getUTCDate(), wd = "일월화수목금토"[kst.getUTCDay()];
@@ -325,6 +329,7 @@ function homeInterior() {
     const head = grp(0, .74, 0, 0, g); add(new THREE.CylinderGeometry(.06, .06, .12, 14), mats.white, 0, 0, -.06, head).rotation.x = Math.PI / 2;
     const ring = new THREE.TorusGeometry(.2, .008, 6, 32); add(ring, stdMat("#cfd8d6", { metalness: .5, roughness: .4 }), 0, 0, .04, head); add(ring, stdMat("#cfd8d6", { metalness: .5, roughness: .4 }), 0, 0, .1, head);
     const blades = grp(0, 0, .07, 0, head); for (let k = 0; k < 3; k++) { const b = add(new THREE.CircleGeometry(.09, 12), stdMat("#8fc3d8", { side: THREE.DoubleSide, transparent: true, opacity: .85 }), Math.cos(k * 2.09) * .085, Math.sin(k * 2.09) * .085, 0, blades, false); b.scale.set(1, .55, 1); b.rotation.z = k * 2.09; }
+    placeModel(g, "island-fan", { height: .95, hide: [...g.children] });
     I.props.fan = g; I.fan = blades; }
   // 백열전구 (줄 · 갓)
   { const y0 = (HF + HB) / 2 - .02; add(new THREE.CylinderGeometry(.006, .006, .38, 6), mats.iron, 0, y0 - .19, 0); add(new THREE.ConeGeometry(.16, .1, 20, 1, true), stdMat("#e8e2d2", { side: THREE.DoubleSide, metalness: .3, roughness: .4 }), 0, y0 - .4, 0);

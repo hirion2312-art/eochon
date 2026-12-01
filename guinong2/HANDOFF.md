@@ -1,6 +1,6 @@
 # 귀농생활2 인수인계 (다음 세션용)
 
-> 마지막 정리: 2026-11-30 · v0.8.0 · 브랜치 `claude/nifty-shannon-92mwt3`
+> 마지막 정리: 2026-12-01 · v0.8.1 · 브랜치 `claude/nifty-shannon-92mwt3`
 > 새 세션은 이 문서 → [`README.md`](README.md) → [`CHANGELOG.md`](CHANGELOG.md) 순서로 읽고 시작해요.
 > 이 세션에서 쓰던 임시 폴더는 사라져요. 필요한 것은 모두 이 저장소에 옮겨 뒀어요.
 
@@ -56,7 +56,7 @@
 |---|---|
 | `00_core.js` | three 불러오기(+ `GLTFLoader`), `VER`, 단위 `U`(지도 1칸 = 1.5m), `W2`(지도 → 세계 좌표), 노이즈 · 곡선 · `canvasTex` |
 | `10_data.js` | 기획 지도 데이터: `ISLES` · `B`(건물 터 35) · `PLAN`(섬 · 산 · 길 · 철길 · 집터 · 역) |
-| `20_terrain.js` · `30_water_sky.js` | 땅 높이 · 터 다지기(`stampRect` · `settlePad` 등. 길 · 철길 다지기는 칸마다 가장 가까운 길 점 높이를 따라요) · 지형, 바다 · 하늘 · 시간대 색(`todAt`, `kstHour`) |
+| `20_terrain.js` · `30_water_sky.js` | 땅 높이 · 터 다지기(`stampRect` · `settlePad` 등. 길 · 철길 다지기는 칸마다 가장 가까운 길 점 높이를 따라요. 갈림길은 `40_paths.js`의 `joinEnds`가 끝 높이를 맞추고 큰길을 마지막에 다져요) · 지형, 바다 · 하늘 · 시간대 색(`todAt`, `kstHour`) |
 | `40_paths.js` | 길 · 다리 · 철길(`ROADS`, `RAILS`, `slab`, `frame`), 재질 `PMAT`, `instanced`, `BOX`/`CYL`, `ROCKGEO` |
 | `50_plots.js` | 건물 터(`PADS`) · 광장(`PLAZAS`) · 연못 · 집터(`LOTS`) · 팻말(`SIGNS`). **건물을 지은 터는 말뚝 · 팻말을 건너뛰어요**(건물 등록의 `plots`) |
 | `60_nature.js` · `70_view.js` | 나무 · 풀 · 꽃 / 카메라(`CAM`, `goTo`, `PRESETS`), 「들어오는 길」(`startDrive`, `CAM.drive`: `speed` · `eye` · `onEnd`로 열차 타기에도 써요) |
@@ -99,6 +99,7 @@ cd guinong2/dist && python3 -m http.server 8790
 ```
 
 - 점검 스크립트는 [`tools/check/`](tools/check/README.md)에 있어요(판자집 · 역 · 동사무소 · 캐릭터 · 모델 통로).
+- 길 · 터를 고치면 `survey.js`로 섬 전체를 다시 재요(묻힌 길 · 터 높이 차이 · 길이 터를 지나는 곳). 남은 것: 미래 역 터(해돋이 · 별빛 · 모래톱)는 비탈이라 땅이 터보다 낮아요 — 그 역을 지을 때 `settle: true`와 석축으로 다져요.
 - Windows에서 Playwright 브라우저를 받기 어려우면 설치된 Edge로 돌려요: `CH=msedge node office.js <폴더>`. `python3`이 없으면 `python`으로 빌드해요.
 - Playwright는 swiftshader로 돌아서 느려요. 장면이 무거우면 기다리는 시간을 넉넉히 줘요.
 - 콘솔: `G2.setHour(20.5)`, `G2.enter("home" | "station" | "office")`, `G2.exit()`, `G2.ride("sand")`, `G2.placeModel(G2.scene(), "이름", { pos, height })`.
@@ -156,7 +157,16 @@ claude mcp add --transport http --scope user --client-id studio-claude-code --ca
 | `office-cabinet` (830KB) | 직원 쪽 뒤벽 서류 캐비닛 ×2 | 1.15 | 같은 설정 · 면 6000 (`01a22cda-51ac-7841-a171-897e208a6dfc`) |
 | `office-plant` (655KB) | 민원실 오른쪽 벽 앞 · 문 옆 고무나무 화분 ×2 | 1.55 · 1.25 | 같은 설정 (`01a22cdf-c63e-7de0-8669-0ce7c2443a4d`) |
 | `office-bicycle` (1.1MB) | 동사무소 마당 자전거 거치대 | 1.0 | 같은 설정 · 면 10000 (`01a22ce2-2a13-7f42-83f1-cd685cdd1fcf`) |
+| `island-truck` (867KB) | 역전 광장 기사님 트럭 (코드 트럭은 숨기고 누르기용으로 남김) | 2.05 | HD v3.1 · 2K · 면 10000 (`01a22d79-e008-7d80-9c17-02e6a2e89c0b`) |
+| `island-vending` (781KB) | 어촌역 앞 자판기 (앞이 +x라 rotY −90°) | 1.85 | 면 8000 (`01a22f82-a3c9-7215-8211-501e6d468e51`) |
+| `island-mailbox` (575KB) | 어촌역 앞 빨간 우체통 | 1.3 | 면 6000 (`01a22f85-2b97-7bbf-a120-756dec570416`) |
+| `island-stove` (610KB) | 판자집 난로(.82) · 대합실 난로(1.05), 연통은 코드 | .82 · 1.05 | 면 7000 (`01a22f86-e096-7aa6-9907-acb7c6480cbf`) |
+| `island-radio` (607KB) | 판자집 선반 라디오 | .24 | 면 5000 (`01a22f88-1486-7d2b-8446-a30811c20c0d`) |
+| `island-fan` (997KB) | 판자집 선풍기 (날개는 안 돌아요) | .95 | 면 6000 (`01a22f89-d622-7562-ad2e-aa5787b9254e`) |
+| `island-onggi` (618KB) | 판자집 장독대 옹기 세트 | .95 | 면 7000 (`01a22f8b-c321-70d6-ba23-a0f639bccb68`) |
+| `island-pyeongsang` (539KB) | 판자집 마당 평상 (귤 바구니 포함) | .9 | 면 7000 (`01a22f8c-fa8c-71b2-9898-f54d35e69361`) |
 
+- 코드 모델 바꾸기: `placeModel(그룹, 이름, { hide: [...그룹.children] })` — 모델이 오면 코드 조각을 숨기고, 못 오면 그대로 보여요. 숨긴 조각은 눌러서 고르기(건물 카드)에 그대로 쓰여요.
 - 프롬프트 끝에 늘 "cute low-poly game prop, soft pastel colors, simple rounded shapes, Korean countryside, no text, no logo", 빼기 프롬프트 "text, letters, logo, brand, realistic photo, clutter"를 붙였어요. 참고 비용은 모델 하나에 약 25크레딧(HD 15 + 2K 질감 10).
 - Tripo .glb는 `EXT_meshopt_compression`이라 `GLTFLoader`에 `MeshoptDecoder`를 붙여 뒀어요(`00_core.js` · `84_build_kit.js`). `--local` 빌드는 `libs/meshopt_decoder.module.js`도 복사해요.
 - 받기: `tripo_get_model_asset`의 `model_url`(서명 주소)을 그대로 받아요. 이 컴퓨터 Git Bash의 curl은 HTTP/2를 못 써서 node `fetch`로 받았어요.

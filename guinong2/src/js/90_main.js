@@ -97,7 +97,7 @@ async function boot() {
     if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]);
     step("섬 모양 그리는 중", 6); await tick(); buildSD();
     step("땅 높이 재는 중", 18); await tick(); computeBase();
-    step("건물 터 다지는 중", 30); await tick(); planPlots(); finishHeights();
+    step("건물 터 다지는 중", 30); await tick(); planPlots(); for (const q of PLAZAS) settlePad({ cx: q.x, cz: q.z, w: q.r * 2.1, d: q.r * 2.1, a: 0, h: q.h }, 2); finishHeights();
     step("길 · 다리 · 철길 자리 잡는 중", 40); await tick(); planPaths(); for (const b of BUILDINGS) if (b.settle) for (const n of b.plots || []) { const p = PADS.find((q) => q.n === n); if (p) settlePad(p); } finishHeights();
     step("땅 빚는 중", 50); await tick(); initRenderer(); buildSky(scene); buildTerrain(scene); buildWater(scene);
     step("길 놓는 중", 62); await tick(); buildPaths(scene);
@@ -108,7 +108,7 @@ async function boot() {
     applyTime(kstHour()); camUpdate(0); renderer.compile(scene, camera);
     $("loading").classList.add("done"); setTimeout(() => $("loading").remove(), 900);
     requestAnimationFrame(frameLoop);
-    window.G2 = { CAM, PRESETS, goTo, enter: enterBuilding, exit: exitBuilding, HOME, STN, OFC, BLD, ROADS, ride: rideTrain, placeModel, camera: () => camera, startDrive, stopDrive, setHour: (h) => { HOUR = h; }, groundAt, scene: () => scene, NAT, renderer: () => renderer };
+    window.G2 = { CAM, PRESETS, goTo, enter: enterBuilding, exit: exitBuilding, HOME, STN, OFC, BLD, ROADS, RAILS, PADS, PLAZAS, LOTS, BUILDINGS, SIGNS, PONDS, ride: rideTrain, placeModel, camera: () => camera, startDrive, stopDrive, setHour: (h) => { HOUR = h; }, groundAt, scene: () => scene, NAT, renderer: () => renderer };
   } catch (e) { console.error(e); step("앗, 섬을 만들다 문제가 생겼어요: " + e.message, 100); }
 }
 boot();
