@@ -137,7 +137,7 @@ claude mcp add --transport http --scope user --client-id studio-claude-code --ca
    - `height`로 크기를 맞추고 바닥을 원점에 붙여요. `ink: true`는 캐릭터 같은 먹선을 둘러요.
    - 파일이 없거나 못 읽으면 `fallback`이 대신 그려서, 모델이 없어도 게임은 돌아가요.
 3. 빌드하면 `dist/models/`로 복사돼요(웹사이트판).
-   - **아티팩트는 .glb 파일을 `files`로 못 올려요**(서빙 안 되는 형식). 그래서 아티팩트에 올릴 섬 화면은 `python guinong2/tools/build.py --embed-models`로 빌드해 모델을 페이지 안에 base64로 넣어요(`window.__G2_MODELS` → `loadModel`이 먼저 봐요). 페이지 전체 16MB 이하를 지켜요(지금 약 7MB).
+   - **아티팩트는 .glb 파일을 `files`로 못 올려요**(서빙 안 되는 형식). 그래서 아티팩트에 올릴 섬 화면은 `python guinong2/tools/build.py --embed-models`로 빌드해 모델을 페이지 안에 base64로 넣어요(`window.__G2_MODELS` → `loadModel`이 먼저 봐요). 페이지 전체 16MB 이하를 지켜요. **v0.8.1에서 14.4MB(모델 16개)** — 다음 모델부터는 질감을 1K로 줄이거나(예: glTF Transform `resize`) 아티팩트판에만 일부 모델을 빼는 식으로 줄여야 해요.
 4. `tools/check/glbchk.js`로 불러와지는지 확인해요.
 
 **Tripo에 맞는 일 · 주의할 것**
