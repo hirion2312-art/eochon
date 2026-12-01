@@ -1,5 +1,18 @@
 # 화면 점검 스크립트 (Playwright)
 
+## 준비 (세션 · PC마다 한 번)
+
+```bash
+# 저장소 밖 아무 폴더(예: 스크래치)에서
+npm init -y && npm i playwright@1.47.2
+npx playwright install chromium   # 막히면 설치된 Edge로: 스크립트 앞에 CH=msedge
+mkdir three && cd three && npm pack three@0.160.0 && tar xzf three-0.160.0.tgz   # --local 빌드용
+```
+
+- 이 폴더의 스크립트를 그 폴더로 복사해 돌려요(`node_modules`가 있는 곳). Windows에서 `python3`이 없으면 `python`.
+- 섬을 고친 뒤에는 `survey.js`로 숫자 점검(묻힌 길 · 터 높이 · 길이 터를 지나는 곳)부터.
+
+
 모두 `guinong2/dist`를 `http://localhost:8790`으로 띄운 상태에서 써요. 첫 인자는 사진을 저장할 폴더예요.
 
 ```bash

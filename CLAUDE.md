@@ -1,3 +1,5 @@
+> **귀농생활2(`guinong2/` 폴더) 작업이면 이 파일 대신 [`guinong2/HANDOFF.md`](guinong2/HANDOFF.md)의 규칙을 따라요** — 브랜치 `claude/nifty-shannon-92mwt3`에만 올리고 `main`에는 올리지 않아요. 현황판은 [`guinong2/WORK.md`](guinong2/WORK.md).
+
 # 어촌생활 작업 규칙 (Claude용)
 
 > **두 Claude(서로 다른 계정)가 함께 작업해요.** 시작하기 전에 [`HANDOFF.md`](HANDOFF.md)(인수인계: 코드 지도 · 결정 사항 · 남은 일 · 테스트법)를 읽어요.

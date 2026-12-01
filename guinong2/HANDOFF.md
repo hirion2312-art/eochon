@@ -1,8 +1,32 @@
 # 귀농생활2 인수인계 (다음 세션용)
 
 > 마지막 정리: 2026-12-01 · v0.8.1 · 브랜치 `claude/nifty-shannon-92mwt3`
-> 새 세션은 이 문서 → [`README.md`](README.md) → [`CHANGELOG.md`](CHANGELOG.md) 순서로 읽고 시작해요.
+> 새 세션은 이 문서 → [`WORK.md`](WORK.md)(누가 무엇을 하는 중인지) → [`README.md`](README.md) → [`CHANGELOG.md`](CHANGELOG.md) 순서로 읽고 시작해요.
 > 이 세션에서 쓰던 임시 폴더는 사라져요. 필요한 것은 모두 이 저장소에 옮겨 뒀어요.
+
+## 0. 두 Claude 계정이 함께 일하는 법 (2026-12-01부터)
+
+같은 PC에서 계정 둘이 **각자 자기 폴더(같은 저장소 · 같은 브랜치의 사본)** 에서 일하고, GitHub 브랜치로 주고받아요. 한 폴더를 둘이 동시에 열지 않아요.
+
+| 계정 | 작업 폴더 | 비고 |
+|---|---|---|
+| 계정 A (처음부터 만든 쪽) | `C:\Users\leejaeheon\eochon` | |
+| 계정 B (새로 합류) | `C:\Users\leejaeheon\Desktop\게임제작\귀농생활2` | 2026-12-01에 만든 사본 |
+
+- 저장소 https://github.com/hirion2312-art/eochon · **브랜치 `claude/nifty-shannon-92mwt3`** (귀농생활2는 `main`에 올리지 않아요 — main은 어촌생활 웹사이트로 자동 배포돼요)
+- **일하는 순서**
+  1. `git pull --rebase origin claude/nifty-shannon-92mwt3`
+  2. [`WORK.md`](WORK.md) 「지금 하는 일」에 누가 · 무엇 · 건드리는 파일 · 날짜를 한 줄 쓰고 **바로 커밋 · push** (찜)
+  3. 일하기. 다른 쪽이 찜한 파일은 건드리지 않아요
+  4. 끝나면: VER · CHANGELOG(맨 위) · 필요하면 HANDOFF/README → 빌드 · 점검 → `git pull --rebase` → 커밋 · push → WORK.md를 「최근 끝낸 일」로
+  5. 서버에 올리기(`bash guinong2/tools/deploy.sh`) · 아티팩트 두 개 다시 게시는 **사용자가 원할 때**, 그리고 최신을 pull 한 뒤에만
+- **충돌 막기**: 건물 하나 = 파일 하나(`src/js/8x_이름.js`)라 건물끼리는 안 겹쳐요. 같이 건드리기 쉬운 곳은 `10_data.js` · `84_build_kit.js` · `90_main.js` · `style.css` · `CHANGELOG.md` · `VER` — 여기는 고친 줄만 작게, push 직전에 꼭 rebase. 옛 파일을 통째로 복사해 덮지 않아요.
+  - VER가 겹치면 나중에 올리는 쪽이 하나 더 올려요(예: 둘 다 0.9.0이면 뒤쪽이 0.10.0).
+- **같이 쓰는 것 (이 PC 하나)**
+  - Oracle SSH 키: `~/.ssh/oracle_village.key` (원본 바탕화면 `게임제작/eochon/ssh-key-2026-11-22 (4).key`). 저장소에 넣지 않아요(`.gitignore`에 `*.key`).
+  - Tripo: 같은 Tripo 계정을 MCP로 붙여 써요(계정 B의 Claude Code에서도 7장의 `claude mcp add … tripo …` 뒤 `claude mcp login tripo`). **크레딧이 드는 작업은 꼭 먼저 비용을 말하고 사용자에게 물어요.** 모델 이름은 겹치지 않게 건물 접두어(`office-` · `island-` · `realty-` …).
+  - 아티팩트 두 주소(1장)는 계정 A 쪽에서 만든 것이라, 계정 B에서는 같은 주소에 못 올릴 수 있어요 → 그때는 서버(5-1)로 확인하거나 사용자에게 부탁해요.
+- **점검 도구 준비** (각 PC/세션에서 한 번): [`tools/check/README.md`](tools/check/README.md) 맨 위.
 
 ## 1. 이게 뭐예요
 
@@ -12,6 +36,14 @@
 - 캐릭터 공방: https://claude.ai/artifact/KwdKb8ETH71NbhBwhzthRi ← `guinong2/dist/studio.html`
 - 맵 기획 지도(2차안): https://claude.ai/artifact/DtJoFh7LYty2mou4CDNNdC · 시안 5개: https://claude.ai/artifact/BJTx3rVUigFb5XtzYC8dLH
 - 준비 노트(어촌생활에서 배운 것): 저장소 루트 [`../GUINONG2.md`](../GUINONG2.md)
+
+**지금 상황 한눈에 (2026-12-01 · v0.8.1)**
+- 지은 건물 3: ① 내 판자집 ② 어촌역 + 역전 광장 · 기사님 트럭 ③ 본섬 동사무소 — 셋 다 바깥 · 안 · 전용 UI(집 수첩 · 매표소 창구 · 민원 창구)
+- 캐릭터: 기본형 1개 위에 시작 동물 6 · 부품 · 표정(공방 아티팩트)
+- 섬: 징검다리 군도 8섬 · 건물 터 35 · 순환선 4역. 길 · 터 정리 끝(`tools/check/survey.js`로 확인)
+- Tripo 모델 14개(동사무소 6 · 섬 소품 8) — 7장 표. 질감은 줄이지 않아요(정식은 서버로)
+- 서버: https://guinong.140-238-11-169.sslip.io (Oracle · 5-1장) · 배포 `bash guinong2/tools/deploy.sh`
+- 아직: 멀티플레이 API · 걷기 · 부동산부터 남은 건물 — [`WORK.md`](WORK.md)
 
 다른 세션에서 아티팩트를 고칠 땐 Artifact 게시에 위 **주소를 `url`로 넘겨요**. 같은 주소에 다시 올리려면 먼저 `action: "read"`로 읽어야 해요. 주소 없이 올리면 새 주소가 생겨요.
 
