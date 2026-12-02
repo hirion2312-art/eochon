@@ -325,7 +325,7 @@ function stationInterior() {
     const hand = (len, w) => { const h = new THREE.Group(); h.position.z = .02; ck.add(h); const m = new THREE.Mesh(new THREE.BoxGeometry(w, len, .01), M.iron); m.position.y = len / 2 - .04; h.add(m); return h; }; I.clock = { h: hand(.26, .04), m: hand(.38, .025) }; }
   // 출발 안내판 (넘김판 · 1분마다 다시 그림)
   { const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 512; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-    const bd = grp(-IL / 2 + .06, 2.35, 1.4, Math.PI / 2, W.left); add(uvBox(2.3, 1.2, .08), M.iron, 0, 0, -.04, bd); add(new THREE.PlaneGeometry(2.2, 1.1), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), 0, 0, .01, bd, false);
+    const bd = grp(-IL / 2 + .06, 2.35, 1.4, Math.PI / 2, W.left); I.boardObj = bd; add(uvBox(2.3, 1.2, .08), M.iron, 0, 0, -.04, bd); add(new THREE.PlaneGeometry(2.2, 1.1), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), 0, 0, .01, bd, false);
     I.board = { cv, tex, last: -1 }; }
   // 군도 지도 (앞벽 · 기획 지도의 섬 모양)
   { const map = textCanvasTex(768, 512, (g, w, h) => { g.fillStyle = "#cfe6ef"; g.fillRect(0, 0, w, h); const k = w / 1000, oy = (h - 700 * k) / 2;
@@ -336,7 +336,7 @@ function stationInterior() {
       g.fillStyle = "#2b2a22"; g.font = "700 30px 'Gowun Batang', serif"; g.textAlign = "left"; g.fillText("징검다리 군도", 18, 40); });
     const mp = grp(px - .09, 2.0, -2.25, -Math.PI / 2); add(uvBox(2.5, 1.7, .05), M.dark, 0, 0, -.03, mp); add(new THREE.PlaneGeometry(2.36, 1.56), new THREE.MeshStandardMaterial({ map: map, roughness: .8 }), 0, 0, .0, mp, false); }
   // 작은 책방 (뒤벽 오른쪽 · 책 바꿔 읽기)
-  { const bs = grp(-1.95, 0, -ID / 2 + .25, 0, W.back); add(uvBox(1.5, 1.5, .4), M.wood, 0, .75, 0, bs); const R = mulberry(19);
+  { const bs = grp(-1.95, 0, -ID / 2 + .25, 0, W.back); I.books = bs; add(uvBox(1.5, 1.5, .4), M.wood, 0, .75, 0, bs); const R = mulberry(19);
     for (let r = 0; r < 3; r++) { add(uvBox(1.4, .04, .36), M.dark, 0, .25 + r * .45, .02, bs); let x = -.66; while (x < .6) { const w = .05 + R() * .06, h = .25 + R() * .13; add(uvBox(w, h, .22), stdMat(["#c75a4a", "#4f7aa8", "#e4c35a", "#6f9a64", "#8a6aa8", "#e9e2cf"][(R() * 6) | 0], { roughness: .8 }), x + w / 2, .27 + r * .45 + h / 2, .06, bs); x += w + .01; } }
     const tag = textCanvasTex(256, 64, (g, w, h) => { g.fillStyle = "#fbf6ea"; g.fillRect(0, 0, w, h); g.fillStyle = "#6a4a32"; g.font = "700 32px 'Gowun Batang', serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("작은 책방", w / 2, h / 2 + 2); });
     add(new THREE.PlaneGeometry(.8, .2), new THREE.MeshStandardMaterial({ map: tag }), 0, 1.62, .2, bs, false); }
@@ -357,6 +357,7 @@ function stationInterior() {
     const fk = clamp(.5 + day * .5, .5, 1.05); for (const f of [...I.friends, I.npc]) { f.setLight(fk); f.animate(time); }
   };
   I.dispose = () => { S.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); for (const f of [...I.friends, I.npc]) f.dispose(); };
+  stationThings(I);
   STN.live = I; return I;
 }
 function drawBoard(cv, hr) {   // 넘김판 출발 안내: 검은 판 · 노란 글씨 · 칸마다 가로줄
@@ -368,47 +369,47 @@ function drawBoard(cv, hr) {   // 넘김판 출발 안내: 검은 판 · 노란 
 }
 
 /* ---------- 전용 UI: 매표소 창구 ---------- */
-function stationUI(box, I) {
-  const st = STN.st, kst = () => { const d = new Date(Date.now() + 9 * 3600e3); return d; }, hrNow = () => (HOUR === null ? kstHour() : HOUR);
-  let pick = null, issued = false;
-  const loopSVG = () => { const k = .26, pts = PLAN.loop.map(([x, y]) => `${(x * k).toFixed(1)},${(y * k - 6).toFixed(1)}`).join(" ");
-    return `<svg viewBox="0 0 260 180" class="route" aria-hidden="true"><polygon points="${pts}" fill="none" stroke="#2f4f6b" stroke-width="3" stroke-dasharray="6 5"/>${LOOP_STOPS.map((s) => { const [x, y] = s.at; return `<g class="stop ${s.id === "eochon" ? "here" : ""} ${pick === s.id ? "pick" : ""}"><circle cx="${x * k}" cy="${y * k - 6}" r="${s.id === "eochon" ? 7 : 6}"/><text x="${x * k}" y="${y * k - 15}" text-anchor="middle">${s.name}</text></g>`; }).join("")}</svg>`; };
-  const ticket = () => { const s = LOOP_STOPS.find((x) => x.id === pick), r = rideRoute(pick), d = kst(), no = String(1000 + st.tickets + 1).padStart(5, "0");
-    return `<div class="tk ${issued ? "out" : ""}"><div class="tkTop"><span>바다열차 순환선</span><span>No.${no}</span></div><div class="tkRoute"><b>어촌역</b><i>→</i><b>${s.name}</b></div><div class="tkInfo"><span>${d.getUTCFullYear()}. ${d.getUTCMonth() + 1}. ${d.getUTCDate()}.</span><span>${r.dir}</span><span>약 ${Math.max(1, Math.round(r.len / 30 / 60 * 10) / 10)}분</span></div><div class="tkFoot">마을 열차 · 요금 없음 · 자유석</div><div class="punch" aria-hidden="true"></div></div>`; };
-  const stampSlots = () => LOOP_STOPS.map((s) => { const got = st.stamps[s.id]; return `<div class="slot ${got ? "got" : ""}"><div class="ink" style="--rot:${(s.id.length * 7) % 15 - 7}deg">${got ? stampSVG(s, 92) : ""}</div><span>${got ? got : s.id === "eochon" ? "여기서 찍을 수 있어요" : "그 역이 생기면"}</span></div>`; }).join("");
-  box.innerHTML = `
-  <section class="booth" aria-label="매표소 창구">
-    <div class="arch" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <header class="bHead"><b>어촌역 매표소</b><span class="now"></span></header>
-    <div class="plates" role="tablist"><button type="button" data-tab="tk" aria-selected="true">승차권</button><button type="button" data-tab="tt" aria-selected="false">시간표</button><button type="button" data-tab="sp" aria-selected="false">역 스탬프</button></div>
-    <div class="page" data-page="tk">
-      <p class="say">어디로 가요? <small>역장님이 표를 끊어 줘요</small></p>
-      <div class="routeBox"></div>
-      <div class="dests">${LOOP_STOPS.slice(1).map((s) => { const r = rideRoute(s.id); return `<button type="button" data-to="${s.id}"><b>${s.name}</b><small>${r.dir} · 약 ${Math.max(1, Math.round(r.len / 30 / 60 * 10) / 10)}분</small></button>`; }).join("")}</div>
-      <div class="tkWrap"></div>
-      <div class="acts"><button type="button" class="issue" disabled>표 받기</button><button type="button" class="ride" disabled>열차 타기</button></div>
-    </div>
-    <div class="page" data-page="tt" hidden><div class="flap"></div><p class="note">모래톱 · 해돋이 방면은 매시 5 · 25 · 45분, 별빛 방면은 15 · 35 · 55분에 떠나요.</p></div>
-    <div class="page" data-page="sp" hidden><p class="say">역 스탬프 수첩 <small>역마다 하나씩 모아요</small></p><div class="book">${stampSlots()}</div><button type="button" class="stampBtn">${st.stamps.eochon ? "한 번 더 찍기" : "어촌역 도장 찍기"}</button></div>
-  </section>`;
-  const $q = (s) => box.querySelector(s);
-  const draw = () => {
-    $q(".routeBox").innerHTML = loopSVG(); box.querySelectorAll("[data-to]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.to === pick)));
-    $q(".tkWrap").innerHTML = pick ? ticket() : '<div class="tk empty">가고 싶은 역을 골라요</div>';
-    $q(".issue").disabled = !pick || issued; $q(".ride").disabled = !issued;
-  };
-  const flap = () => { const hr = hrNow(), h = Math.floor(hr) % 24, m = Math.floor((hr * 60) % 60); $q(".now").textContent = `${h < 12 ? "오전" : "오후"} ${h % 12 || 12}:${String(m).padStart(2, "0")}`;
-    $q(".flap").innerHTML = nextTrains(hr, 6).map((t) => `<div class="row ${t.left < 3 ? "soon" : ""}"><span class="t">${String(t.hh).padStart(2, "0")}:${String(t.mm).padStart(2, "0")}</span><span class="d">${t.dir}</span><span class="l">${t.left < 3 ? "곧 들어와요" : Math.ceil(t.left) + "분 뒤"}</span></div>`).join(""); };
-  box.addEventListener("click", (e) => {
-    const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.tab) { box.querySelectorAll(".plates button").forEach((x) => x.setAttribute("aria-selected", String(x === b))); box.querySelectorAll(".page").forEach((p) => { p.hidden = p.dataset.page !== b.dataset.tab; }); return; }
-    if (b.dataset.to) { pick = b.dataset.to; issued = false; draw(); return; }
-    if (b.classList.contains("issue")) { issued = true; st.tickets++; stnSave(); draw(); return; }
-    if (b.classList.contains("ride")) { const to = pick; exitBuilding(); setTimeout(() => rideTrain(to), 650); return; }
-    if (b.classList.contains("stampBtn")) { const d = kst(); st.stamps.eochon = `${d.getUTCFullYear()}. ${d.getUTCMonth() + 1}. ${d.getUTCDate()}.`; stnSave(); $q(".book").innerHTML = stampSlots(); const ink = $q(".slot.got .ink"); if (ink) { ink.classList.remove("press"); void ink.offsetWidth; ink.classList.add("press"); } b.textContent = "한 번 더 찍기"; }
-  });
-  draw(); flap(); const iv = setInterval(() => { if (!box.querySelector(".booth")) return clearInterval(iv); flap(); }, 10000);
+/* ---------- 대합실에서 직접: 매표 창구 역장님(승차권 1인칭 · 펀치) · 스탬프 수첩(1인칭 도장) · 출발 안내판 · 책방 · 두 친구 ---------- */
+function stationThings(I) {
+  const st = STN.st, hrNow = () => (HOUR === null ? kstHour() : HOUR);
+  thing(I, I.npc.root, { label: "매표 창구 · 곰 역장님", info: () => ({ cat: "매표소", color: "#2f4f6b", title: "곰 역장님", desc: "“어디로 가요? 표 끊어 줄게요. 역 스탬프도 여기 있어요.”", meta: `지금까지 표 ${st.tickets}장`,
+    actions: [{ label: "승차권 끊기", run: () => stationTicket(I) }, { label: "역 스탬프 찍기", primary: false, run: () => stationStamp(I) }] }) });
+  if (I.boardObj) thing(I, I.boardObj, { label: "출발 안내판", info: () => ({ cat: "출발 안내", color: "#2b2a22", title: "출발 안내판", desc: nextTrains(hrNow(), 4).map((t) => `${String(t.hh).padStart(2, "0")}:${String(t.mm).padStart(2, "0")} ${t.dir} · ${t.left < 3 ? "곧 들어와요" : Math.ceil(t.left) + "분 뒤"}`).join("<br>"), meta: "모래톱 · 해돋이 방면 5 · 25 · 45분, 별빛 방면 15 · 35 · 55분" }) });
+  if (I.books) thing(I, I.books, { label: "작은 책방", info: () => ({ cat: "책방", color: "#6a4a32", title: "바꿔 읽는 책방", desc: "다 읽은 책을 두고 다른 책을 가져가요. 「바다열차 여행기」가 인기예요." }) });
+  (I.friends || []).forEach((f, i) => thing(I, f.root, { label: i ? "강아지 친구" : "다람쥐 친구", info: () => ({ cat: "친구", color: "#7fa36a", title: i ? "강아지 친구" : "다람쥐 친구", desc: i ? "“별빛역 가 봤어? 밤에 가면 진짜 예쁘대.”" : "“스탬프 다 모으면 역장님이 선물 준대!”" }) }));
 }
+function stationBoothFocus(I) { const P = new THREE.Vector3(); I.npc.root.getWorldPosition(P); P.x -= .55; P.y = 1.05; return P; }
+function stationTicket(I) {   // 1인칭 승차권: 노선도에서 역 고르기 → 표에 날짜 펀치 → 열차 타기
+  const st = STN.st, d = new Date(Date.now() + 9 * 3600e3); let pick = null, punched = false, bot = null;
+  ixPaper(I, { focus: stationBoothFocus(I), dist: 1.6, pitch: .9, yaw: -Math.PI / 2, wide: true, build: (sheet, P) => {
+    P.title("바다열차 순환선 승차권", "어촌역 매표소");
+    const box = P.text("", "");
+    const draw = () => {
+      const k = .26, pts = PLAN.loop.map(([x, y]) => `${(x * k).toFixed(1)},${(y * k - 6).toFixed(1)}`).join(" ");
+      const map = `<svg viewBox="0 0 260 180" style="width:100%;max-width:340px;height:auto;display:block;margin:0 auto;background:#e8f1f4;border-radius:6px"><polygon points="${pts}" fill="none" stroke="#2f4f6b" stroke-width="3" stroke-dasharray="6 5"/>${LOOP_STOPS.map((s) => { const [x, y] = s.at; return `<g data-to="${s.id}" style="cursor:${s.id === "eochon" ? "default" : "pointer"}"><circle cx="${(x * k).toFixed(1)}" cy="${(y * k - 6).toFixed(1)}" r="${pick === s.id ? 8 : 6}" fill="${s.id === "eochon" ? "#c94b3b" : pick === s.id ? "#f2c94c" : "#fff"}" stroke="#2f4f6b" stroke-width="2"/><text x="${(x * k).toFixed(1)}" y="${(y * k - 16).toFixed(1)}" font-size="10" text-anchor="middle" fill="#2f4f6b">${s.name}</text></g>`; }).join("")}</svg>`;
+      const s = pick && LOOP_STOPS.find((x) => x.id === pick), r = pick && rideRoute(pick);
+      const tk = pick ? `<div class="receipt" style="animation:none;margin-top:10px;background:#f6efdc;font-family:var(--f-mono)"><p><span>바다열차 순환선</span><em>No.${String(1000 + st.tickets + 1).padStart(5, "0")}</em></p><hr><p style="font-size:18px"><span><b>어촌역</b> → <b>${s.name}</b></span><em>${r.dir}</em></p><p><span>${d.getUTCFullYear()}. ${d.getUTCMonth() + 1}. ${d.getUTCDate()}.</span><em>${punched ? "● 펀치함" : "○ 펀치 전"}</em></p></div>` : '<p class="pText">노선도에서 갈 역을 눌러요.</p>';
+      box.innerHTML = map + tk;
+      if (bot) bot.set(!!pick && punched, !pick ? "갈 역을 골라요" : punched ? "표를 받았어요. 승강장으로!" : "펀치를 집고 표를 눌러 날짜를 뚫어요");
+    };
+    box.addEventListener("click", (e) => { const g = e.target.closest("[data-to]"); if (!g || g.dataset.to === "eochon") return; e.stopPropagation(); pick = g.dataset.to; punched = false; draw(); });
+    bot = P.done("열차 타기", () => { const to = pick; P.close(); exitBuilding(); setTimeout(() => rideTrain(to), 650); }, false);
+    P.stamp(() => "●", () => { if (!pick) return; punched = true; st.tickets++; stnSave(); draw(); P.stamp(() => "●", () => {}); });
+    draw();
+  } });
+}
+function stationStamp(I) {   // 1인칭 스탬프 수첩: 어촌역 칸에 직접 도장
+  const st = STN.st, d = new Date(Date.now() + 9 * 3600e3);
+  ixPaper(I, { focus: stationBoothFocus(I), dist: 1.6, pitch: .9, yaw: -Math.PI / 2, wide: true, build: (sheet, P) => {
+    P.title("역 스탬프 수첩", "바다열차 순환선");
+    const box = P.text("", "");
+    const draw = () => { box.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px">${LOOP_STOPS.map((s) => { const got = st.stamps[s.id]; return `<div style="border:1.5px dashed #b9c7cf;border-radius:10px;padding:8px;text-align:center;min-height:130px;display:grid;place-items:center;background:${got ? "#fbf7ee" : "#f4f7f8"}"><div>${got ? stampSVG(s, 84) : `<b style="color:#2f4f6b">${s.name}</b>`}</div><small style="font-size:11px;color:#6d7f78">${got ? got : s.id === "eochon" ? "여기서 찍어요" : "그 역에서"}</small></div>`; }).join("")}</div>`; };
+    draw();
+    const bot = P.done("일어나기", P.close); bot.set(true, st.stamps.eochon ? "어촌역 도장은 이미 있어요. 한 번 더 찍어도 돼요" : "도장을 집고 수첩을 눌러요");
+    P.stamp(() => "어촌", () => { st.stamps.eochon = `${d.getUTCFullYear()}. ${d.getUTCMonth() + 1}. ${d.getUTCDate()}.`; stnSave(); setTimeout(() => { sheet.querySelectorAll(".seal").forEach((x) => x.remove()); draw(); toast("어촌역 도장을 찍었어요"); }, 500); });
+  } });
+}
+
 function rideTrain(toId) {   // 열차 타기: 어촌역에서 선로를 따라 그 역까지 (아래 「그만 보기」로 바로 내려요)
   const r = rideRoute(toId), stop = LOOP_STOPS.find((s) => s.id === toId), prof = r.pts.map(([x, z, h]) => [x, z, h + 1.2]), c = [0];
   for (let i = 1; i < prof.length; i++) c.push(c[i - 1] + Math.hypot(prof[i][0] - prof[i - 1][0], prof[i][1] - prof[i - 1][1]));
@@ -419,5 +420,5 @@ function rideTrain(toId) {   // 열차 타기: 어촌역에서 선로를 따라 
   document.body.classList.add("driving"); $("driveBtn").textContent = "바로 내리기"; toast(`바다열차 · ${r.dir} · ${stop.name}까지`);
 }
 
-BUILDINGS.push({ id: "station", name: "어촌역", isle: "station", plots: [1, 2], desc: "바다열차 순환선의 첫 역. 대합실 난로가 따뜻하고, 곰 역장님이 표를 끊어 줘요.", exterior: stationExterior, interior: stationInterior, ui: stationUI });
+BUILDINGS.push({ id: "station", name: "어촌역", isle: "station", plots: [1, 2], desc: "바다열차 순환선의 첫 역. 대합실 난로가 따뜻하고, 곰 역장님이 표를 끊어 줘요.", exterior: stationExterior, interior: stationInterior, ui: null });
 BUILDINGS.push({ id: "truck", name: "기사님 트럭", isle: "station", desc: "역 앞 광장에서 기다리는 작은 트럭. 타면 기사님이 섬을 보여 주며 마을까지 데려다줘요.", actionLabel: "트럭 타기", action: () => startDrive(), exterior: () => null });

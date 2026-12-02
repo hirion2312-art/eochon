@@ -205,7 +205,7 @@ function realtyInterior() {
       add(new THREE.PlaneGeometry(pw - .1, 2.3), M.glassC, x, 1.28, ID / 2, P, false); for (let c = 0; c < 2; c++) if ((k + c) % 3 !== 2) add(new THREE.PlaneGeometry(.32, .42), M.paper, x + (c - .5) * .42, 1.62 - c * .5, ID / 2 - .04, P, false); }
     const v = new THREE.Mesh(new THREE.PlaneGeometry(L + 2, 2.4), new THREE.MeshBasicMaterial({ map: outside("front"), toneMapped: false })); v.position.set(0, 1.6, D / 2 + 1.4); v.rotation.y = Math.PI; P.add(v); I.views.push(v); }, [[-4.2, 0, ID / 2, 2.1], [4.2, 0, ID / 2, 2.1]]);
   // 지적도 (뒤벽 가운데) — 집터 12칸 · 내 집 ★ · 골목
-  { const map = textCanvasTex(900, 560, (g, w, h) => drawCadastral(g, w, h, true)); const mg = grp(0, 1.72, -ID / 2 + .17, 0, W.back);
+  { const map = textCanvasTex(900, 560, (g, w, h) => drawCadastral(g, w, h, true)); const mg = grp(0, 1.72, -ID / 2 + .17, 0, W.back); I.mapObj = mg;
     add(uvBox(2.7, 1.72, .05), M.dark, 0, 0, -.02, mg); add(new THREE.PlaneGeometry(2.56, 1.58), new THREE.MeshStandardMaterial({ map, roughness: .85 }), 0, 0, .01, mg, false);
     for (const [px, py, c] of [[-.9, .4, "#c94b3b"], [.6, .3, "#3c5a8e"], [.2, -.4, "#e9b52e"], [-.3, .1, "#5f9a6e"]]) add(new THREE.SphereGeometry(.035, 8, 6), stdMat(c, { roughness: .4 }), px, py, .04, mg, false); }
   // 벽시계 (Tripo) · 가훈 액자
@@ -213,7 +213,7 @@ function realtyInterior() {
   { const gh = textCanvasTex(512, 200, (g, w, h) => { g.fillStyle = "#f5eedc"; g.fillRect(0, 0, w, h); g.fillStyle = "#2b2a22"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "700 70px 'Gowun Batang', serif"; g.fillText("집은 천천히", w / 2, 92); g.font = "26px 'Gowun Batang', serif"; g.fillStyle = "#8a2b20"; g.fillText("— 토선생", w / 2 + 150, 166); });
     const fr = grp(2.2, 2.0, -ID / 2 + .1, 0, W.back); add(uvBox(1.3, .58, .04), M.dark, 0, 0, -.01, fr); add(new THREE.PlaneGeometry(1.2, .48), new THREE.MeshStandardMaterial({ map: gh, roughness: .9 }), 0, 0, .02, fr, false); }
   // 사장님 책상 (녹색 펠트) · 전화(Tripo) · 주판 · 장부 · 갓 등 · 명패 · 의자
-  { const dk = grp(-2.9, 0, -1.25); add(uvBox(1.8, .06, .85), M.wood, 0, .76, 0, dk); add(uvBox(1.7, .02, .75), M.felt, 0, .8, 0, dk);
+  { const dk = grp(-2.9, 0, -1.25); I.desk = dk; add(uvBox(1.8, .06, .85), M.wood, 0, .76, 0, dk); add(uvBox(1.7, .02, .75), M.felt, 0, .8, 0, dk);
     for (const s of [-1, 1]) add(uvBox(.55, .72, .8), M.dark, s * .6, .37, 0, dk); for (let i = 0; i < 3; i++) for (const s of [-1, 1]) { add(uvBox(.46, .18, .02), M.wood, s * .6, .18 + i * .22, .41, dk); add(new THREE.SphereGeometry(.02, 8, 6), M.brass, s * .6, .18 + i * .22, .43, dk, false); }
     placeModel(dk, "realty-phone", { pos: [-.6, .81, -.1], rotY: .35, height: .16, fallback: (g) => { const m = new THREE.Mesh(softBox(.24, .1, .2, .03), stdMat("#1e1e22")); m.position.y = .05; g.add(m); } });
     const ab = grp(.05, .815, .1, .1, dk); add(uvBox(.5, .02, .2), M.dark, 0, .01, 0, ab); for (let r = 0; r < 9; r++) { add(new THREE.CylinderGeometry(.004, .004, .2, 4), M.brass, -.22 + r * .055, .03, 0, ab, false).rotation.x = Math.PI / 2; for (let b = 0; b < 4; b++) add(new THREE.SphereGeometry(.016, 6, 4), M.dark, -.22 + r * .055, .03, -.08 + b * .028 + (b > 0 ? .03 : 0), ab, false); }
@@ -228,7 +228,7 @@ function realtyInterior() {
   // 서류 서랍장 (왼벽) · 금고(Tripo)
   { const fc = grp(-IL / 2 + .32, 0, .9, Math.PI / 2, W.left); add(uvBox(1.5, 1.7, .5), M.wood, 0, .85, 0, fc); for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) { add(uvBox(.32, .28, .02), stdMat(r % 2 ? "#a77b52" : "#9a6f48", { map: plankTex() }), -.54 + c * .36, .2 + r * .32, .26, fc); add(new THREE.SphereGeometry(.018, 6, 4), M.brass, -.54 + c * .36, .2 + r * .32, .28, fc, false); add(uvBox(.14, .05, .005), M.paper, -.54 + c * .36, .28 + r * .32, .27, fc, false); }
     add(uvBox(1.56, .06, .56), M.dark, 0, 1.73, 0, fc); for (let i = 0; i < 6; i++) add(uvBox(.05, .3 + (i % 3) * .04, .24), stdMat(["#c75a4a", "#e9e2cf", "#4f7aa8"][i % 3]), -.5 + i * .09, 1.92, 0, fc); }
-  placeModel(S, "realty-safe", { pos: [-IL / 2 + .5, 0, -ID / 2 + .5], rotY: Math.PI / 4, height: .95, fallback: (g) => { const m = new THREE.Mesh(softBox(.7, .9, .65, .04), stdMat("#3e5a4a", { metalness: .4, roughness: .5 })); m.position.y = .45; g.add(m); } });
+  I.safe = placeModel(S, "realty-safe", { pos: [-IL / 2 + .5, 0, -ID / 2 + .5], rotY: Math.PI / 4, height: .95, fallback: (g) => { const m = new THREE.Mesh(softBox(.7, .9, .65, .04), stdMat("#3e5a4a", { metalness: .4, roughness: .5 })); m.position.y = .45; g.add(m); } });
   // 손님 자리: 등나무 의자 둘(Tripo) · 낮은 둥근 탁자 · 보리차 · 난로(Tripo 재사용) · 고양이 낮잠
   for (const [x, z, ry] of [[1.0, -.4, .5], [2.6, -.9, -.6]]) placeModel(S, "realty-chair", { pos: [x, .02, z], rotY: ry, height: .95, fallback: (g) => { const m = new THREE.Mesh(softBox(.6, .45, .6, .05), stdMat("#c9a06a")); m.position.y = .22; g.add(m); } });
   { const tb = grp(1.85, .02, -.15); add(new THREE.CylinderGeometry(.42, .42, .04, 28), M.wood, 0, .46, 0, tb); add(new THREE.CylinderGeometry(.04, .06, .44, 10), M.dark, 0, .22, 0, tb); add(new THREE.CylinderGeometry(.22, .25, .03, 16), M.dark, 0, .015, 0, tb);
@@ -239,7 +239,7 @@ function realtyInterior() {
   add(softBox(.6, .08, .6, .03), stdMat("#c75a4a", { roughness: .95 }), 3.0, .07, 1.0).rotation.y = .3;
   I.cat = makeCritter(critParams("cat", { unit: .3, outline: .016, eyes: "line", brows: "none", blinkSeed: 9 })); I.cat.root.position.set(3.0, .1, 1.0); I.cat.root.rotation.y = -.6; S.add(I.cat.root);
   // 집 모형 진열장 (오른벽): 다섯 단계 미니어처 + Tripo 기와집 모형
-  { const sh = grp(IL / 2 - .3, 0, -1.2, -Math.PI / 2, W.right); add(uvBox(2.1, 1.85, .04), M.dark, 0, .925, -.25, sh); for (const sx of [-1, 1]) add(uvBox(.05, 1.85, .45), M.dark, sx * 1.025, .925, -.05, sh); add(uvBox(2.1, .06, .47), M.dark, 0, 1.85, -.05, sh); add(uvBox(2.1, .1, .45), M.dark, 0, .05, -.05, sh); for (let r = 0; r < 3; r++) add(uvBox(2.0, .04, .42), M.wood, 0, .35 + r * .55, 0, sh);
+  { const sh = grp(IL / 2 - .3, 0, -1.2, -Math.PI / 2, W.right); I.shelf = sh; add(uvBox(2.1, 1.85, .04), M.dark, 0, .925, -.25, sh); for (const sx of [-1, 1]) add(uvBox(.05, 1.85, .45), M.dark, sx * 1.025, .925, -.05, sh); add(uvBox(2.1, .06, .47), M.dark, 0, 1.85, -.05, sh); add(uvBox(2.1, .1, .45), M.dark, 0, .05, -.05, sh); for (let r = 0; r < 3; r++) add(uvBox(2.0, .04, .42), M.wood, 0, .35 + r * .55, 0, sh);
     add(new THREE.PlaneGeometry(2.0, 1.75), M.glassC, 0, .93, .2, sh, false);
     const st = HOME.st.stage || 0;
     for (let k = 0; k < 5; k++) { const x = -.78 + (k % 3) * .62 + (k > 2 ? .3 : 0), y = k > 2 ? .92 : .37, mg = grp(x, y, 0, 0, sh); realtyMiniHouse(mg, k, M); if (k === st) { add(new THREE.CylinderGeometry(.004, .004, .22, 4), M.iron, .14, .2, .05, mg, false); add(new THREE.PlaneGeometry(.08, .05), stdMat("#c94b3b", { side: THREE.DoubleSide }), .18, .28, .05, mg, false); } }
@@ -265,6 +265,7 @@ function realtyInterior() {
     const fk = clamp(.5 + day * .5, .5, 1.05); for (const f of [...I.friends, I.boss, I.cat]) { f.setLight(fk); f.animate(time); }
   };
   I.dispose = () => { S.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); for (const f of [...I.friends, I.boss, I.cat]) f.dispose(); RLT.live = null; };
+  realtyThings(I);
   RLT.live = I; return I;
 }
 function realtyMiniHouse(g, k, M) {   // 집 모형: 0 판자집 · 1 블록 집 · 2 툇마루 기와집 · 3 사랑채 있는 집 · 4 언덕 위 큰집
@@ -300,76 +301,79 @@ function realtyLotInfo(i) {   // 칸마다 성격: 볕(아랫줄이 남향) · �
   const price = Math.round((area * (3 + r) * (c === 3 ? 1.4 : 1)) / 10) * 10;
   return { area, sun, view, near, price, row: r, col: c };
 }
-function realtyUI(box, I) {
-  const st = RLT.st, L = PLAN.lots;
-  let tab = "lots", sel = null, signing = false;
-  const reqs = () => { const days = HOME.st.since ? Math.max(1, Math.floor((Date.now() - HOME.st.since) / 864e5) + 1) : 1;
-    return [{ t: "이 섬에서 사흘 살기", ok: days >= 3, v: `${Math.min(days, 3)} / 3일` }, { t: "동사무소에서 전입 신고", ok: !!(OFC.st && OFC.st.reg), v: OFC.st && OFC.st.reg ? "했어요" : "아직" },
-      { t: "이웃 게시판에 쪽지 하나", ok: !!(OFC.st && OFC.st.notes && OFC.st.notes.length), v: `${OFC.st && OFC.st.notes ? OFC.st.notes.length : 0}장` }, { t: "어촌역 스탬프 찍기", ok: !!(STN.st && STN.st.stamps && STN.st.stamps.eochon), v: STN.st && STN.st.stamps && STN.st.stamps.eochon ? "찍었어요" : "아직" }]; };
-  const LISTINGS = [
-    { k: "매매", t: "윗마을 집터 8칸", p: "칸마다 달라요", say: "판자집 옆 칸들이에요. 볕은 아랫줄이 제일 좋고, 오른쪽 끝은 바다가 보여요.", go: { x: 466, y: 212, d: 70 } },
-    { k: "전세", t: "상점가 빈 가게", p: "보증금 3,000만 원", say: "큰길 앞 가게 자리. 낚시 상점이 들어올 거라는 소문이 있어요.", go: { x: 470, y: 330, d: 90 } },
-    { k: "급매", t: "들섬 밭 한 뙈기", p: "1,200만 원", say: "물 좋고 바람 좋은 밭이에요. 주인이 도시로 간다고 급하게 내놨어요.", go: { x: 852, y: 346, d: 110 } },
-    { k: "월세", t: "포구섬 포차 자리", p: "월 30만 원", say: "저녁이면 불이 들어올 자리예요. 바다 냄새 맡으며 장사하기 좋지요.", go: { x: 300, y: 500, d: 90 } },
-    { k: "나중", t: "모래톱 바닷가 오두막", p: "아직 안 나왔어요", say: "모래톱역이 생기면 내놓을 거예요. 미리 찜해 둬도 좋아요.", go: { x: 652, y: 600, d: 90 } },
-    { k: "나중", t: "언덕 위 큰집 터", p: "언젠가", say: "마을이 다 내려다보여요. 여기까지는 천천히 오세요. 허허.", go: { x: 555, y: 175, d: 90 } },
-  ];
-  box.innerHTML = `
-  <section class="ledger" aria-label="복덕방 장부">
-    <div class="spine" aria-hidden="true"></div>
-    <header class="lgHead"><b>복덕방 장부</b><span>토선생 · 윗마을 부동산</span></header>
-    <nav class="idx" role="tablist">
-      <button type="button" data-tab="lots" aria-selected="true">집터<br>지도</button>
-      <button type="button" data-tab="grow" aria-selected="false">집<br>늘리기</button>
-      <button type="button" data-tab="ads" aria-selected="false">매물<br>쪽지</button>
-    </nav>
-    <div class="page" data-page="lots"></div>
-    <div class="page" data-page="grow" hidden></div>
-    <div class="page" data-page="ads" hidden></div>
-  </section>`;
-  const $q = (s) => box.querySelector(s);
-  const drawLots = () => {
-    const pg = $q('[data-page="lots"]'), cw = 64, chh = 54, gap = 9, ox = 14, oy = 30;
-    let svg = `<svg viewBox="0 0 320 230" class="cad" aria-label="윗마을 주택가 지적도"><defs><pattern id="gp" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="rgba(60,110,80,.18)" stroke-width=".6"/></pattern></defs><rect width="320" height="230" fill="#e9f1e2"/><rect width="320" height="230" fill="url(#gp)"/>`;
-    svg += `<rect x="${ox - 6}" y="${oy + chh + 1}" width="${4 * (cw + gap) + 4}" height="${gap - 2}" fill="#e3d6b8"/><rect x="${ox - 6}" y="${oy + 2 * chh + gap + 1}" width="${4 * (cw + gap) + 4}" height="${gap - 2}" fill="#e3d6b8"/><rect x="${ox + 4 * (cw + gap) - 6}" y="${oy - 6}" width="${gap - 2}" height="${3 * chh + 3 * gap}" fill="#e3d6b8"/>`;
-    for (let r = 0; r < L.rows; r++) for (let c = 0; c < L.cols; c++) { const i = r * L.cols + c, x = ox + c * (cw + gap), y = oy + r * (chh + gap), mine = i === L.mine, pick = st.picks.includes(i), on = sel === i;
-      svg += `<g class="lot ${mine ? "mine" : ""} ${pick ? "pick" : ""} ${on ? "on" : ""}" data-lot="${i}" tabindex="0" role="button" aria-label="${i + 1}번 집터"><rect x="${x}" y="${y}" width="${cw}" height="${chh}" rx="2"/><text x="${x + 5}" y="${y + 12}" class="no">${String(i + 1).padStart(2, "0")}</text>${mine ? `<text x="${x + cw / 2}" y="${y + chh * .7}" class="mk">★</text>` : pick ? `<text x="${x + cw / 2}" y="${y + chh * .7}" class="mk h">♥</text>` : ""}</g>`; }
-    svg += `<text x="300" y="222" class="n">북↑</text></svg>`;
-    let card = `<div class="lotCard empty">칸을 눌러 집터를 봐요. ★은 지금 사는 판자집이에요.</div>`;
-    if (sel !== null) { const f = realtyLotInfo(sel), mine = sel === L.mine, pick = st.picks.includes(sel);
-      card = `<div class="lotCard"><div class="lcTop"><b>${String(sel + 1).padStart(2, "0")}번 집터</b>${mine ? '<i class="tag me">내 집</i>' : '<i class="tag">빈 터</i>'}</div>
-        <dl><dt>넓이</dt><dd>${f.area}평</dd><dt>볕</dt><dd>${f.sun}</dd><dt>전망</dt><dd>${f.view}</dd><dt>가까운 곳</dt><dd>${f.near}</dd><dt>값</dt><dd>${mine ? "—" : `약 ${f.price.toLocaleString()}만 원`}</dd></dl>
-        ${mine ? '<p class="say">“판자집 자리는 아랫줄이라 볕이 아주 좋아요. 잘 고르셨어요.”</p>' : `<button type="button" class="pickBtn" aria-pressed="${pick}">${pick ? "♥ 찜했어요" : "♡ 찜하기"}</button><p class="note">이사는 집이 자라면 열려요. 찜은 셋까지.</p>`}</div>`; }
-    pg.innerHTML = svg + card;
-  };
-  const drawGrow = () => {
-    const pg = $q('[data-page="grow"]'), cur = HOME.st.stage || 0, next = Math.min(cur + 1, HOME_STAGES.length - 1), booked = !!(st.contract && st.contract.stage > cur), R = reqs(), all = R.every((x) => x.ok);
-    pg.innerHTML = `<ol class="road">${HOME_STAGES.map(([n, d, svg], i) => `<li class="${i < cur ? "past" : i === cur ? "now" : i === next ? (booked ? "next booked" : "next") : ""}"><svg viewBox="0 0 40 40" aria-hidden="true">${svg}</svg><b>${n}</b></li>`).join("")}</ol>
-      ${cur >= HOME_STAGES.length - 1 ? '<p class="say">더 늘릴 집이 없어요. 언덕 위 큰집에서 오래오래 사세요.</p>' : `
-      <div class="nextBox"><p class="say">다음 집: <b>${HOME_STAGES[next][0]}</b><small>${HOME_STAGES[next][1]}</small></p>
-      <ul class="reqs">${R.map((x) => `<li class="${x.ok ? "ok" : ""}"><i>${x.ok ? "✔" : ""}</i><span>${x.t}</span><em>${x.v}</em></li>`).join("")}</ul>
-      ${signing || booked ? `<div class="contract"><b>건 축 계 약 서</b><p>위 사람은 ${HOME_STAGES[cur][0]}을 <u>${HOME_STAGES[next][0]}</u>(으)로 늘리기로 하고 윗마을 복덕방이 이를 맡는다.</p><p class="sm">${new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, ". ")}. · 공사는 목수 아저씨가 와서 해요</p><div class="seals"><span class="sealA">토선생</span><span class="sealB ${booked && !signing ? "" : "press"}">${(OFC.st && OFC.st.reg && OFC.st.reg.name || "주민").slice(0, 3)}</span></div></div>` : ""}
-      ${booked && !signing ? "" : `<button type="button" class="sign" ${all && !signing ? "" : "disabled"}>${all ? (signing ? "도장 찍었어요" : "계약서 쓰기") : "조건을 다 채우면 계약해요"}</button>`}</div>`}
-      ${booked && !signing ? `<p class="note">${HOME_STAGES[next][0]} 공사 예약됨 (${st.contract.date}) · 실제 집 공사는 다음 업데이트에서 이어져요.</p>` : ""}`;
-  };
-  const drawAds = (focus = -1) => {
-    const pg = $q('[data-page="ads"]');
-    pg.innerHTML = `<div class="glass">${LISTINGS.map((a, i) => `<button type="button" class="ad ${a.k === "급매" ? "hot" : a.k === "나중" ? "later" : ""} ${focus === i ? "on" : ""}" data-ad="${i}" style="--r:${((i * 37) % 9 - 4) * .8}deg"><i class="tape"></i><em>${a.k}</em><b>${a.t}</b><small>${a.p}</small></button>`).join("")}</div>
-      ${focus >= 0 ? `<div class="talk"><div class="who">토선생</div><p>${LISTINGS[focus].say}</p><button type="button" class="goSee" data-go="${focus}">현장 보러 가기 →</button></div>` : '<p class="note">쪽지를 누르면 토선생이 설명해 줘요.</p>'}`;
-  };
-  const setTab = (t) => { tab = t; box.querySelectorAll(".idx button").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.tab === t))); box.querySelectorAll(".page").forEach((p) => { p.hidden = p.dataset.page !== t; }); if (t === "grow" && !signing) drawGrow(); };
-  const redrawWall = () => { /* 안 벽 지적도는 들어올 때 그려요 (찜은 다음에 들어오면 보여요) */ };
-  box.addEventListener("click", (e) => {
-    const lot = e.target.closest("[data-lot]"); if (lot) { sel = +lot.dataset.lot; drawLots(); return; }
-    const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.tab) { setTab(b.dataset.tab); return; }
-    if (b.classList.contains("pickBtn")) { const k = st.picks.indexOf(sel); if (k >= 0) st.picks.splice(k, 1); else { if (st.picks.length >= 3) st.picks.shift(); st.picks.push(sel); } rltSave(); drawLots(); redrawWall(); return; }
-    if (b.classList.contains("sign")) { const cur = HOME.st.stage || 0; signing = true; drawGrow(); setTimeout(() => { st.contract = { stage: cur + 1, date: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) }; rltSave(); signing = false; drawGrow(); toast(`${HOME_STAGES[cur + 1][0]} 공사를 예약했어요`); }, 1500); return; }
-    if (b.dataset.ad) { drawAds(+b.dataset.ad); return; }
-    if (b.dataset.go) { const a = LISTINGS[+b.dataset.go].go; exitBuilding(); setTimeout(() => goTo({ id: "", x: (a.x - 500) * U, z: (a.y - 350) * U, dist: a.d, pitch: .55, yaw: CAM.yaw }, 2.2), 600); return; }
-  });
-  box.addEventListener("keydown", (e) => { const lot = e.target.closest && e.target.closest("[data-lot]"); if (lot && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); sel = +lot.dataset.lot; drawLots(); } });
-  drawLots(); drawGrow(); drawAds(); setTab("lots");
+/* ---------- 건물 안에서 직접: 지적도(1인칭 · 찜) · 토선생(집 늘리기 계약서 1인칭 · 매물 쪽지) · 진열장 · 금고 ---------- */
+const RLT_ADS = [
+  { k: "매매", t: "윗마을 집터 8칸", p: "칸마다 달라요", say: "판자집 옆 칸들이에요. 볕은 아랫줄이 제일 좋고, 오른쪽 끝은 바다가 보여요.", go: { x: 466, y: 212, d: 70 } },
+  { k: "전세", t: "상점가 빈 가게", p: "보증금 3,000만 원", say: "큰길 앞 가게 자리. 낚시 상점이 벌써 들어왔지요.", go: { x: 470, y: 330, d: 90 } },
+  { k: "급매", t: "들섬 밭 한 뙈기", p: "1,200만 원", say: "물 좋고 바람 좋은 밭이에요. 주인이 도시로 간다고 급하게 내놨어요.", go: { x: 852, y: 346, d: 110 } },
+  { k: "월세", t: "포구섬 포차 자리", p: "월 30만 원", say: "저녁이면 불이 들어올 자리예요. 바다 냄새 맡으며 장사하기 좋지요.", go: { x: 300, y: 500, d: 90 } },
+  { k: "나중", t: "모래톱 바닷가 오두막", p: "아직 안 나왔어요", say: "모래톱역이 생기면 내놓을 거예요. 미리 찜해 둬도 좋아요.", go: { x: 652, y: 600, d: 90 } },
+  { k: "나중", t: "언덕 위 큰집 터", p: "언젠가", say: "마을이 다 내려다보여요. 여기까지는 천천히 오세요. 허허.", go: { x: 555, y: 175, d: 90 } },
+];
+function realtyReqs() {
+  const days = HOME.st.since ? Math.max(1, Math.floor((Date.now() - HOME.st.since) / 864e5) + 1) : 1;
+  return [{ t: "이 섬에서 사흘 살기", ok: days >= 3, v: `${Math.min(days, 3)} / 3일` }, { t: "동사무소에서 전입 신고", ok: !!(OFC.st && OFC.st.reg), v: OFC.st && OFC.st.reg ? "했어요" : "아직" },
+    { t: "이웃 게시판에 쪽지 하나", ok: !!(OFC.st && OFC.st.notes && OFC.st.notes.length), v: `${OFC.st && OFC.st.notes ? OFC.st.notes.length : 0}장` }, { t: "어촌역 스탬프 찍기", ok: !!(STN.st && STN.st.stamps && STN.st.stamps.eochon), v: STN.st && STN.st.stamps && STN.st.stamps.eochon ? "찍었어요" : "아직" }];
+}
+function realtyThings(I) {
+  const st = RLT.st, cur = () => HOME.st.stage || 0, booked = () => !!(st.contract && st.contract.stage > cur());
+  thing(I, I.mapObj, { label: "지적도", info: () => ({ cat: "벽 지도", color: "#2f6b55", title: "윗마을 주택가 지적도", desc: `집터 12칸. ★은 지금 사는 판자집이에요.${st.picks.length ? ` 찜한 칸 ${st.picks.map((i) => i + 1).join(" · ")}번.` : ""}`, actions: [{ label: "가까이 보기", run: () => realtyMapPaper(I) }] }) });
+  const talk = () => ({ cat: "사장님", color: "#7a3328", title: "토선생", desc: booked() ? `“${HOME_STAGES[st.contract.stage][0]} 공사 예약해 뒀어요. 목수 아저씨가 곧 와요.”` : "“집은 천천히 늘려도 돼요. 차 한잔 하고 가요.”",
+    actions: [{ label: booked() ? "계약서 다시 보기" : "집 늘리기 상담", run: () => realtyContract(I) }, { label: "매물 쪽지 보기", primary: false, run: () => realtyAds(I) }] });
+  thing(I, I.boss.root, { label: "토선생", info: talk });
+  thing(I, I.desk, { label: "사장님 책상", info: () => ({ ...talk(), cat: "책상", title: "토선생 책상", desc: "장부 · 전화 · 주판 · 매물 쪽지 묶음이 놓여 있어요." }) });
+  thing(I, I.shelf, { label: "집 모형 진열장", info: () => ({ cat: "진열장", color: "#8a6446", title: "집이 자라는 다섯 단계", desc: HOME_STAGES.map(([n], i) => (i === cur() ? `<b>▶ ${n}</b>` : n)).join(" → "), meta: booked() ? `${HOME_STAGES[st.contract.stage][0]} 공사 예약됨` : "지금 판자집" }) });
+  if (I.safe) thing(I, I.safe, { label: "금고", info: () => ({ cat: "금고", color: "#3e5a4a", title: "초록 무쇠 금고", desc: "“계약서는 여기 넣어 둬요. 다이얼 번호는 비밀!”" }) });
+}
+function realtyMapPaper(I) {   // 1인칭 지적도: 칸을 누르면 넓이 · 볕 · 전망 · 값, 찜 핀
+  const st = RLT.st, L = PLAN.lots; let sel = null;
+  const P0 = new THREE.Vector3(); I.mapObj.getWorldPosition(P0);
+  ixPaper(I, { focus: P0, dist: 2.3, pitch: .12, yaw: 0, wide: true, build: (sheet, P) => {
+    P.title("윗마을 주택가 지적도", "★ 내 집 · ♥ 찜");
+    const box = P.text("", "");
+    const draw = () => {
+      const cw = 64, chh = 54, gap = 9, ox = 14, oy = 30;
+      let svg = `<svg viewBox="0 0 320 230" style="width:100%;height:auto;display:block;border:2px solid #2f4a3c;border-radius:4px;background:#e9f1e2"><rect x="${ox - 6}" y="${oy + chh + 1}" width="${4 * (cw + gap) + 4}" height="${gap - 2}" fill="#e3d6b8"/><rect x="${ox - 6}" y="${oy + 2 * chh + gap + 1}" width="${4 * (cw + gap) + 4}" height="${gap - 2}" fill="#e3d6b8"/>`;
+      for (let r = 0; r < L.rows; r++) for (let c = 0; c < L.cols; c++) { const i = r * L.cols + c, x = ox + c * (cw + gap), y = oy + r * (chh + gap), mine = i === L.mine, pick = st.picks.includes(i), on = sel === i;
+        svg += `<g data-lot="${i}" style="cursor:pointer"><rect x="${x}" y="${y}" width="${cw}" height="${chh}" rx="2" fill="${mine ? "#f6dccb" : pick ? "#fbe7a1" : "#fbf7ee"}" stroke="${on ? "#7a3328" : mine ? "#d6652a" : "#2f6b55"}" stroke-width="${on || mine ? 2.4 : 1.2}" stroke-dasharray="${on || mine ? "" : "4 3"}"/><text x="${x + 5}" y="${y + 12}" font-size="9" font-family="monospace" fill="#2f4a3c">${String(i + 1).padStart(2, "0")}</text>${mine ? `<text x="${x + cw / 2}" y="${y + chh * .7}" font-size="20" text-anchor="middle" fill="#d6652a">★</text>` : pick ? `<text x="${x + cw / 2}" y="${y + chh * .7}" font-size="18" text-anchor="middle" fill="#c94b3b">♥</text>` : ""}</g>`; }
+      svg += `</svg>`;
+      let card = `<p class="pText">칸을 눌러 집터를 봐요.</p>`;
+      if (sel !== null) { const f = realtyLotInfo(sel), mine = sel === L.mine, pick = st.picks.includes(sel);
+        card = `<p class="pText"><b>${String(sel + 1).padStart(2, "0")}번 집터</b> · ${f.area}평 · 볕 ${f.sun} · 전망 ${f.view} · ${f.near} 가까이${mine ? " · <b>지금 사는 곳</b>" : ` · 약 ${f.price.toLocaleString()}만 원 <button type="button" class="opt" data-pin aria-pressed="${pick}">${pick ? "♥ 핀 뽑기" : "♡ 찜 핀 꽂기"}</button>`}</p>`; }
+      box.innerHTML = svg + card;
+    };
+    box.addEventListener("click", (e) => { const g = e.target.closest("[data-lot]"); if (g) { e.stopPropagation(); sel = +g.dataset.lot; draw(); return; }
+      if (e.target.closest("[data-pin]")) { e.stopPropagation(); const k = st.picks.indexOf(sel); if (k >= 0) st.picks.splice(k, 1); else { if (st.picks.length >= 3) st.picks.shift(); st.picks.push(sel); } rltSave(); draw(); } });
+    draw(); P.done("일어나기", P.close);
+  } });
+}
+function realtyContract(I) {   // 1인칭 건축 계약서: 조건 확인 · 서명 · 내 도장
+  const st = RLT.st, cur = HOME.st.stage || 0, next = Math.min(cur + 1, HOME_STAGES.length - 1), booked = !!(st.contract && st.contract.stage > cur), R = realtyReqs(), all = R.every((x) => x.ok); let signed = false, stamped = false, bot = null;
+  const P0 = new THREE.Vector3(); I.desk.getWorldPosition(P0); P0.y = .85;
+  ixPaper(I, { focus: P0, dist: 1.7, pitch: 1.2, build: (sheet, P) => {
+    P.title("건 축 계 약 서", "윗마을 복덕방");
+    if (cur >= HOME_STAGES.length - 1) { P.text("더 늘릴 집이 없어요. 언덕 위 큰집에서 오래오래 사세요."); P.done("일어나기", P.close); return; }
+    P.row("지금 집", escHTML(HOME_STAGES[cur][0])); P.row("늘릴 집", `<b>${escHTML(HOME_STAGES[next][0])}</b> <small style="color:#6d7f78">${escHTML(HOME_STAGES[next][1])}</small>`);
+    P.row("조건", `<ul style="list-style:none;margin:0;padding:0;display:grid;gap:3px;width:100%">${R.map((x) => `<li style="display:flex;justify-content:space-between;gap:8px"><span>${x.ok ? "✔" : "○"} ${escHTML(x.t)}</span><em style="font-style:normal;color:#6d7f78">${x.v}</em></li>`).join("")}</ul>`);
+    if (booked) { P.row("계약", `${st.contract.date} 예약 · 공사는 목수 아저씨가 와서 해요`); P.text("실제 집 공사는 다음 업데이트에서 이어져요."); P.done("일어나기", P.close); return; }
+    if (!all) { P.text("토선생: “조건을 다 채우면 그때 도장 찍어요. 천천히 하세요, 허허.”"); P.done("일어나기", P.close); return; }
+    P.text(`위 사람은 ${escHTML(HOME_STAGES[cur][0])}을 <u>${escHTML(HOME_STAGES[next][0])}</u>(으)로 늘리기로 하고 윗마을 복덕방이 이를 맡는다.`);
+    P.row("계약자", P.sign(() => { signed = true; chk(); }));
+    const chk = () => { if (bot) bot.set(signed && stamped, signed && stamped ? "토선생 도장은 이미 찍혀 있어요" : [!signed && "서명", !stamped && "도장"].filter(Boolean).join(" · ") + "이 필요해요"); };
+    bot = P.done("계약하기", () => { st.contract = { stage: next, date: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) }; rltSave(); P.fly(() => { P.close(); toast(`${HOME_STAGES[next][0]} 공사를 예약했어요`); }); }, false);
+    P.stamp(() => ((OFC.st && OFC.st.reg && OFC.st.reg.name) || "주민").slice(0, 3), () => { stamped = true; chk(); }); chk();
+  } });
+}
+function realtyAds(I) {   // 1인칭 매물 쪽지 묶음: 고르면 토선생 설명 · 현장 보러 가기
+  let focus = -1; const P0 = new THREE.Vector3(); I.desk.getWorldPosition(P0); P0.y = .85;
+  ixPaper(I, { focus: P0, dist: 1.7, pitch: 1.2, wide: true, build: (sheet, P) => {
+    P.title("오늘의 매물 쪽지", "토선생");
+    const box = P.text("", "");
+    const draw = () => { box.innerHTML = `<div class="corkView" style="background:#dfeef2">${RLT_ADS.map((a, i) => `<div class="nt" data-ad="${i}" style="--bg:#fbf7ee;--r:${((i * 37) % 9 - 4) * .8}deg;--pc:${a.k === "급매" ? "#c94b3b" : "#2f6b55"};cursor:pointer;${focus === i ? "outline:2px solid #7a3328" : ""}"><i></i><b style="color:${a.k === "급매" ? "#c94b3b" : "#2f6b55"}">${a.k}</b><br>${escHTML(a.t)}<small>${escHTML(a.p)}</small></div>`).join("")}</div>${focus >= 0 ? `<p class="pText">토선생: “${escHTML(RLT_ADS[focus].say)}”</p>` : '<p class="pText">쪽지를 누르면 토선생이 설명해 줘요.</p>'}`; bot.set(focus >= 0, ""); };
+    box.addEventListener("click", (e) => { const n = e.target.closest("[data-ad]"); if (!n) return; e.stopPropagation(); focus = +n.dataset.ad; draw(); });
+    const bot = P.done("현장 보러 가기 →", () => { const a = RLT_ADS[focus].go; P.close(); exitBuilding(); setTimeout(() => goTo({ id: "", x: (a.x - 500) * U, z: (a.y - 350) * U, dist: a.d, pitch: .55, yaw: CAM.yaw }, 2.2), 900); }, false);
+    draw();
+  } });
 }
 
-BUILDINGS.push({ id: "realty", name: "윗마을 복덕방", isle: "main", plots: [22], settle: true, desc: "기와지붕 작은 한옥 부동산. 토선생이 집터 지도를 펴 놓고 기다려요. 마당 평상에선 이웃들이 바둑을 둬요.", exterior: realtyExterior, interior: realtyInterior, ui: realtyUI });
+BUILDINGS.push({ id: "realty", name: "윗마을 복덕방", isle: "main", plots: [22], settle: true, desc: "기와지붕 작은 한옥 부동산. 토선생이 집터 지도를 펴 놓고 기다려요. 마당 평상에선 이웃들이 바둑을 둬요.", exterior: realtyExterior, interior: realtyInterior, ui: null });

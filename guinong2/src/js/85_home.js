@@ -229,7 +229,7 @@ function homeExteriorUpdate(t, light, night) {   // 밤엔 창 · 문 유리 · 
 /* ---------- 안 ---------- */
 function homeInterior() {
   const H = HOME, { SW, SD, T } = H, IW = SW - 2 * T, ID = SD - 2 * T, HF = 2.3, HB = 1.92, [dx0, dx1, DH] = H.door, [wx0, wx1, wy0, wy1] = H.win;
-  const S = new THREE.Scene(), I = { scene: S, title: "내 판자집", uiClass: "homeUI", target: new THREE.Vector3(0, .7, .1), yaw0: .42, pitch0: .78, dist0: 8.4, limits: { yaw: [-1.3, 1.3], pitch: [.32, 1.3], dist: [4.2, 12.5] }, walls: [], fx: [] };
+  const S = new THREE.Scene(), I = { scene: S, title: "내 판자집", uiClass: "homeUI", target: new THREE.Vector3(0, .7, .1), yaw0: .42, pitch0: .78, dist0: 8.4, limits: { yaw: [-1.3, 1.3], pitch: [.32, 1.3], dist: [4.2, 12.5] }, walls: [], fx: [], walkStart: { x: (dx0 + dx1) / 2, z: ID / 2 - .45 } };
   const mats = {
     wall: stdMat("#ffffff", { map: wallpaperTex(H.st.wall), roughness: .95 }), floor: stdMat("#ffffff", { map: floorTex(H.st.floor), roughness: .45, metalness: .05 }), plank: stdMat("#a88e70", { map: plankTex() }),
     dark: stdMat("#6a523f", { map: plankTex() }), wood: stdMat("#9a6a42", { map: plankTex(), roughness: .6 }), frame: stdMat("#e8e0cd", { map: plankTex() }), door: stdMat("#78a097", { map: plankTex() }),
@@ -279,7 +279,7 @@ function homeInterior() {
     I.props = { plant: pot };
   }
   // 옷장 (뒤 왼쪽)
-  { const g = grp(-1.75, 0, -ID / 2 + .27); add(uvBox(1.3, 1.55, .52), mats.wood, 0, .8, 0, g); add(uvBox(1.36, .06, .56), mats.dark, 0, 1.6, 0, g); add(uvBox(1.3, .06, .5), mats.dark, 0, .04, 0, g);
+  { const g = grp(-1.75, 0, -ID / 2 + .27); I.wardrobe = g; add(uvBox(1.3, 1.55, .52), mats.wood, 0, .8, 0, g); add(uvBox(1.36, .06, .56), mats.dark, 0, 1.6, 0, g); add(uvBox(1.3, .06, .5), mats.dark, 0, .04, 0, g);
     add(uvBox(.012, 1.3, .01), mats.dark, 0, .86, .265, g); for (const s of [-1, 1]) { add(uvBox(.5, 1.18, .012), stdMat("#a67650", { map: plankTex(), roughness: .55 }), s * .32, .86, .262, g); add(new THREE.CylinderGeometry(.012, .012, .12, 8), mats.brass, s * .07, .9, .285, g); }
     add(softBox(.6, .2, .4, .03), stdMat("#7f8f6a"), .15, 1.73, 0, g); }
   // 요 · 이불 · 베개 (오른쪽 뒤, 깔아 둠)
@@ -288,14 +288,15 @@ function homeInterior() {
     const fold = add(softBox(1.04, .08, .3, .04), mats.quilt, 0, .23, -.38, g); fold.rotation.x = .25;
     add(softBox(.5, .12, .28, .05), stdMat("#f3ead8"), 0, .14, -.82, g); }
   // 밥상 · 그릇 · 주전자 · 방석
-  { const g = grp(-.5, 0, .2), top = .32; add(new THREE.CylinderGeometry(.48, .48, .04, 40), mats.wood, 0, top, 0, g); add(new THREE.CylinderGeometry(.44, .44, .03, 40), mats.dark, 0, top - .03, 0, g);
+  { const g = grp(-.5, 0, .2), top = .32; I.table = g;
+    { const nb = grp(.22, top + .02, -.18, .5, g); add(uvBox(.26, .025, .19), stdMat("#5f9a6e", { roughness: .8 }), 0, .012, 0, nb); add(uvBox(.25, .02, .18), stdMat("#fbf7ee"), 0, .03, 0, nb); add(new THREE.CylinderGeometry(.006, .006, .16, 6), stdMat("#2d4f8f"), .05, .045, .02, nb).rotation.z = Math.PI / 2; I.diary = nb; } add(new THREE.CylinderGeometry(.48, .48, .04, 40), mats.wood, 0, top, 0, g); add(new THREE.CylinderGeometry(.44, .44, .03, 40), mats.dark, 0, top - .03, 0, g);
     for (const a of [.6, 2.2, 3.8, 5.4]) { const l = add(uvBox(.04, top - .04, .05), mats.dark, Math.cos(a) * .3, (top - .04) / 2, Math.sin(a) * .3, g); l.rotation.y = -a; }
     const bowl = new THREE.LatheGeometry([[0, 0], [.04, 0], [.07, .02], [.08, .05], [.075, .05], [0, .012]].map(([r, y]) => new THREE.Vector2(r, y)), 20);
     add(bowl, stdMat("#f4f1ea", { roughness: .35 }), .15, top + .02, .05, g); add(bowl, stdMat("#e9e2cf", { roughness: .35 }), -.12, top + .02, -.12, g);
     add(new THREE.LatheGeometry([[0, 0], [.07, 0], [.09, .04], [.085, .1], [.05, .13], [.02, .14], [0, .145]].map(([r, y]) => new THREE.Vector2(r, y)), 20), stdMat("#6f8f7a", { roughness: .35 }), -.05, top + .02, .18, g);
     for (const [x, z, c] of [[-1.25, .45, "#d9774e"], [.25, .75, "#6f8fb6"]]) add(softBox(.48, .07, .48, .03), stdMat(c, { roughness: .95 }), x, .04, z).rotation.y = .2; }
   // 난로 · 주전자 · 연통 (앞 왼쪽)
-  { const g = grp(-2.05, 0, .9); add(new THREE.CylinderGeometry(.22, .24, .52, 22), mats.iron, 0, .42, 0, g); for (const a of [0, 2.1, 4.2]) add(uvBox(.04, .16, .04), mats.iron, Math.cos(a) * .17, .08, Math.sin(a) * .17, g);
+  { const g = grp(-2.05, 0, .9); I.stove = g; add(new THREE.CylinderGeometry(.22, .24, .52, 22), mats.iron, 0, .42, 0, g); for (const a of [0, 2.1, 4.2]) add(uvBox(.04, .16, .04), mats.iron, Math.cos(a) * .17, .08, Math.sin(a) * .17, g);
     add(new THREE.CylinderGeometry(.25, .25, .04, 22), mats.iron, 0, .7, 0, g);
     const glow = add(new THREE.PlaneGeometry(.16, .1), new THREE.MeshBasicMaterial({ color: col("#ff8a3c"), toneMapped: false }), .02, .32, .232, g, false); I.stoveGlow = glow;
     add(new THREE.LatheGeometry([[0, 0], [.1, 0], [.12, .06], [.11, .12], [.05, .16], [.03, .17], [0, .175]].map(([r, y]) => new THREE.Vector2(r, y)), 20), mats.steel, .03, .72, 0, g);
@@ -353,6 +354,7 @@ function homeInterior() {
     const fk = clamp(.42 + day * .6 + lampOn * .35, .35, 1.08); for (const f of I.friends) { f.setLight(fk); f.animate(time); }
   };
   I.dispose = () => { S.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); for (const f of I.friends) f.dispose(); };
+  homeThings(I);
   HOME.live = I; return I;
 }
 function homeApply(I = HOME.live) {   // 수첩에서 바꾼 꾸미기를 방에 바로
@@ -378,58 +380,35 @@ const HOME_STAGES = [
   ["사랑채 있는 집", "친구가 자고 갈 수 있는 작은 사랑채가 마당 건너에 생겨요.", '<path d="M4 34V22h18v12zM25 34v-9h12v9z"/><path d="M1 22c4 0 6-6 12-7 6 1 8 7 12 7"/><path d="M23 25c3 0 4-4 8-5 4 1 5 5 8 5"/>'],
   ["언덕 위 큰집", "마을이 내려다보이는 집. 여기까지는 천천히, 아주 천천히 가요.", '<path d="M2 36c8-6 16-8 36-6"/><path d="M10 29V18h22v11"/><path d="M6 18c5 0 7-7 15-8 8 1 10 8 15 8"/><rect x="18" y="22" width="6" height="7"/>'],
 ];
-function homeUI(box, I) {
-  const st = HOME.st, kst = new Date(Date.now() + 9 * 3600e3), days = Math.max(1, Math.floor((Date.now() - st.since) / 864e5) + 1);
-  const swCard = (kind, k, label, tex) => `<button type="button" class="pat" data-${kind}="${k}" aria-pressed="${st[kind] === k}"><i style="background-image:url(${tex.image.toDataURL("image/jpeg", .7)})"></i><span>${label}</span></button>`;
-  const dots = (kind, list) => list.map((c) => `<button type="button" class="dot" data-${kind}="${c}" style="--c:${c}" aria-label="색 ${c}" aria-pressed="${st[kind] === c}"></button>`).join("");
-  box.innerHTML = `
-  <section class="nb" aria-label="집 수첩">
-    <div class="nbRings" aria-hidden="true"></div>
-    <header class="nbHead"><b>집 수첩</b><span>${kst.getUTCMonth() + 1}월 ${kst.getUTCDate()}일 · 이 집에서 ${days}일째</span></header>
-    <div class="nbTabs" role="tablist">
-      <button type="button" role="tab" data-tab="deco" aria-selected="true">꾸미기</button>
-      <button type="button" role="tab" data-tab="life" aria-selected="false">살림</button>
-      <button type="button" role="tab" data-tab="story" aria-selected="false">집 이야기</button>
-    </div>
-    <div class="nbPage" data-page="deco">
-      <h3>벽지</h3><div class="pats">${Object.entries(WALLPAPERS).map(([k, l]) => swCard("wall", k, l, wallpaperTex(k))).join("")}</div>
-      <h3>장판</h3><div class="pats">${Object.entries(FLOORS).map(([k, l]) => swCard("floor", k, l, floorTex(k))).join("")}</div>
-      <h3>이불</h3><div class="dots">${dots("quilt", QUILTS)}</div>
-      <h3>커튼</h3><div class="dots">${dots("curtain", CURTAINS)}</div>
-    </div>
-    <div class="nbPage" data-page="life" hidden>
-      <div class="switches">
-        <button type="button" class="cord" data-sw="light" aria-pressed="${st.light}"><span class="string"><i></i></span><b>전등</b><small>줄을 당겨요</small></button>
-        <button type="button" class="tog" data-sw="curtainOpen" aria-pressed="${st.curtainOpen}"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="7" width="26" height="24"/><line x1="20" y1="7" x2="20" y2="31"/><line x1="7" y1="19" x2="33" y2="19"/><path class="cur" d="M5 5h10c-2 9-2 17 0 28H5zM35 5H25c2 9 2 17 0 28h10z"/></svg><b>커튼</b><small class="state"></small></button>
-        <button type="button" class="tog" data-sw="stove" aria-pressed="${st.stove}"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="11" y="14" width="16" height="17" rx="3"/><line x1="13" y1="31" x2="12" y2="35"/><line x1="25" y1="31" x2="26" y2="35"/><path d="M22 14V6h8"/><path class="fire" d="M19 27c-3 0-4-3-2-5 0 2 2 2 2 0 0-2 2-3 2-4 2 2 3 4 2 6-1 2-2 3-4 3z"/></svg><b>난로</b><small class="state"></small></button>
-      </div>
-      <h3>소품 놓기 <small>누르면 놓고, 다시 누르면 치워요</small></h3>
-      <div class="props">${Object.entries(PROP_ICONS).map(([k, [l, svg]]) => `<button type="button" class="prop" data-prop="${k}" aria-pressed="${!!st.props[k]}"><svg viewBox="0 0 40 40" aria-hidden="true">${svg}</svg><span>${l}</span></button>`).join("")}</div>
-    </div>
-    <div class="nbPage" data-page="story" hidden>
-      <p class="lead">집은 서두르지 않고 조금씩 자라요. 이웃 일을 돕고, 밭을 가꾸고, 하루하루 지내다 보면 다음 집이 열려요.</p>
-      <ol class="stages">${HOME_STAGES.map(([n, d, svg], i) => `<li class="${i === 0 ? "now" : ""}"><svg viewBox="0 0 40 40" aria-hidden="true">${svg}</svg><div><b>${n}</b>${i === 0 ? '<em>지금 사는 집</em>' : '<em class="soon">나중에</em>'}<p>${d}</p></div></li>`).join("")}</ol>
-      <p class="foot">집을 늘리는 방법은 마을 일거리가 생기면 열려요.</p>
-    </div>
-  </section>`;
-  const refresh = () => {
-    box.querySelectorAll("[data-wall]").forEach((b) => b.setAttribute("aria-pressed", String(st.wall === b.dataset.wall)));
-    box.querySelectorAll("[data-floor]").forEach((b) => b.setAttribute("aria-pressed", String(st.floor === b.dataset.floor)));
-    box.querySelectorAll("[data-quilt]").forEach((b) => b.setAttribute("aria-pressed", String(st.quilt === b.dataset.quilt)));
-    box.querySelectorAll("[data-curtain]").forEach((b) => b.setAttribute("aria-pressed", String(st.curtain === b.dataset.curtain)));
-    box.querySelectorAll("[data-sw]").forEach((b) => { b.setAttribute("aria-pressed", String(!!st[b.dataset.sw])); const s = b.querySelector(".state"); if (s) s.textContent = b.dataset.sw === "stove" ? (st.stove ? "타닥타닥" : "꺼 둠") : (st.curtainOpen ? "열어 둠" : "쳐 둠"); });
-    box.querySelectorAll("[data-prop]").forEach((b) => b.setAttribute("aria-pressed", String(!!st.props[b.dataset.prop])));
-  };
-  const change = () => { homeSave(); homeApply(I); refresh(); };
-  box.addEventListener("click", (e) => {
-    const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
-    if (d.tab) { box.querySelectorAll(".nbTabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b))); box.querySelectorAll(".nbPage").forEach((p) => { p.hidden = p.dataset.page !== d.tab; }); return; }
-    if (d.wall) st.wall = d.wall; else if (d.floor) st.floor = d.floor; else if (d.quilt) st.quilt = d.quilt; else if (d.curtain) st.curtain = d.curtain;
-    else if (d.sw) { st[d.sw] = !st[d.sw]; if (d.sw === "light") { b.classList.remove("pull"); void b.offsetWidth; b.classList.add("pull"); } }
-    else if (d.prop) st.props[d.prop] = !st.props[d.prop]; else return;
-    change();
-  });
-  refresh();
+/* ---------- 집 안에서 직접: 벽지 · 장판 · 이불 · 커튼 · 전등 · 난로 · 옷장(소품 상자) · 밥상 위 공책(1인칭 일기) · 두 친구 ---------- */
+const PROP_NAMES = { radio: "라디오", books: "책 몇 권", frame: "두 친구 그림", calendar: "오늘 달력", plant: "창가 화분", fan: "선풍기" };
+function homeThings(I) {
+  const st = HOME.st, change = () => { homeSave(); homeApply(I); ixCard(); };
+  const pickFrom = (list, cur, set) => list.map(([k, label]) => ({ label: (k === cur() ? "✔ " : "") + label, primary: k === cur(), run: () => { set(k); change(); } }));
+  for (const w of I.walls || []) thing(I, w.full, { label: "벽 · 벽지", info: () => ({ cat: "벽지", color: "#a88e70", title: "벽지 바꾸기", desc: `지금: ${WALLPAPERS[st.wall]}`, actions: pickFrom(Object.entries(WALLPAPERS), () => st.wall, (k) => { st.wall = k; }) }) });
+  let floor = null; I.scene.traverse((o) => { if (!floor && o.isMesh && o.material === I.mats.floor) floor = o; });
+  if (floor) thing(I, floor, { label: "장판", info: () => ({ cat: "장판", color: "#c9a06a", title: "장판 바꾸기", desc: `지금: ${FLOORS[st.floor]}`, actions: pickFrom(Object.entries(FLOORS), () => st.floor, (k) => { st.floor = k; }) }) });
+  const QN = ["분홍", "귤색", "하늘", "풀빛", "보라", "무명"], CN = ["미색", "분홍", "하늘", "연두", "노랑"];
+  thing(I, I.quilt, { label: "이불", info: () => ({ cat: "이불", color: st.quilt, title: "이불 색", desc: "깔아 둔 요 위의 이불이에요.", actions: QUILTS.map((c, i) => ({ label: (c === st.quilt ? "✔ " : "") + QN[i], primary: c === st.quilt, run: () => { st.quilt = c; change(); } })) }) });
+  if (I.curtains && I.curtains[0]) thing(I, I.curtains[0].m.parent || I.curtains[0].m, { label: "창 · 커튼", info: () => ({ cat: "커튼", color: st.curtain, title: "창가 커튼", desc: st.curtainOpen ? "활짝 열어 뒀어요." : "쳐 뒀어요.", actions: [{ label: st.curtainOpen ? "커튼 치기" : "커튼 열기", run: () => { st.curtainOpen = !st.curtainOpen; change(); } }].concat(CURTAINS.map((c, i) => ({ label: (c === st.curtain ? "✔ " : "") + CN[i], primary: false, run: () => { st.curtain = c; change(); } }))) }) });
+  thing(I, I.bulb, { label: "백열전구", info: () => ({ cat: "전등", color: "#f2c94c", title: "백열전구", desc: st.light ? "따뜻하게 켜져 있어요." : "꺼져 있어요.", actions: [{ label: "줄 당기기", run: () => { st.light = !st.light; change(); } }] }) });
+  if (I.stove) thing(I, I.stove, { label: "난로", info: () => ({ cat: "난로", color: "#c2542f", title: "무쇠 난로", desc: st.stove ? "타닥타닥, 주전자 물이 끓어요." : "꺼 뒀어요.", actions: [{ label: st.stove ? "불 끄기" : "불 붙이기", run: () => { st.stove = !st.stove; change(); } }] }) });
+  if (I.wardrobe) thing(I, I.wardrobe, { label: "옷장 · 소품 상자", info: () => ({ cat: "옷장", color: "#8a6446", title: "옷장 서랍 · 소품", desc: "꺼내 놓거나 넣어 둘 소품을 골라요.", actions: Object.entries(PROP_NAMES).map(([k, n]) => ({ label: (st.props[k] ? "넣기 · " : "꺼내기 · ") + n, primary: !st.props[k], run: () => { st.props[k] = !st.props[k]; change(); } })) }) });
+  for (const [k, o] of Object.entries(I.props || {})) if (o && k !== "fan" || (o && k === "fan")) thing(I, o, { label: PROP_NAMES[k] || "소품", info: () => ({ cat: "소품", color: "#8a6446", title: PROP_NAMES[k], desc: "방에 놓아 둔 소품이에요.", actions: [{ label: "옷장에 넣기", primary: false, run: () => { st.props[k] = false; change(); ixSelect(I, null); } }] }) });
+  if (I.diary) thing(I, I.diary, { label: "집 공책", info: () => ({ cat: "공책", color: "#5f9a6e", title: "집 공책", desc: `이 집에서 ${Math.max(1, Math.floor((Date.now() - st.since) / 864e5) + 1)}일째. 오늘 일을 한 줄 적어요.`, actions: [{ label: "앉아서 펴 보기", run: () => homeDiary(I) }] }) });
+  (I.friends || []).forEach((f, i) => thing(I, f.root, { label: i ? "강아지 친구" : "다람쥐 친구", info: () => { const l = i ? ["밥상에 귤 있어?", "난로 옆이 제일 따뜻해.", "오늘 바다 보러 갈래?"] : ["벽지 바꿀 때 나도 골라 줘!", "창밖에 감이 익었어.", "공책에 오늘 일 적었어?"]; return { cat: "친구", color: "#7fa36a", title: i ? "강아지 친구" : "다람쥐 친구", desc: "“" + l[(Date.now() / 5000 | 0) % l.length] + "”" }; } }));
+}
+function homeDiary(I) {   // 1인칭 집 공책: 날짜 · 집 이야기 · 오늘 한 줄 (손글씨)
+  const st = HOME.st; st.diary = st.diary || []; const kst = new Date(Date.now() + 9 * 3600e3), today = `${kst.getUTCMonth() + 1}월 ${kst.getUTCDate()}일`, days = Math.max(1, Math.floor((Date.now() - st.since) / 864e5) + 1);
+  let line = ""; const P0 = new THREE.Vector3(); I.diary.getWorldPosition(P0);
+  ixPaper(I, { focus: P0, dist: 1.4, pitch: 1.25, build: (sheet, P) => {
+    P.title("집 공책", `${today} · ${days}일째`);
+    P.text(`<p class="pText">지금 집: <b>${HOME_STAGES[st.stage || 0][0]}</b> — ${HOME_STAGES[st.stage || 0][1]}</p>`, "");
+    const old = st.diary.slice(-4).map((d) => `<p class="hand" style="font-size:24px;margin:0;color:#2d4f8f">${escHTML(d.d)} · ${escHTML(d.t)}</p>`).join("");
+    P.text(old || '<p class="pText" style="color:#8a9a92">아직 적은 날이 없어요.</p>', "noteSheet");
+    P.row(today, P.handArea("", 40, (v) => { line = v; bot.set(!!line.trim(), `${line.length} / 40`); }, "오늘 있었던 일 한 줄"));
+    const bot = P.done("적어 두기", () => { st.diary.push({ d: today, t: line.trim().slice(0, 40) }); if (st.diary.length > 60) st.diary.shift(); homeSave(); P.fly(() => { P.close(); toast("공책에 오늘을 적었어요"); }); }, false);
+  } });
 }
 
-BUILDINGS.push({ id: "home", name: "내 판자집", isle: "main", desc: "널빤지 벽에 함석지붕. 허름해도 난로 하나면 따뜻한, 여기서 시작하는 집이에요.", exterior: homeExterior, interior: homeInterior, ui: homeUI });
+BUILDINGS.push({ id: "home", name: "내 판자집", isle: "main", desc: "널빤지 벽에 함석지붕. 허름해도 난로 하나면 따뜻한, 여기서 시작하는 집이에요.", exterior: homeExterior, interior: homeInterior, ui: null });

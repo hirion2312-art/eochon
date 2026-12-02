@@ -146,14 +146,14 @@ function fishingInterior() {
   const sea = textCanvasTex(1024, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#9cc9ea"); gr.addColorStop(.5, "#e8f1ee"); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = "#4f8fc0"; g.fillRect(0, h * .55, w, h * .45); g.fillStyle = "rgba(255,255,255,.5)"; for (let i = 0; i < 40; i++) g.fillRect((i * 97) % w, h * .6 + (i * 37) % (h * .35), 30, 2); });
   // 뒤벽: 낚싯대 벽(가로 걸이) · 박제 물고기 액자(Tripo) · 시계
   mk("back", [0, 0, -1], (P) => { add(uvBox(IL, WH, T), M.board, 0, WH / 2, -ID / 2 - T / 2, P); add(uvBox(IL, .25, T + .02), M.dark, 0, .12, -ID / 2 - T / 2 + .01, P);
-    const rk = grp(-1.6, 0, -ID / 2 + .08, 0, P); for (const y of [1.0, 1.45, 1.9, 2.35]) { add(uvBox(4.2, .04, .1), M.dark, 0, y, 0, rk); }
+    const rk = I.rods = grp(-1.6, 0, -ID / 2 + .08, 0, P); for (const y of [1.0, 1.45, 1.9, 2.35]) { add(uvBox(4.2, .04, .1), M.dark, 0, y, 0, rk); }
     for (let i = 0; i < 4; i++) for (let k = 0; k < 2; k++) { const c = ["#3f6b8e", "#c94b3b", "#c9a06a", "#2f4a3c"][(i + k) % 4], r = add(new THREE.CylinderGeometry(.01, .016, 3.8, 5), stdMat(c, { roughness: .4 }), 0, 1.05 + i * .45 + k * .08, .05 + k * .03, rk, false); r.rotation.z = Math.PI / 2; add(new THREE.CylinderGeometry(.03, .03, .2, 8), M.dark, -1.5, 1.05 + i * .45 + k * .08, .05 + k * .03, rk, false).rotation.z = Math.PI / 2; }
-    placeModel(P, "fish-trophy", { pos: [2.6, 1.55, -ID / 2 + .06], height: .7, fallback: (g) => { const m = new THREE.Mesh(uvBox(1.2, .55, .06), M.dark); m.position.y = .3; g.add(m); } });
+    I.trophy = placeModel(P, "fish-trophy", { pos: [2.6, 1.55, -ID / 2 + .06], height: .7, fallback: (g) => { const m = new THREE.Mesh(uvBox(1.2, .55, .06), M.dark); m.position.y = .3; g.add(m); } });
     const sh = textCanvasTex(384, 96, (g, w, h) => { g.fillStyle = "#3f8087"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = "700 52px 'Gowun Dodum', sans-serif"; g.textAlign = "center"; g.fillText("낚싯대 · 릴", w / 2, 66); });
     add(new THREE.PlaneGeometry(1.6, .4), new THREE.MeshStandardMaterial({ map: sh }), -1.6, 2.75, -ID / 2 + .06, P, false); }, [[0, 0, -ID / 2 - T / 2, IL]]);
   // 왼벽: 루어 벽(타공판에 알록달록 루어) · 창
   mk("left", [-1, 0, 0], (P) => { add(uvBox(T, WH, ID), M.board, -IL / 2 - T / 2, WH / 2, 0, P); add(uvBox(T + .02, .25, ID), M.dark, -IL / 2 - T / 2 + .01, .12, 0, P);
-    const pb = grp(-IL / 2 + .05, 0, -.6, Math.PI / 2, P), peg = textCanvasTex(512, 256, (g, w, h) => { g.fillStyle = "#d9c9a8"; g.fillRect(0, 0, w, h); g.fillStyle = "rgba(60,40,20,.45)"; for (let x = 12; x < w; x += 24) for (let y = 12; y < h; y += 24) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); } });
+    const pb = I.lures = grp(-IL / 2 + .05, 0, -.6, Math.PI / 2, P), peg = textCanvasTex(512, 256, (g, w, h) => { g.fillStyle = "#d9c9a8"; g.fillRect(0, 0, w, h); g.fillStyle = "rgba(60,40,20,.45)"; for (let x = 12; x < w; x += 24) for (let y = 12; y < h; y += 24) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); } });
     add(new THREE.PlaneGeometry(3.6, 1.6), new THREE.MeshStandardMaterial({ map: peg, roughness: .9 }), 0, 1.55, 0, pb, false); const R = mulberry(19), lc = ["#d6402f", "#f2c94c", "#7fbf5a", "#4f8fc0", "#c75a8a", "#f2a13a", "#f7f4ec"];
     for (let i = 0; i < 28; i++) { const x = -1.6 + (i % 7) * .53, y = 2.15 - Math.floor(i / 7) * .38, lg = grp(x, y, .04, 0, pb); add(new THREE.CylinderGeometry(.004, .004, .1, 4), M.iron, 0, -.05, 0, lg, false); const b = add(new THREE.SphereGeometry(.05, 10, 8), stdMat(lc[i % 7], { roughness: .3, metalness: .2 }), 0, -.14, 0, lg, false); b.scale.set(.7, 1.5, .7); add(new THREE.ConeGeometry(.025, .06, 6), stdMat(lc[(i + 3) % 7]), 0, -.24, 0, lg, false).rotation.x = Math.PI; }
     const ls = textCanvasTex(384, 96, (g, w, h) => { g.fillStyle = "#d6402f"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = "700 52px 'Gowun Dodum', sans-serif"; g.textAlign = "center"; g.fillText("루어 · 바늘", w / 2, 66); });
@@ -162,7 +162,7 @@ function fishingInterior() {
   // 오른벽: 수족관(물고기 헤엄) · 미끼 냉장고(Tripo)
   mk("right", [1, 0, 0], (P) => { add(uvBox(T, WH, ID), M.board, IL / 2 + T / 2, WH / 2, 0, P); add(uvBox(T + .02, .25, ID), M.dark, IL / 2 + T / 2 - .01, .12, 0, P);
     placeModel(P, "fish-bait", { pos: [IL / 2 - .45, .02, 1.7], rotY: -Math.PI / 2, height: .9, fallback: (g) => { const m = new THREE.Mesh(softBox(.9, .8, .6, .05), M.white); m.position.y = .4; g.add(m); } }); }, [[IL / 2 + T / 2, 0, 0, ID, Math.PI / 2]]);
-  { const tk = grp(IL / 2 - .5, 0, -1.4, -Math.PI / 2); add(uvBox(2.2, .75, .7), M.dark, 0, .375, 0, tk); add(uvBox(2.1, .9, .6), M.glass, 0, 1.22, 0, tk, false); add(uvBox(2.06, .72, .56), M.water, 0, 1.13, 0, tk, false); add(uvBox(2.2, .08, .7), M.dark, 0, 1.71, 0, tk);
+  { const tk = grp(IL / 2 - .5, 0, -1.4, -Math.PI / 2); I.tank = tk; add(uvBox(2.2, .75, .7), M.dark, 0, .375, 0, tk); add(uvBox(2.1, .9, .6), M.glass, 0, 1.22, 0, tk, false); add(uvBox(2.06, .72, .56), M.water, 0, 1.13, 0, tk, false); add(uvBox(2.2, .08, .7), M.dark, 0, 1.71, 0, tk);
     add(uvBox(2.0, .08, .5), stdMat("#d9c9a8", { roughness: 1 }), 0, .8, 0, tk); for (let i = 0; i < 5; i++) { const pl = add(new THREE.ConeGeometry(.05, .35 + i * .05, 5), stdMat("#4f8a4f"), -.8 + i * .4, 1.0, (i % 2 - .5) * .2, tk, false); pl.rotation.z = (i - 2) * .1; }
     I.tankFish = []; const fc = ["#f2a13a", "#d6402f", "#f2c94c", "#7fbfd0", "#f7f4ec", "#f2a13a"];
     for (let i = 0; i < 6; i++) { const f = new THREE.Group(); const b = new THREE.Mesh(new THREE.SphereGeometry(.06, 10, 8), stdMat(fc[i], { roughness: .4, emissive: col(fc[i]), emissiveIntensity: .15 })); b.scale.set(1.6, 1, .6); f.add(b); const t = new THREE.Mesh(new THREE.ConeGeometry(.04, .07, 4), b.material); t.rotation.z = Math.PI / 2; t.position.x = -.12; f.add(t); tk.add(f); I.tankFish.push({ f, ph: i * 1.7, y: 1.0 + (i % 3) * .18, sp: .4 + (i % 3) * .15 }); }
@@ -180,7 +180,7 @@ function fishingInterior() {
   I.lamps = [[-2.5, 0], [2.0, -.5]].map(([x, z]) => { add(new THREE.CylinderGeometry(.006, .006, .5, 4), M.iron, x, WH - .25, z, S, false); const sh = add(new THREE.ConeGeometry(.28, .22, 16, 1, true), stdMat("#3f8087", { side: THREE.DoubleSide, metalness: .3 }), x, WH - .55, z, S, false); sh.userData.noWalk = true;
     add(new THREE.SphereGeometry(.07, 10, 8), new THREE.MeshStandardMaterial({ color: col("#fff4dc"), emissive: col("#ffd49a"), emissiveIntensity: 2 }), x, WH - .62, z, S, false); const l = new THREE.PointLight(0xffd8a0, 2.4, 9, 1.3); l.position.set(x, WH - .75, z); S.add(l); return l; });
   // 유리 계산대(릴 진열) · 태클박스(Tripo) · 금전 통 · 여우 사장님
-  { const ct = grp(-2.6, 0, 1.4); add(uvBox(2.6, .9, .75), M.dark, 0, .45, 0, ct); add(uvBox(2.5, .5, .65), M.glass, 0, .95, 0, ct, false); add(uvBox(2.62, .05, .77), M.trim, 0, 1.22, 0, ct);
+  { const ct = grp(-2.6, 0, 1.4); I.counter = ct; add(uvBox(2.6, .9, .75), M.dark, 0, .45, 0, ct); add(uvBox(2.5, .5, .65), M.glass, 0, .95, 0, ct, false); add(uvBox(2.62, .05, .77), M.trim, 0, 1.22, 0, ct);
     for (let i = 0; i < 5; i++) { const r = grp(-1 + i * .5, .78, 0, 0, ct); add(new THREE.CylinderGeometry(.08, .08, .07, 16), stdMat(["#c9ced1", "#3a3f40", "#c9a356"][i % 3], { metalness: .6, roughness: .3 }), 0, .04, 0, r).rotation.z = Math.PI / 2; add(uvBox(.04, .1, .04), M.iron, 0, .1, 0, r); }
     placeModel(ct, "fish-tackle", { pos: [.75, 1.25, -.05], rotY: .3, height: .28, fallback: (g) => { const m = new THREE.Mesh(softBox(.45, .22, .28, .03), stdMat("#3f8087")); m.position.y = .11; g.add(m); } });
     add(uvBox(.32, .16, .25), stdMat("#c9a356", { metalness: .5, roughness: .4 }), -.8, 1.33, 0, ct); }
@@ -204,58 +204,59 @@ function fishingInterior() {
     const fk = clamp(.5 + day * .5, .5, 1.05); for (const f of [I.boss, ...I.guests]) { f.setLight(fk); f.animate(time); }
   };
   I.dispose = () => { S.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); for (const f of [I.boss, ...I.guests]) f.dispose(); FISH.live = null; };
+  fishingThings(I);
   FISH.live = I; return I;
 }
 
 /* ---------- 전용 UI: 낚시 수첩 ---------- */
-function fishingUI(box, I) {
-  const st = FISH.st, T = fishTide(), month = T.kst.getUTCMonth() + 1;
-  let sel = null, gear = st.rent ? st.rent.gear : "bamboo", bait = st.rent ? st.rent.bait : "worm";
-  box.innerHTML = `
-  <section class="book" aria-label="낚시 수첩">
-    <header class="bkHead"><b>낚시 수첩</b><span>낚시 상점 · 여우 사장</span></header>
-    <nav class="tabs" role="tablist"><button type="button" data-tab="tide" aria-selected="true">물때표</button><button type="button" data-tab="dex" aria-selected="false">어종 도감</button><button type="button" data-tab="gear" aria-selected="false">도구 빌리기</button></nav>
-    <div class="page" data-page="tide"></div><div class="page" data-page="dex" hidden></div><div class="page" data-page="gear" hidden></div>
-  </section>`;
-  const $q = (s) => box.querySelector(s);
-  const drawTide = () => {
-    const W = 320, H = 150, px = (t) => 18 + t / 24 * (W - 30), py = (v) => H / 2 + 6 - v * 52;
-    let path = ""; for (let i = 0; i <= 96; i++) { const t = i / 4; path += (i ? "L" : "M") + px(t).toFixed(1) + " " + py(T.h(t)).toFixed(1); }
-    const good = []; for (const t of [...T.highs, ...T.lows]) good.push([Math.max(0, t - 1), Math.min(24, t + 1)]);
-    const now = T.hours, nowH = T.h(now), rising = T.h(now + .1) > nowH;
-    $q('[data-page="tide"]').innerHTML = `<div class="tideTop"><div><small>오늘 (음력 ${T.lday}일)</small><b>${T.name}</b></div><p>${T.spring > .75 ? "물이 많이 움직이는 사리 무렵이에요. 고기가 활발해요." : T.spring < .3 ? "물이 조용한 조금 무렵이에요. 갯바위 산책하기 좋아요." : "물살이 적당해요. 방파제 낚시 딱 좋은 날."}</p></div>
-      <svg class="tide" viewBox="0 0 ${W} ${H + 24}" aria-label="오늘 물높이">
-        ${good.map(([a, b]) => `<rect x="${px(a)}" y="6" width="${px(b) - px(a)}" height="${H}" class="good"/>`).join("")}
-        <path d="${path} L${px(24)} ${H + 6} L${px(0)} ${H + 6}Z" class="water"/><path d="${path}" class="line"/>
-        ${[0, 6, 12, 18, 24].map((t) => `<text x="${px(t)}" y="${H + 20}" class="ax">${t}시</text>`).join("")}
-        <line x1="${px(now)}" x2="${px(now)}" y1="4" y2="${H + 6}" class="now"/><circle cx="${px(now)}" cy="${py(nowH)}" r="5" class="dot"/><text x="${px(now) + (now > 17 ? -6 : 6)}" y="16" class="nowT" text-anchor="${now > 17 ? "end" : "start"}">지금 ${hhmm(now)}</text>
-      </svg>
-      <ul class="tideList"><li><i class="hi"></i>만조 <b>${T.highs.map(hhmm).join(" · ")}</b></li><li><i class="lo"></i>간조 <b>${T.lows.map(hhmm).join(" · ")}</b></li><li><i class="gd"></i>입질 좋은 때: 물이 바뀌기 앞뒤 한 시간</li></ul>
-      <p class="say">지금은 물이 <b>${rising ? "들어오는(들물)" : "빠지는(날물)"}</b> 중이에요. ${rising ? "방파제 끝으로 가 봐요." : "갯벌 물골에서 망둥어가 잘 나와요."}</p>`;
-  };
-  const drawDex = () => {
-    const pg = $q('[data-page="dex"]');
-    pg.innerHTML = `<p class="note">${month}월에 잘 나오는 물고기는 <b>${FISH_DEX.filter((f) => f[5].includes(month)).map((f) => f[1]).join(" · ") || "없어요"}</b>.</p>
-      <ul class="dex">${FISH_DEX.map((f) => `<li class="${f[5].includes(month) ? "now" : ""} ${sel === f[0] ? "on" : ""}" data-fish="${f[0]}" tabindex="0" role="button">${fishSvg(f)}<b>${f[1]}</b><small>${f[5].includes(month) ? "지금 철" : `${f[5][0]}~${f[5][f[5].length - 1]}월`}</small></li>`).join("")}</ul>
-      ${sel ? (() => { const f = FISH_DEX.find((x) => x[0] === sel); return `<div class="fishCard">${fishSvg(f, 200, 90)}<div><b>${f[1]}</b><p>${f[7]}</p><dl><dt>자리</dt><dd>${f[6]}</dd><dt>철</dt><dd>${f[5].join(" · ")}월</dd><dt>잡은 수</dt><dd>아직 0마리</dd></dl></div></div>`; })() : '<p class="say">물고기를 누르면 여우 사장님이 알려 줘요.</p>'}`;
-  };
-  const drawGear = () => {
-    $q('[data-page="gear"]').innerHTML = `<p class="say">처음 오셨으면 한 벌 빌려 가요. <small>낚시는 다음 업데이트에서 할 수 있어요.</small></p>
-      <h4>낚싯대</h4><div class="opts">${FISH_GEAR.map(([id, n, d, c]) => `<button type="button" data-gear="${id}" aria-pressed="${gear === id}"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 52L52 8" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cx="16" cy="44" r="6" fill="#c9ced1" stroke="#2b2a22" stroke-width="2"/><path d="M52 8q2 20 -4 34" fill="none" stroke="#2b2a22" stroke-width="1"/></svg><b>${n}</b><small>${d}</small></button>`).join("")}</div>
-      <h4>미끼</h4><div class="opts">${FISH_BAIT.map(([id, n, d]) => `<button type="button" data-bait="${id}" aria-pressed="${bait === id}"><b>${n}</b><small>${d}</small></button>`).join("")}</div>
-      <button type="button" class="rent">${st.rent ? "바꿔 빌리기" : "한 벌 빌리기"}</button>
-      ${st.rent ? `<p class="rented">빌린 것: <b>${FISH_GEAR.find((x) => x[0] === st.rent.gear)[1]} · ${FISH_BAIT.find((x) => x[0] === st.rent.bait)[1]}</b> (${st.rent.date})</p>` : ""}`;
-  };
-  const setTab = (t) => { box.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.tab === t))); box.querySelectorAll(".page").forEach((p) => { p.hidden = p.dataset.page !== t; }); };
-  box.addEventListener("click", (e) => {
-    const f = e.target.closest("[data-fish]"); if (f) { sel = f.dataset.fish; if (!st.seen.includes(sel)) { st.seen.push(sel); fishSave(); } drawDex(); return; }
-    const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.tab) return setTab(b.dataset.tab);
-    if (b.dataset.gear) { gear = b.dataset.gear; return drawGear(); }
-    if (b.dataset.bait) { bait = b.dataset.bait; return drawGear(); }
-    if (b.classList.contains("rent")) { st.rent = { gear, bait, date: T.kst.toISOString().slice(0, 10) }; fishSave(); drawGear(); toast("낚시 도구 한 벌을 빌렸어요. 물때 맞춰 가 봐요!"); }
-  });
-  drawTide(); drawDex(); drawGear(); setTab("tide");
+/* ---------- 가게 안에서 직접: 여우 사장님(물때표 · 도구 빌리기 1인칭) · 계산대 도감 책(1인칭) · 수족관 · 루어 벽 · 낚싯대 벽 · 박제 ---------- */
+function fishingThings(I) {
+  const st = FISH.st;
+  thing(I, I.boss.root, { label: "여우 사장님", info: () => { const T = fishTide(); return { cat: "사장님", color: "#3f8087", title: "여우 사장님", desc: `“오늘은 <b>${T.name}</b>이에요. ${T.spring > .75 ? "물이 많이 움직여서 고기가 활발해요." : T.spring < .3 ? "물이 조용해요. 갯바위 산책하기 좋아요." : "방파제 낚시 딱 좋은 날이죠."}”`, meta: st.rent ? `빌린 것: ${FISH_GEAR.find((x) => x[0] === st.rent.gear)[1]} · ${FISH_BAIT.find((x) => x[0] === st.rent.bait)[1]}` : "",
+    actions: [{ label: "물때표 보기", run: () => fishTidePaper(I) }, { label: st.rent ? "도구 바꿔 빌리기" : "도구 빌리기", primary: false, run: () => fishRentPaper(I) }] }; } });
+  thing(I, I.counter, { label: "계산대 · 어종 도감", info: () => ({ cat: "계산대", color: "#3f8087", title: "유리 계산대 · 도감 책", desc: "유리 안엔 릴, 위엔 손때 묻은 어종 도감이 펼쳐져 있어요.", actions: [{ label: "도감 넘겨 보기", run: () => fishDexPaper(I) }] }) });
+  thing(I, I.tank, { label: "수족관", info: () => ({ cat: "수족관", color: "#4f8fc0", title: "작은 수족관", desc: "주황 · 노랑 물고기 여섯 마리가 헤엄쳐요. 사장님 말로는 다 이름이 있대요." }) });
+  if (I.lures) thing(I, I.lures, { label: "루어 · 바늘 벽", info: () => ({ cat: "루어", color: "#d6402f", title: "루어 · 바늘 벽", desc: "반짝이 스푼, 작은 물고기 모양 미노우, 바늘 묶음이 스물여덟 가지." }) });
+  if (I.rods) thing(I, I.rods, { label: "낚싯대 벽", info: () => ({ cat: "낚싯대", color: "#3f6b8e", title: "낚싯대 · 릴 벽", desc: "대나무 낚싯대부터 원투대 · 루어대까지. 빌리려면 사장님께.", actions: [{ label: "사장님께 빌리기", run: () => fishRentPaper(I) }] }) });
+  if (I.trophy) thing(I, I.trophy, { label: "박제 물고기", info: () => ({ cat: "액자", color: "#5a3d2a", title: "사장님의 감성돔", desc: "“그해 가을 방파제 끝에서 잡은 녀석이에요. 52cm!”" }) });
+}
+function fishFocus(I, obj, y = 1.2) { const P = new THREE.Vector3(); obj.getWorldPosition(P); P.y = y; return P; }
+function fishTidePaper(I) {   // 1인칭 물때표 (오늘 한국 시각 · 음력)
+  const T = fishTide(), W = 320, H = 150, px = (t) => 18 + t / 24 * (W - 30), py = (v) => H / 2 + 6 - v * 52;
+  let path = ""; for (let i = 0; i <= 96; i++) { const t = i / 4; path += (i ? "L" : "M") + px(t).toFixed(1) + " " + py(T.h(t)).toFixed(1); }
+  const good = [...T.highs, ...T.lows].map((t) => [Math.max(0, t - 1), Math.min(24, t + 1)]), now = T.hours, rising = T.h(now + .1) > T.h(now);
+  ixPaper(I, { focus: fishFocus(I, I.counter, 1.25), dist: 1.6, pitch: 1.15, wide: true, build: (sheet, P) => {
+    P.title("오늘의 물때", `음력 ${T.lday}일 · ${T.name}`);
+    P.text(`<svg viewBox="0 0 ${W} ${H + 24}" style="width:100%;height:auto;display:block;background:linear-gradient(#f4fafb,#e6f2f3);border-radius:10px">${good.map(([a, b]) => `<rect x="${px(a)}" y="6" width="${px(b) - px(a)}" height="${H}" fill="rgba(242,201,76,.25)"/>`).join("")}<path d="${path} L${px(24)} ${H + 6} L${px(0)} ${H + 6}Z" fill="rgba(79,143,192,.25)"/><path d="${path}" fill="none" stroke="#2f6a70" stroke-width="2.5"/>${[0, 6, 12, 18, 24].map((t) => `<text x="${px(t)}" y="${H + 20}" font-size="10" text-anchor="middle" fill="#6d7f80">${t}시</text>`).join("")}<line x1="${px(now)}" x2="${px(now)}" y1="4" y2="${H + 6}" stroke="#d6402f" stroke-dasharray="3 3"/><circle cx="${px(now)}" cy="${py(T.h(now))}" r="5" fill="#d6402f" stroke="#fff" stroke-width="2"/></svg>
+      <p class="pText">만조 <b>${T.highs.map(hhmm).join(" · ")}</b> · 간조 <b>${T.lows.map(hhmm).join(" · ")}</b> · 노란 띠는 입질 좋은 때(물 바뀌기 앞뒤 한 시간).</p>
+      <p class="pText">지금 ${hhmm(now)}, 물이 <b>${rising ? "들어오는(들물)" : "빠지는(날물)"}</b> 중이에요. ${rising ? "방파제 끝으로 가 봐요." : "갯벌 물골에서 망둥어가 잘 나와요."}</p>`, "");
+    P.done("일어나기", P.close);
+  } });
+}
+function fishDexPaper(I) {   // 1인칭 어종 도감: 넘겨 보며 고르기
+  const st = FISH.st, month = fishTide().kst.getUTCMonth() + 1; let sel = null;
+  ixPaper(I, { focus: fishFocus(I, I.counter, 1.25), dist: 1.6, pitch: 1.15, wide: true, build: (sheet, P) => {
+    P.title("섬 어종 도감", `${month}월`);
+    const box = P.text("", "");
+    const draw = () => { box.innerHTML = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${FISH_DEX.map((f) => `<div data-fish="${f[0]}" style="cursor:pointer;display:grid;justify-items:center;padding:6px 2px;border-radius:10px;border:1px solid #e2eceb;background:${f[5].includes(month) ? "#f1f9f8" : "#fff"};${sel === f[0] ? "box-shadow:0 0 0 2px #f2c94c" : ""};opacity:${f[5].includes(month) ? 1 : .7}">${fishSvg(f)}<b style="font-size:13px">${f[1]}</b><small style="font-size:11px;color:#6d7f78">${f[5].includes(month) ? "지금 철" : `${f[5][0]}~${f[5][f[5].length - 1]}월`}</small></div>`).join("")}</div>
+      ${sel ? (() => { const f = FISH_DEX.find((x) => x[0] === sel); return `<p class="pText"><b>${f[1]}</b> — ${escHTML(f[7])}<br>자리: ${escHTML(f[6])} · 철: ${f[5].join(" · ")}월 · 잡은 수: 아직 0마리</p>`; })() : '<p class="pText">물고기를 누르면 자세히 봐요.</p>'}`; };
+    box.addEventListener("click", (e) => { const d = e.target.closest("[data-fish]"); if (!d) return; e.stopPropagation(); sel = d.dataset.fish; if (!st.seen.includes(sel)) { st.seen.push(sel); fishSave(); } draw(); });
+    draw(); P.done("일어나기", P.close);
+  } });
+}
+function fishRentPaper(I) {   // 1인칭 대여 쪽지: 낚싯대 · 미끼에 펜 동그라미 · 서명 · 내 도장
+  const st = FISH.st, T = fishTide(); let gear = st.rent ? st.rent.gear : null, bait = st.rent ? st.rent.bait : null, signed = false, stamped = false, bot = null;
+  ixPaper(I, { focus: fishFocus(I, I.counter, 1.25), dist: 1.6, pitch: 1.15, build: (sheet, P) => {
+    P.title("낚시 도구 대여증", "낚시 상점 · 여우 사장");
+    const chk = () => { if (!bot) return; const need = [!gear && "낚싯대", !bait && "미끼", !signed && "서명", !stamped && "도장"].filter(Boolean); bot.set(!need.length, need.length ? need.join(" · ") + "이 필요해요" : "다 썼어요"); };
+    P.row("낚싯대", P.circles(FISH_GEAR.map(([id, n]) => [id, escHTML(n)]), gear, (v) => { gear = v; chk(); }));
+    P.row("미끼", P.circles(FISH_BAIT.map(([id, n]) => [id, escHTML(n)]), bait, (v) => { bait = v; chk(); }));
+    P.row("빌린 날", `<span class="hand" style="font-size:26px">${T.kst.getUTCFullYear()}. ${T.kst.getUTCMonth() + 1}. ${T.kst.getUTCDate()}.</span>`);
+    P.row("빌린 사람", P.sign(() => { signed = true; chk(); }));
+    P.text("낚시는 다음 업데이트에서 할 수 있어요. 도구는 그때까지 맡아 둘게요.");
+    bot = P.done("빌리기", () => { st.rent = { gear, bait, date: T.kst.toISOString().slice(0, 10) }; fishSave(); P.fly(() => { P.close(); toast("낚시 도구 한 벌을 빌렸어요. 물때 맞춰 가 봐요!"); }); }, false);
+    P.stamp(() => ((OFC.st && OFC.st.reg && OFC.st.reg.name) || "손님").slice(0, 3), () => { stamped = true; chk(); }); chk();
+  } });
 }
 
-BUILDINGS.push({ id: "fishing", name: "낚시 상점", isle: "main", plots: [11], settle: true, desc: "상점가 서쪽 끝 바다색 판잣집 낚시 가게. 오늘의 물때를 알려 주고 낚싯대를 빌려줘요. 처마엔 부표가 주렁주렁.", exterior: fishingExterior, interior: fishingInterior, ui: fishingUI });
+BUILDINGS.push({ id: "fishing", name: "낚시 상점", isle: "main", plots: [11], settle: true, desc: "상점가 서쪽 끝 바다색 판잣집 낚시 가게. 오늘의 물때를 알려 주고 낚싯대를 빌려줘요. 처마엔 부표가 주렁주렁.", exterior: fishingExterior, interior: fishingInterior, ui: null });

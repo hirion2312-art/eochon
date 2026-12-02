@@ -25,7 +25,7 @@ function outlineOn(g, on) {   // 메시마다 한 번 준비하고 켜고 꺼요
 }
 const escHTML = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-function thing(I, obj, spec) { obj.userData.thing = spec; obj.userData.label = spec.label; (I.pickables = I.pickables || []).push(obj); if (!I.onPick) I.onPick = (o) => ixSelect(I, o); return obj; }
+function thing(I, obj, spec) { if (!obj) { console.warn("고를 것을 못 찾았어요:", spec.label); return null; } obj.userData.thing = spec; obj.userData.label = spec.label; (I.pickables = I.pickables || []).push(obj); if (!I.onPick) I.onPick = (o) => ixSelect(I, o); return obj; }
 function ixSelect(I, o) {
   const card = $("itemCard");
   if (IX.sel && IX.sel !== o) { outlineOn(IX.sel, false); const sp = IX.sel.userData.thing; if (sp && sp.onDeselect) sp.onDeselect(IX.sel); }

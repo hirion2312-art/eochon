@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
   const p = await b.newPage({ viewport: { width: +(process.env.VW || 1280), height: +(process.env.VH || 800) } }); const errs = [];
   p.on('pageerror', (e) => errs.push('PE ' + e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto('http://localhost:8790/index.html', { timeout: 120000 }); await p.waitForFunction(() => window.G2, null, { timeout: 300000 });
-  await p.evaluate(() => { for (const k of ['g2.office.v1', 'g2.mart.v1']) try { localStorage.removeItem(k); } catch (e) {} });
+  await p.evaluate(() => { for (const k of ['g2.office.v1', 'g2.mart.v1', 'g2.home.v1', 'g2.station.v1', 'g2.realty.v1', 'g2.fish.v1']) try { localStorage.removeItem(k); } catch (e) {} });
   const shot = (nm) => p.screenshot({ path: `${out}/ix-${tag}-${nm}.png` });
   const pick = (label) => p.evaluate((label) => { const I = window.G2.BLD.inside, o = I.pickables.find((x) => x.userData.label === label || x.userData.id === label); window.G2.ixSelect(I, o); return !!o; }, label);
   const act = async (i = 0) => { await p.click(`#itemCard [data-act="${i}"]`, { force: true }); };
@@ -40,6 +40,31 @@ const { chromium } = require('playwright');
     R.mart = await p.evaluate(() => ({ stamps: window.G2.MART.st.stamps, bag: window.G2.MART.st.bag }));
     await pick('씨앗 달력'); await act(0); await p.waitForTimeout(1800); await shot('mart-cal'); await p.keyboard.press('Escape'); await p.waitForTimeout(600);
     await leave();
+  }
+  if (!only || only === 'home') {
+    await enter('home'); R.homePanel = await p.evaluate(() => document.getElementById('inUI').hidden); await shot('home-in');
+    await pick('벽 · 벽지'); await p.waitForTimeout(800); await shot('home-wall'); await act(1); await p.waitForTimeout(500); R.wall = await p.evaluate(() => window.G2.HOME.st.wall);
+    await pick('집 공책'); await act(0); await p.waitForTimeout(1800); await p.fill('#paper textarea.hand', '오늘 처음으로 공책을 썼다.'); await shot('home-diary'); await p.click('#paper .pBot button'); await p.waitForTimeout(1200);
+    R.diary = await p.evaluate(() => (window.G2.HOME.st.diary || []).length); await leave();
+  }
+  if (!only || only === 'station') {
+    await enter('station'); await pick('매표 창구 · 곰 역장님'); await p.waitForTimeout(800); await shot('station-bear'); await act(0); await p.waitForTimeout(1800);
+    await p.click('#paper [data-to]:not([data-to="eochon"]) >> nth=0', { force: true }); await p.waitForTimeout(300); await stampAt('#paper .receipt'); await p.waitForTimeout(600); await shot('station-ticket');
+    R.tickets = await p.evaluate(() => window.G2.STN.st.tickets); await p.keyboard.press('Escape'); await p.waitForTimeout(800);
+    await pick('매표 창구 · 곰 역장님'); await act(1); await p.waitForTimeout(1800); await stampAt('#paper .sheet'); await p.waitForTimeout(900); await shot('station-stamp'); R.stamp = await p.evaluate(() => window.G2.STN.st.stamps.eochon || null);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(600); await leave();
+  }
+  if (!only || only === 'realty') {
+    await enter('realty'); await pick('지적도'); await p.waitForTimeout(800); await shot('realty-map0'); await act(0); await p.waitForTimeout(1800);
+    await p.click('#paper [data-lot="5"]', { force: true }); await p.waitForTimeout(300); await p.click('#paper [data-pin]', { force: true }); await p.waitForTimeout(300); await shot('realty-map'); R.picks = await p.evaluate(() => window.G2.RLT.st.picks);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(700); await pick('토선생'); await act(0); await p.waitForTimeout(1800); await shot('realty-contract'); await p.keyboard.press('Escape'); await p.waitForTimeout(600);
+    await pick('토선생'); await act(1); await p.waitForTimeout(1800); await p.click('#paper [data-ad="2"]', { force: true }); await p.waitForTimeout(300); await shot('realty-ads'); await p.keyboard.press('Escape'); await p.waitForTimeout(600); await leave();
+  }
+  if (!only || only === 'fishing') {
+    await enter('fishing'); await pick('여우 사장님'); await p.waitForTimeout(800); await shot('fish-boss'); await act(0); await p.waitForTimeout(1800); await shot('fish-tide'); await p.keyboard.press('Escape'); await p.waitForTimeout(700);
+    await pick('여우 사장님'); await act(1); await p.waitForTimeout(1800); await p.click('#paper .circles >> nth=0 >> .opt >> nth=0'); await p.click('#paper .circles >> nth=1 >> .opt >> nth=1'); await sign(); await stampAt('#paper .signPad'); await p.waitForTimeout(500); await shot('fish-rent');
+    await p.click('#paper .pBot button'); await p.waitForTimeout(1200); R.rent = await p.evaluate(() => window.G2.FISH.st.rent);
+    await pick('계산대 · 어종 도감'); await act(0); await p.waitForTimeout(1800); await p.click('#paper [data-fish="bream"]', { force: true }); await shot('fish-dex'); await p.keyboard.press('Escape'); await p.waitForTimeout(600); await leave();
   }
   console.log(JSON.stringify(R)); console.log(errs.filter((e) => !/404|GL Driver/.test(e)).slice(0, 10).join('\n') || 'no errors'); await b.close();
 })();

@@ -37,13 +37,14 @@
 - 맵 기획 지도(2차안): https://claude.ai/artifact/DtJoFh7LYty2mou4CDNNdC · 시안 5개: https://claude.ai/artifact/BJTx3rVUigFb5XtzYC8dLH
 - 준비 노트(어촌생활에서 배운 것): 저장소 루트 [`../GUINONG2.md`](../GUINONG2.md)
 
-**지금 상황 한눈에 (2026-12-01 · v0.12.0)**
-- 지은 건물 5: ① 내 판자집 ② 어촌역 + 역전 광장 · 기사님 트럭 ③ 본섬 동사무소 ④ 윗마을 복덕방 ⑤ 들섬 섬마을마트 — 모두 바깥 · 안 · 전용 UI(집 수첩 · 매표소 창구 · 민원 창구 · 복덕방 장부 · 장보기 수첩)
+**지금 상황 한눈에 (2026-12-02 · v0.13.0)**
+- 지은 건물 6: ① 내 판자집 ② 어촌역 + 역전 광장 · 기사님 트럭 ③ 본섬 동사무소 ④ 윗마을 복덕방 ⑤ 들섬 섬마을마트 ⑥-1 상점가 낚시 상점
+- **건물 안은 체험형(v0.13.0, 사용자 결정 2026-12-02)**: 오른쪽 수첩 UI는 없어요. 안에서 걷고, 고르면 흰 테두리 + 옆 정보 상자, 종이는 1인칭으로 직접 써요(시안 https://claude.ai/artifact/XJv5p1w3V54Lk5DtV2XxnG). 새 건물도 `ui: null`로 두고 `thing()` · `ixPaper()`로 만들어요 — 4장 `84i_interact.js`
 - **Tripo 협찬 릴스**(2026-12-01 사용자): 제작 과정을 릴스로 올려요. Tripo로 소품을 만들 때마다 `making/<건물>/`에 프롬프트 · 미리보기(`tripo-*.webp`) · 넣기 전 · 후 화면(같은 카메라)을 남기고 `tools/check/reel_cards.js`로 세로 카드를 만들어요. **「전」 화면은 모델을 받기 전에 찍어요**(받은 뒤라면 `dist/models/`에서 그 건물 모델만 지우고 찍기). 본보기: `making/mart/`
 - 캐릭터: Tripo 몸 1개(관절 18개) 위에 시작 동물 6 · 부품 · 표정(v0.10.0) · 섬을 직접 걷기(v0.11.0). 서버 · 아티팩트 둘 다 v0.11.0으로 올렸어요(2026-12-01)
 - 걸어 다니기(v0.11.0): 다섯 섬과 건물 4곳 · 트럭까지 걸어가요. 해돋이섬 · 별빛섬은 열차로, 등대섬은 아직 못 가요. 서버 · 아티팩트에 올렸어요(2026-12-01)
 - 섬: 징검다리 군도 8섬 · 건물 터 35 · 순환선 4역. 길 · 터 정리 끝(`tools/check/survey.js`로 확인)
-- Tripo 모델 28개(동사무소 6 · 섬 소품 8 · 복덕방 6 · 마트 8) — 7장 표. 아티팩트는 16MB 한도라 **가장 새 건물 모델부터 약 11MB만** 넣어요(v0.12.0: 마트 8 · 복덕방 5). 나머지는 `--embed-skip=`으로 빼서 코드 모양으로 보여요 — 서버판엔 다 있어요. v0.12.0 목록: `island-fan,island-mailbox,island-onggi,island-pyeongsang,island-radio,island-stove,island-truck,island-vending,office-amp,office-bicycle,office-cabinet,office-plant,office-ticket,office-water,realty-safe` 질감은 줄이지 않아요(정식은 서버로)
+- Tripo 모델 40개(동사무소 6 · 섬 소품 8 · 복덕방 6 · 마트 8 · 마트 물건 12). 남은 것: 마트 씨앗 6 · 낚시 상점 6(승인 받음, 아직 안 만듦 — Tripo가 이제 면 수 20000 이상만 받아요) — 7장 표. 아티팩트는 16MB 한도라 **가장 새 건물 모델부터 약 11MB만** 넣어요(v0.12.0: 마트 8 · 복덕방 5). 나머지는 `--embed-skip=`으로 빼서 코드 모양으로 보여요 — 서버판엔 다 있어요. v0.12.0 목록: `island-fan,island-mailbox,island-onggi,island-pyeongsang,island-radio,island-stove,island-truck,island-vending,office-amp,office-bicycle,office-cabinet,office-plant,office-ticket,office-water,realty-safe` 질감은 줄이지 않아요(정식은 서버로)
 - 서버: https://guinong.140-238-11-169.sslip.io (Oracle · 5-1장) · 배포 `bash guinong2/tools/deploy.sh`
 - 아직: 멀티플레이 API · 실제 집 공사(복덕방 계약 다음) · 상점가부터 남은 건물 · 마트 씨앗을 심는 밭 가꾸기 — [`WORK.md`](WORK.md)
 
@@ -108,6 +109,9 @@
 | `86_station.js` | 건물 ② 어촌역 + 역전 광장 · 기사님 트럭 (`STN`, 「매표소 창구」, `rideTrain`) |
 | `87_office.js` | 건물 ③ 본섬 동사무소 (`OFC`, 「민원 창구」: 번호표 · 전입 신고 → 섬 주민 카드 · 마을 방송 `castScript` · 이웃 게시판). 기록 `g2.office.v1`. Tripo 소품 6가지를 `placeModel`로 |
 | `88_realty.js` | 건물 ④ 윗마을 복덕방 (`RLT`, 「복덕방 장부」: 집터 지도 · 찜 · 집 늘리기 조건 → 건축 계약서 `RLT.st.contract` · 매물 쪽지 → 현장 보기). 기와지붕 `giwaRoof` · 질감 `giwaTex` · `hanjiTex` · `stoneSlabTex` · 지적도 `drawCadastral`. 기록 `g2.realty.v1` |
+| `84i_interact.js` | **건물 안 체험 공통 틀**: `thing(I, 물체, { label, info: () => ({ cat, color, title, desc, price, meta, actions: [{ label, run, primary }] }) })`로 고를 것 등록 → 흰 테두리(스텐실, 렌더러 `stencil: true`) · 옆 정보 상자(`#itemCard`) · `ixCard()` 다시 그리기. `ixPaper(I, { focus, dist, pitch, yaw, wide, build(sheet, P), onClose })` 1인칭 종이: `P.title · P.row · P.text · P.hand · P.handArea · P.circles · P.sign · P.stamp(글자, 할 일) · P.done(글, 할 일) · P.fly · P.close`. Esc는 종이 → 고른 것 → 나가기 순 |
+| `89w_inside_walk.js` | 건물 안 걷기(`IW`): 안 장면을 20cm 칸으로 나눠 막기 · 사람은 동그라미. `I.walkStart`가 문 안쪽. E는 가까운 고를 것, 문 앞이면 나가기 |
+| `88f_fishing.js` | 건물 ⑥-1 상점가 낚시 상점 (`FISH`, 물때 `fishTide()` · 도감 `FISH_DEX` · 대여 `FISH.st.rent`). 기록 `g2.fish.v1` |
 | `88m_mart.js` | 건물 ⑤ 들섬 섬마을마트 (`MART`, 「장보기 수첩」: 장보기 `MART_ITEMS` 18가지 · 씨앗 달력 `MART_SEEDCAL` · 계산대 → 영수증 · 적립 도장 10칸 → 선물 `MART_GIFTS` · 살림 바구니 `MART.st.bag`). 가게 앞이 북쪽 큰길을 보게 터 안에 한 번 더 돌린 그룹(`MART.frame.G`). 돈은 아직 없음. 기록 `g2.mart.v1` |
 | `89_walk.js` | 걸어 다니기(`WALK`): 이동 · 카메라 · 설 수 있는 자리(`standAt`) · 문 앞 단추 · 조이스틱. 아래 「걷기」를 봐요 |
 | `90_main.js` | 렌더러 · 시간 적용(`applyTime`에서 건물마다 `…ExteriorUpdate`) · 시작 순서(`boot`) · 콘솔용 `window.G2` |
@@ -179,7 +183,7 @@ cd guinong2/dist && python3 -m http.server 8790
 5. ✅ 들섬 섬마을마트 (v0.12.0)
 - 마트 씨앗(`MART.st.bag`의 seed 갈래)을 들섬 밭 · 비닐하우스에 심는 밭 가꾸기 — 다음 큰 놀이감이에요.
 - 복덕방 계약(`RLT.st.contract.stage`)을 받아 판자집을 실제로 늘리는 공사 — `HOME.st.stage`를 올리고 `85_home.js` 바깥 · 안을 단계별로 바꿔요. 지금은 예약만 돼요.
-6. **상점가(11~17번)** ← 다음 → 포구섬(3~10번) → 들섬 → 모래톱섬 → 작은 섬들(역마다 스탬프가 하나씩 열려요)
+6. 상점가: ✅ 낚시 상점(11) · 다음은 방류소(12) → 얼굴 공방(13) → 회 센터(14) → 옷가게(15) → 행운 복권방(16) → 낭만 은행(17) → 포구섬(3~10번) → 들섬 → 모래톱섬 → 작은 섬들(역마다 스탬프가 하나씩 열려요)
 
 **그 밖에**
 - 순환선의 다른 역(모래톱 · 해돋이 · 별빛)은 아직 빈 터예요. 열차를 타고 내리면 빈 터가 보여요.
