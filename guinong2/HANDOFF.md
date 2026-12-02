@@ -146,7 +146,7 @@ BUILDINGS.push({ id, name, isle, plots: [터 번호], settle: true /* 길이 옆
 - 기록은 `g2.yc.v1`(돈 · 가방 · 도감 · 장비 · 경험치). 돈 단위는 100원(`YC.won`).
 - 상점(`88f_fishing.js`)은 `fshShopPaper` · `fshSellPaper` · `fshDexPaper`로 같은 화면을 써요. 가방 · 도감 · 장비 보기도 `fshBagView` · `fshDexView` · `fshGearView` 하나로 같이 써요.
 - 물고기 · 낚싯대 3D는 `tools/build.py`가 맨 위 `fish/models*.json` · `a/rods.json` · `a/reels.json`을 `dist/yc/`(15MB)로 복사해요. 아티팩트에는 너무 커서 안 넣어요 → 아티팩트에선 그림 물고기 · 코드 낚싯대로 보여요.
-- 점검: `node tools/check/fishing.js`(장비별 이길 확률 · 미끼 등급 · 팔기 값). 콘솔: `G2.FSH` · `G2.YC` · `G2.YCP` · `G2.fshStart()`.
+- 점검: `node tools/check/fishrules.js`(장비별 이길 확률 · 미끼 등급 · 팔기 값). 콘솔: `G2.FSH` · `G2.YC` · `G2.YCP` · `G2.fshStart()`.
 - 한계: 배 · 업적 · 같이 낚시 · 대회 · 소리 없음. 상인 낚싯대 · 그물 말고 다른 도구는 빼 뒀어요. 등급 0~1 확률은 원본처럼 계산하지 않아요(거의 100%).
 
 ## 5. 빌드 · 점검

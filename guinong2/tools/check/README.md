@@ -35,4 +35,4 @@ cd guinong2/dist && python3 -m http.server 8790
 | `presets.js` | 시작 동물 6종(`kinds`) · 표정 9종(`expr`) 한 장씩 |
 | `mix.js` · `extremes.js` · `tabs.js` | 부품 섞기 · 막대 끝값 · 공방 탭(컴퓨터 · 휴대폰) |
 | `glbchk.js` · `make_test_glb.py` | 3D 모델 통로 점검: 시험 상자 .glb를 만들어 `assets/models/`에 넣고 빌드 → 불러와지는지 (`MODEL=이름`) |
-| `fishing.js` | 낚시 규칙(숫자만, 브라우저 · playwright 없이): `node tools/check/fishing.js` → 어종 수 · 장비별 이길 확률 · 미끼 등급 · 팔기 값 |
+| `fishrules.js` | 낚시 규칙(숫자만, 브라우저 · playwright 없이): `node tools/check/fishrules.js` → 어종 수 · 장비별 이길 확률 · 미끼 등급 · 팔기 값 |
