@@ -18,3 +18,4 @@
 | `mart-item-candle` 양초 두 개 | 살림 매대(왼벽) | two plain white household candles tied together with brown string, slightly melted tops | 약 1분 | `01a23491-6de5-78f6-9aa0-7037ff74a94f` |
 | `mart-item-cloth` 행주 세 장 | 살림 매대(왼벽) | three folded white cotton dish cloths with a thin blue stripe, stacked neatly | 약 1분 40초 | `01a23496-7b18-71c6-b5f5-8095d5d616a3` |
 | `mart-item-coil` 모기향 | 살림 매대(왼벽) | a green spiral mosquito coil resting on a small round metal stand with a tiny wisp of smoke | 약 1분 25초 | `01a23498-aa35-70b1-a00b-763ffc5b98ce` |
+| `mart-item-bulb` 전구 | 살림 매대(왼벽) | a classic pear-shaped glass light bulb with a brass screw base and a warm glowing filament, standing upright | 약 1분 10초 | `01a2349b-77b3-72e6-a0ff-887c990bb020` |

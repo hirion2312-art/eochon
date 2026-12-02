@@ -101,7 +101,7 @@ function buildBuildings(scene) {
   // 카드 · 안 화면 단추
   $("bcClose").onclick = () => hideBCard(); $("bcEnter").onclick = () => { const b = BLD.card; hideBCard(); if (!b) return; if (b.action) b.action(); else enterBuilding(b.id); };
   $("inExit").onclick = () => exitBuilding();
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && BLD.inside) exitBuilding(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && BLD.inside && !IX.paper && !IX.sel) exitBuilding(); });   // 종이 · 고른 것이 있으면 그것부터 닫아요 (84i_interact)
   const el = $("gl"), ray = new THREE.Raycaster(), v2 = new THREE.Vector2(); let down = null;
   el.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY }; });
   el.addEventListener("pointerup", (e) => {
@@ -128,18 +128,18 @@ function enterBuilding(id) {
     I.view = { yaw: I.yaw0 ?? .55, pitch: I.pitch0 ?? .72, dist: I.dist0 ?? 9, tYaw: I.yaw0 ?? .55, tPitch: I.pitch0 ?? .72, tDist: I.dist0 ?? 9 };
     BLD.inside = I; document.body.classList.add("inside");
     $("inEyebrow").textContent = ISLES[b.isle].name + " · " + b.name; $("inTitle").textContent = I.title || b.name;
-    const box = $("inUI"); box.innerHTML = ""; box.className = "inUI " + (I.uiClass || ""); if (b.ui) b.ui(box, I);
+    const box = $("inUI"); box.innerHTML = ""; box.className = "inUI " + (I.uiClass || ""); I.noPanel = !b.ui; box.hidden = I.noPanel; if (b.ui) b.ui(box, I);   // 수첩이 없는 건물은 안에서 직접 골라요 (84i_interact)
     $("inside").hidden = false; insideFit(); $("inWalkBtn").textContent = "걸어 보기";
-    if (WALK.on) setTimeout(() => { if (BLD.inside === I) inWalkStart(); }, 450);   // 섬에서 걷다가 들어오면 안에서도 바로 걸어요
+    if (WALK.on || I.noPanel) setTimeout(() => { if (BLD.inside === I) inWalkStart(); }, 450);   // 섬에서 걷다가 들어왔거나 수첩 없는 건물이면 안에서 바로 걸어요
   }), 700);
 }
 function exitBuilding() {
   const I = BLD.inside; if (!I) return;
-  fadeTo(() => { inWalkLeave(); if (I.dispose) I.dispose(); BLD.inside = null; $("itemCard").hidden = true; document.body.classList.remove("inside"); $("inside").hidden = true; $("inUI").innerHTML = ""; });
+  fadeTo(() => { ixPaperClose(); ixSelect(I, null); inWalkLeave(); if (I.dispose) I.dispose(); BLD.inside = null; $("itemCard").hidden = true; document.body.classList.remove("inside"); $("inside").hidden = true; $("inUI").innerHTML = ""; });
 }
 function insideFit() {   // 전용 UI가 덮는 쪽을 피해 방을 가운데에 (넓은 화면: 오른쪽 수첩 → 왼쪽으로 · 세로 화면: 아래 수첩 → 위로)
   const I = BLD.inside; if (!I) return; const w = innerWidth, h = innerHeight, tall = w < h; I.cam.aspect = w / h; I.cam.fov = tall ? 54 : 36;
-  I.distK = tall ? 1.55 : 1; if (tall) I.cam.setViewOffset(w, h, 0, h * .2, w, h); else I.cam.setViewOffset(w, h, Math.min(190, w * .13), 0, w, h);
+  I.distK = tall ? 1.55 : 1; if (I.noPanel) I.cam.clearViewOffset(); else if (tall) I.cam.setViewOffset(w, h, 0, h * .2, w, h); else I.cam.setViewOffset(w, h, Math.min(190, w * .13), 0, w, h);
   I.cam.updateProjectionMatrix();
 }
 addEventListener("resize", insideFit);
@@ -171,6 +171,7 @@ function insideUpdate(dt, hr) {
   // 벽 잘라 보기: 카메라 쪽을 향한 벽은 아랫단만 남겨요
   if (I.walls) { const dir = new THREE.Vector3().subVectors(I.cam.position, t).setY(0).normalize(); for (const w of I.walls) { const cut = w.n.dot(dir) > -.02; w.full.visible = !cut; if (w.stub) w.stub.visible = cut; } }
   if (I.update) I.update(dt, hr, todAt(hr));
+  ixUpdate(I, dt);
 }
 
 /* ---------- 질감 더 (역 · 가게용) ---------- */

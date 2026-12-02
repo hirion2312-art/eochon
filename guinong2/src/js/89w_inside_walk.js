@@ -71,6 +71,7 @@ function inAct() {
 }
 function inWalkUpdate(dt) {
   const I = BLD.inside; if (!IW.on || !I || IW.I !== I) return;
+  if (IX.paper) { IW.c.animate(performance.now() / 1000, { speed: 0, phase: IW.phase }); return; }   // 종이를 쓰는 동안은 서 있어요
   const now = performance.now(), K = WALK.keys, has = (...a) => a.some((k) => K.has(k));
   let r = has("KeyD", "ArrowRight") - has("KeyA", "ArrowLeft") + WALK.stick.x, f = has("KeyW", "ArrowUp") - has("KeyS", "ArrowDown") + WALK.stick.y, m = Math.hypot(r, f);
   if (m < .12) { r = f = m = 0; } else if (m > 1) { r /= m; f /= m; m = 1; }

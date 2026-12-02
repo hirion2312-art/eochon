@@ -231,15 +231,15 @@ function officeInterior() {
   { const cp = grp(-1.6, 0, -3.75); add(softBox(1.0, .9, .7, .05), M.cream, 0, .45, 0, cp); add(uvBox(1.0, .06, .7), M.grey, 0, .93, 0, cp); add(uvBox(.3, .04, .5), M.screen, .3, .98, 0, cp); add(uvBox(.5, .14, .3), M.cream, -.2, .7, .38, cp); }
   placeModel(S, "office-cabinet", { pos: [-6.55, 0, -3.75], height: 1.15, fallback: (g) => officeCabinetFallback(g, M) });
   placeModel(S, "office-cabinet", { pos: [-5.45, 0, -3.75], height: 1.15, fallback: (g) => officeCabinetFallback(g, M) });
-  { const bd = grp(5.4, 0, -3.55); add(uvBox(1.9, .05, .85), M.dark, 0, .74, 0, bd); for (const x of [-.9, .9]) add(uvBox(.06, .72, .8), M.dark, x, .36, 0, bd);
+  { const bd = grp(5.4, 0, -3.55); I.castDesk = bd; add(uvBox(1.9, .05, .85), M.dark, 0, .74, 0, bd); for (const x of [-.9, .9]) add(uvBox(.06, .72, .8), M.dark, x, .36, 0, bd);
     placeModel(bd, "office-amp", { pos: [0, .765, .02], height: .5, fallback: (g) => officeAmpFallback(g, M) });
     const oa = textCanvasTex(256, 96, (g, w, h) => { g.fillStyle = "#3a1412"; g.fillRect(0, 0, w, h); g.fillStyle = "#ff5a48"; g.font = "700 50px 'Gowun Dodum', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("방송 중", w / 2, h / 2 + 3); });
     I.onAir = add(uvBox(.7, .26, .06), [M.iron, M.iron, M.iron, M.iron, new THREE.MeshStandardMaterial({ map: oa, emissive: col("#ffffff"), emissiveMap: oa, emissiveIntensity: .05 }), M.iron], 5.4, 2.45, -ID / 2 + .05, W.back);
     }
   // 손님 쪽: 대기 의자 두 줄 · 번호표 발행기 · 정수기 · 석유난로 · 기재대 · 화분
   for (const [x, z] of [[-3.9, 1.4], [-3.9, 2.55]]) officeChairRow(grp(x, 0, z), M);
-  placeModel(S, "office-ticket", { pos: [1.85, 0, 3.35], rotY: -.35, height: 1.3, fallback: (g) => officeTicketFallback(g, M) });
-  placeModel(S, "office-water", { pos: [6.55, 0, 3.5], rotY: -Math.PI / 2 - .35, height: 1.25, fallback: (g) => officeWaterFallback(g, M) });
+  I.ticketObj = placeModel(S, "office-ticket", { pos: [1.85, 0, 3.35], rotY: -.35, height: 1.3, fallback: (g) => officeTicketFallback(g, M) });
+  I.waterObj = placeModel(S, "office-water", { pos: [6.55, 0, 3.5], rotY: -Math.PI / 2 - .35, height: 1.25, fallback: (g) => officeWaterFallback(g, M) });
   { const ht = grp(1.0, 0, 1.55); add(new THREE.CylinderGeometry(.28, .3, .6, 24), stdMat("#3f7d74", { roughness: .5, metalness: .2 }), 0, .32, 0, ht); add(new THREE.CylinderGeometry(.3, .3, .05, 24), M.alu, 0, .64, 0, ht);
     for (let i = 0; i < 6; i++) { const r = add(new THREE.TorusGeometry(.27, .008, 4, 24), M.iron, 0, .67 + i * .035, 0, ht, false); r.rotation.x = Math.PI / 2; r.scale.setScalar(1 - i * .14); }
     I.heat = add(new THREE.CylinderGeometry(.285, .285, .12, 24, 1, true), new THREE.MeshBasicMaterial({ color: col("#ff7a2e"), toneMapped: false }), 0, .48, 0, ht, false);
@@ -252,7 +252,7 @@ function officeInterior() {
   placeModel(S, "office-plant", { pos: [3.1, 0, 3.6], rotY: 1.3, height: 1.25, fallback: (g) => flowerTub(g, M, 9) });
   // 이웃 게시판(다리 달린 코르크 판, 쪽지가 그대로) · 오른쪽 벽: 알림 포스터 · 왼쪽 벽: 본섬 지도 · 뒤벽: 시계
   { const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 560; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-    const cb = grp(-5.75, 0, 3.45, .42); for (const x of [-1.15, 1.15]) { add(uvBox(.09, 2.15, .09), M.dark, x, 1.07, 0, cb); add(uvBox(.12, .05, .6), M.dark, x, .025, 0, cb); }
+    const cb = grp(-5.75, 0, 3.45, .42); I.board = cb; for (const x of [-1.15, 1.15]) { add(uvBox(.09, 2.15, .09), M.dark, x, 1.07, 0, cb); add(uvBox(.12, .05, .6), M.dark, x, .025, 0, cb); }
     add(uvBox(2.4, 1.36, .06), M.dark, 0, 1.45, 0, cb); add(new THREE.PlaneGeometry(2.28, 1.24), new THREE.MeshStandardMaterial({ map: tex, roughness: .85 }), 0, 1.45, .035, cb, false);
     I.drawCork = () => { drawCorkBoard(cv); tex.needsUpdate = true; }; I.drawCork();
     const hd = textCanvasTex(512, 96, (g, w, h) => { g.fillStyle = "#2f6b55"; g.fillRect(0, 0, w, h); g.fillStyle = "#fbf3e1"; g.font = "700 54px 'Gowun Batang', serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("이웃 게시판", w / 2, h / 2 + 4); });
@@ -292,6 +292,7 @@ function officeInterior() {
     const fk = clamp(.5 + day * .5, .5, 1.05); for (const f of [...I.friends, I.clerk, I.chief]) { f.setLight(fk); f.animate(time); }
   };
   I.dispose = () => { S.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); for (const f of [...I.friends, I.clerk, I.chief]) f.dispose(); OFC.live = null; OFC.onAir = 0; };
+  officeThings(I);
   OFC.live = I; return I;
 }
 function drawWinLED(L2, num, hot) {   // 창구 전광판: 창구 번호 · 이름 · 부르는 번호(빨간 LED)
@@ -356,79 +357,83 @@ function ofcChime(up = true) {   // 딩동댕동 (방송 시작) · 거꾸로 (�
     notes.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + i * .42; o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.18, t0 + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + 1.1); o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + 1.2); });
   } catch (e) { /* 소리 없이 */ }
 }
-function officeUI(box, I) {
-  const st = OFC.st, hrNow = () => (HOUR === null ? kstHour() : HOUR);
-  let editing = false, tab = "reg", draft = { name: "", kind: "puppy", from: 0 }, sealed = false, casting = null, noteCol = "y";
-  if (st.reg) draft = { ...st.reg };
-  box.innerHTML = `
-  <section class="desk" aria-label="민원 창구">
-    <header class="ledBar">
-      <div class="led" aria-live="polite"><small>딩동 · 부르는 번호</small><b class="num">${String(st.ticket % 1000).padStart(3, "0")}</b><span class="call">${st.ticket ? "창구를 골라요" : "번호표를 뽑아요"}</span></div>
-      <div class="slot"><button type="button" class="pull">번호표<br>뽑기</button><div class="slip" hidden></div></div>
-    </header>
-    <div class="wins" role="tablist">
-      <button type="button" data-tab="reg" aria-selected="true"><i>1</i><b>전입 신고</b></button>
-      <button type="button" data-tab="cast" aria-selected="false"><i>2</i><b>마을 방송</b></button>
-      <button type="button" data-tab="board" aria-selected="false"><i>3</i><b>이웃 게시판</b></button>
-    </div>
-    <div class="page" data-page="reg"></div>
-    <div class="page" data-page="cast" hidden></div>
-    <div class="page" data-page="board" hidden></div>
-  </section>`;
-  const $q = (s) => box.querySelector(s), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const daysIn = () => { if (!st.reg || !st.reg.t) return 1; return Math.max(1, Math.floor((Date.now() - st.reg.t) / 864e5) + 1); };
-  const card = (r) => `<div class="idcard"><div class="icTop"><span>징검다리 군도</span><b>섬 주민 카드</b></div><div class="icBody"><div class="face">${critFaceSVG(r.kind, 76)}</div><dl><dt>이름</dt><dd>${esc(r.name)}</dd><dt>동물</dt><dd>${(OFC_KINDS.find((k) => k[0] === r.kind) || OFC_KINDS[0])[1]}</dd><dt>사는 곳</dt><dd>본섬 윗마을 ★ 판자집</dd><dt>전입일</dt><dd>${r.date}</dd></dl></div><div class="icFoot"><span>본섬 ${String(r.no).padStart(4, "0")}</span><svg viewBox="0 0 120 120" width="46" height="46" class="seal" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="7"/><text x="60" y="54" text-anchor="middle" font-size="26" font-weight="700" fill="currentColor" font-family="'Gowun Batang', serif">본섬</text><text x="60" y="86" text-anchor="middle" font-size="22" font-weight="700" fill="currentColor" font-family="'Gowun Batang', serif">동사무소</text></svg></div></div>`;
-  const drawReg = () => {
-    const pg = $q('[data-page="reg"]');
-    if (st.reg && !sealed && !editing) { pg.innerHTML = `<p class="say">이 섬 주민이에요 <small>오늘로 ${daysIn()}일째</small></p>${card(st.reg)}<p class="note">고양이 주무관: “카드는 잃어버려도 괜찮아요. 여기 다 적혀 있어요.”</p><button type="button" class="ghost redo">신고서 고쳐 쓰기</button>`; return; }
-    pg.innerHTML = `<form class="form" autocomplete="off" onsubmit="return false">
-      <div class="fTitle"><b>전 입 신 고 서</b><span>본섬 동사무소장 귀하</span></div>
-      <label class="row"><span>성명</span><input name="nm" maxlength="8" placeholder="이름 (8자까지)" value="${esc(draft.name)}"></label>
-      <div class="row"><span>동물</span><div class="kinds">${OFC_KINDS.map(([k, n]) => `<button type="button" data-kind="${k}" aria-pressed="${draft.kind === k}">${critFaceSVG(k, 34)}<small>${n}</small></button>`).join("")}</div></div>
-      <div class="row"><span>전에 살던 곳</span><div class="chips">${OFC_FROM.map((f, i) => `<button type="button" data-from="${i}" aria-pressed="${draft.from === i}">${f}</button>`).join("")}</div></div>
-      <div class="row"><span>새 주소</span><p class="fixed">징검다리 군도 본섬 윗마을 주택가 ★ 집터 (판자집)</p></div>
-      <div class="row"><span>전입일</span><p class="fixed">${ofcDate()}</p></div>
-      <div class="row sign"><span>신고인</span><p class="fixed">${esc(draft.name) || "&nbsp;"}</p><div class="sealSpot">${sealed ? `<i class="inkSeal">${esc((draft.name || "주민").slice(0, 3))}</i>` : "(인)"}</div></div>
-    </form>
-    <button type="button" class="stamp" ${draft.name.trim() ? "" : "disabled"}>도장 찍고 내기</button>`;
-  };
-  const drawCast = () => {
-    const pg = $q('[data-page="cast"]'), lines = castScript(hrNow());
-    pg.innerHTML = `<div class="amp"><div class="vu"><svg viewBox="0 0 160 90" aria-hidden="true"><path d="M14 80 A70 70 0 0 1 146 80" fill="none" stroke="#2b2a22" stroke-width="2"/><path d="M112 30 A70 70 0 0 1 146 80" fill="none" stroke="#c94b3b" stroke-width="5"/>${[...Array(11)].map((_, i) => { const a = Math.PI + i / 10 * Math.PI, x1 = 80 + Math.cos(a) * 64, y1 = 80 + Math.sin(a) * 64, x2 = 80 + Math.cos(a) * 72, y2 = 80 + Math.sin(a) * 72; return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#2b2a22" stroke-width="1.6"/>`; }).join("")}<text x="80" y="58" text-anchor="middle" font-size="11" font-family="'IBM Plex Mono', monospace" fill="#6d6656">VU</text><line class="needle" x1="80" y1="80" x2="80" y2="16" stroke="#2b2a22" stroke-width="2.2" stroke-linecap="round" style="transform-origin:80px 80px; transform: rotate(-58deg)"/><circle cx="80" cy="80" r="5" fill="#2b2a22"/></svg></div>
-      <div class="knobs"><i></i><i></i><i></i><span class="lamp ${casting ? "on" : ""}">방송 중</span></div>
-      <button type="button" class="onair" ${casting ? "disabled" : ""}>${casting ? "방송하는 중…" : "● 마을 방송 하기"}</button></div>
-      <div class="script"><p class="sHead">오늘의 방송 원고 <small>${st.casts ? `지금까지 ${st.casts}번 방송했어요` : "여우 이장님이 읽어요"}</small></p><ol>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ol></div>`;
-  };
-  const drawBoard = () => {
-    const pg = $q('[data-page="board"]'), notes = ofcNotes(), R = mulberry(7);
-    pg.innerHTML = `<div class="cork">${notes.map((n, i) => `<div class="note" style="--bg:${OFC_PAPER[n.c] || OFC_PAPER.w};--r:${((R() - .5) * 7).toFixed(1)}deg"><i class="pin" style="--pc:${["#c94b3b", "#3c5a8e", "#e9b52e", "#5f9a6e"][i % 4]}"></i><p>${esc(n.t)}</p><span>— ${esc(n.who)}${n.d ? ` · ${n.d}` : ""}</span>${n.seed ? "" : `<button type="button" class="tear" data-del="${i - OFC_SEED.length}" aria-label="쪽지 떼기">떼기</button>`}</div>`).join("")}</div>
-      <div class="write"><textarea maxlength="60" rows="2" placeholder="이웃에게 남길 말 (60자까지)"></textarea><div class="wRow"><div class="papers">${Object.keys(OFC_PAPER).map((c) => `<button type="button" data-col="${c}" style="--bg:${OFC_PAPER[c]}" aria-pressed="${c === noteCol}" aria-label="종이 색"></button>`).join("")}</div><button type="button" class="pinIt">압정 꽂기</button></div><p class="note">지금은 이 브라우저에만 붙어요. 마을 서버가 생기면 이웃에게도 보여요.</p></div>`;
-  };
-  const drawAll = () => { drawReg(); drawCast(); drawBoard(); };
-  const setTab = (t) => { tab = t; box.querySelectorAll(".wins button").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.tab === t))); box.querySelectorAll(".page").forEach((p) => { p.hidden = p.dataset.page !== t; }); OFC.callWin = { reg: 1, cast: 2, board: 3 }[t]; };
-  const led = (msg) => { $q(".num").textContent = String(st.ticket % 1000).padStart(3, "0"); $q(".call").textContent = msg; const l = $q(".led"); l.classList.remove("blink"); void l.offsetWidth; l.classList.add("blink"); };
-  box.addEventListener("input", (e) => { if (e.target.name === "nm") { draft.name = e.target.value; const b = $q(".stamp"); if (b) b.disabled = !draft.name.trim(); const sg = $q(".sign .fixed"); if (sg) sg.textContent = draft.name || " "; } });
-  box.addEventListener("click", (e) => {
-    const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.tab) { setTab(b.dataset.tab); return; }
-    if (b.classList.contains("pull")) { st.ticket++; ofcSave(); const sl = $q(".slip"); sl.hidden = false; sl.innerHTML = `<b>${String(st.ticket % 1000).padStart(3, "0")}</b><small>기다리는 사람 0명</small>`; sl.classList.remove("out"); void sl.offsetWidth; sl.classList.add("out");
-      clearTimeout(OFC.slipT); OFC.slipT = setTimeout(() => { sl.classList.add("gone"); }, 3200); sl.classList.remove("gone");
-      setTimeout(() => { ofcChime(true); led(`${{ reg: 1, cast: 2, board: 3 }[tab]}번 창구로 오세요`); OFC.callWin = { reg: 1, cast: 2, board: 3 }[tab]; }, 900); return; }
-    if (b.dataset.kind) { draft.kind = b.dataset.kind; box.querySelectorAll("[data-kind]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); return; }
-    if (b.dataset.from) { draft.from = +b.dataset.from; box.querySelectorAll("[data-from]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); return; }
-    if (b.classList.contains("stamp")) { const nm = draft.name.trim().slice(0, 8); if (!nm) return; draft.name = nm; sealed = true; drawReg(); const s = $q(".inkSeal"); if (s) s.classList.add("press");
-      setTimeout(() => { const no = st.reg ? st.reg.no : 12 + ([...nm].reduce((a, c) => a + c.charCodeAt(0), 0) % 80); st.reg = { name: nm, kind: draft.kind, from: draft.from, date: st.reg ? st.reg.date : ofcDate(), t: st.reg ? st.reg.t : Date.now(), no }; ofcSave(); sealed = false; editing = false; drawReg(); const c = $q(".idcard"); if (c) c.classList.add("out"); drawCast(); toast(`${nm} 님, 징검다리 군도 주민이 됐어요`); }, 900); return; }
-    if (b.classList.contains("redo")) { draft = { ...st.reg }; sealed = false; editing = true; drawReg(); return; }
-    if (b.classList.contains("onair")) { if (casting) return; const lines = castScript(hrNow()); casting = { i: 0 }; OFC.onAir = 1; drawCast(); ofcChime(true);
-      const lis = box.querySelectorAll(".script li"), needle = $q(".needle"); let v = 0, raf = 0; const vu = () => { if (!casting || !needle.isConnected) return; v = mix(v, 15 + Math.random() * 55 * (casting.i < lines.length ? 1 : 0), .25); needle.style.transform = `rotate(${-58 + v * 1.7}deg)`; raf = requestAnimationFrame(vu); }; vu();
-      const next = () => { if (!casting) return; if (casting.i >= lis.length) { setTimeout(() => { ofcChime(false); casting = null; OFC.onAir = 0; st.casts++; ofcSave(); cancelAnimationFrame(raf); drawCast(); toast("마을 방송을 마쳤어요"); }, 700); return; }
-        const li = lis[casting.i], txt = lines[casting.i]; li.classList.add("say"); li.textContent = ""; let k = 0; const ty = setInterval(() => { if (!li.isConnected) { clearInterval(ty); casting = null; OFC.onAir = 0; return; } li.textContent = txt.slice(0, ++k); if (k >= txt.length) { clearInterval(ty); li.classList.remove("say"); li.classList.add("done"); casting.i++; setTimeout(next, 380); } }, 38); };
-      lis.forEach((li) => li.classList.add("wait")); setTimeout(next, 1700); return; }
-    if (b.dataset.col) { noteCol = b.dataset.col; box.querySelectorAll("[data-col]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); return; }
-    if (b.classList.contains("pinIt")) { const ta = $q(".write textarea"), t = ta.value.trim().slice(0, 60); if (!t) { ta.focus(); return; } if (st.notes.length >= 12) st.notes.shift(); st.notes.push({ who: st.reg ? st.reg.name : "새 이웃", t, c: noteCol, d: ofcDate() }); ofcSave(); drawBoard(); drawCast(); if (OFC.live) OFC.live.drawCork(); const c = box.querySelector(".cork"); if (c) c.scrollTop = c.scrollHeight; toast("게시판에 쪽지를 붙였어요"); return; }
-    if (b.dataset.del !== undefined) { st.notes.splice(+b.dataset.del, 1); ofcSave(); drawBoard(); drawCast(); if (OFC.live) OFC.live.drawCork(); return; }
-  });
-  drawAll(); setTab("reg"); OFC.callWin = st.ticket ? 1 : 0;
+/* ---------- 건물 안에서 직접: 번호표 기계 · 1번 창구(전입신고서) · 방송 책상 · 게시판 · 이장님 · 정수기 ---------- */
+function officeThings(I) {
+  const st = OFC.st, num = () => String(st.ticket % 1000).padStart(3, "0");
+  thing(I, I.ticketObj, { label: "번호표 기계", info: () => ({ cat: "번호표", color: "#c94b3b", title: "번호표 기계", desc: st.ticket ? `가진 번호표 <b>${num()}</b>번. 창구 전광판에 번호가 뜨면 가요.` : "빨간 단추를 누르면 번호표가 나와요.", meta: "기다리는 사람 0명",
+    actions: [{ label: "번호표 뽑기", run: () => { st.ticket++; ofcSave(); toast(`번호표 ${num()}번을 뽑았어요`); setTimeout(() => { ofcChime(true); OFC.callWin = 1; toast(`딩동 — ${num()}번 손님, 1번 창구로 오세요`); }, 1100); ixCard(); } }] }) });
+  thing(I, I.clerk.root, { label: "1번 창구 · 고양이 주무관", info: () => ({ cat: "1번 창구 · 전입 신고", color: "#2f6b55", title: "고양이 주무관", desc: st.reg ? `“${escHTML(st.reg.name)} 님, 섬 생활 ${Math.max(1, Math.floor((Date.now() - st.reg.t) / 864e5) + 1)}일째네요!”` : "“전입 신고하러 오셨어요? 여기 앉아서 써 주세요.”",
+    actions: st.reg ? [{ label: "주민 카드 보기", run: () => officeCard(I) }, { label: "다시 쓰기", primary: false, run: () => officeForm(I) }] : [{ label: "앉아서 전입신고서 쓰기", run: () => officeForm(I) }] }) });
+  thing(I, I.castDesk, { label: "마을 방송 책상", info: () => ({ cat: "2번 창구 · 마을 방송", color: "#c94b3b", title: "방송 앰프 · 마이크", desc: "오늘의 방송 원고가 놓여 있어요. 앉으면 이장님 대신 읽을 수 있어요.", meta: st.casts ? `지금까지 ${st.casts}번 방송했어요` : "",
+    actions: [{ label: "앉아서 방송하기", run: () => officeCast(I) }] }) });
+  thing(I, I.board, { label: "이웃 게시판", info: () => ({ cat: "3번 · 이웃 게시판", color: "#5f9a6e", title: "이웃 게시판", desc: `쪽지 ${ofcNotes().length}장이 꽂혀 있어요.`, actions: [{ label: "쪽지 읽기", run: () => officeBoard(I) }, { label: "쪽지 쓰기", run: () => officeNote(I) }] }) });
+  thing(I, I.chief.root, { label: "여우 이장님", info: () => { const l = ["방송은 아침 아홉 시랑 저녁 여섯 시에 해요.", "은행잎 쓸 때 꼭 와요. 빗자루 빌려줄게요.", "새 이웃이 오면 마을이 환해지지요."]; return { cat: "이장님", color: "#c9a356", title: "여우 이장님", desc: "“" + l[(Date.now() / 6000 | 0) % l.length] + "”" }; } });
+  thing(I, I.waterObj, { label: "정수기", info: () => ({ cat: "정수기", color: "#4f8fc0", title: "정수기", desc: "시원한 물 · 따뜻한 물", actions: [{ label: "물 한 잔", run: () => toast("꿀꺽. 시원해요!") }] }) });
+}
+function officeDeskFocus(I, obj, y = .95) { const P = new THREE.Vector3(); obj.getWorldPosition(P); P.y = y; return P; }
+function officeForm(I) {   // 1인칭 전입신고서: 손글씨 이름 · 펜 동그라미 · 서명 · 도장
+  const st = OFC.st, d = st.reg ? { ...st.reg } : { name: "", kind: null, from: null }; let signed = false, stamped = false, bot = null;
+  ixPaper(I, { focus: officeDeskFocus(I, I.clerk.root, .9).add(new THREE.Vector3(0, 0, .9)), dist: 1.8, pitch: 1.2, build: (sheet, P) => {
+    P.title("전 입 신 고 서", "본섬 동사무소장 귀하");
+    const chk = () => { if (!bot) return; const need = [!d.name.trim() && "이름", !d.kind && "동물", !signed && "서명", !stamped && "도장"].filter(Boolean); bot.set(!need.length, need.length ? need.join(" · ") + "이 필요해요" : "다 썼어요. 창구에 내 보세요"); };
+    P.row("성명", P.hand(d.name, 8, (v) => { d.name = v; chk(); }, "이름 (8자까지)"));
+    P.row("동물", P.circles(OFC_KINDS.map(([k, n]) => [k, critFaceSVG(k, 26) + escHTML(n)]), d.kind, (v) => { d.kind = v; chk(); }));
+    P.row("전에 살던 곳", P.circles(OFC_FROM.map((f, i) => [i, escHTML(f)]), d.from, (v) => { d.from = v; chk(); }));
+    P.row("새 주소", "징검다리 군도 본섬 윗마을 주택가 ★ 집터 (판자집)");
+    P.row("전입일", `<span class="hand" style="font-size:26px">${st.reg ? st.reg.date : ofcDate()}</span>`);
+    P.row("신고인", P.sign(() => { signed = true; chk(); }));
+    bot = P.done("창구에 내기", () => {
+      const nm = d.name.trim().slice(0, 8), no = st.reg ? st.reg.no : 12 + ([...nm].reduce((a, c) => a + c.charCodeAt(0), 0) % 80);
+      st.reg = { name: nm, kind: d.kind, from: d.from ?? 4, date: st.reg ? st.reg.date : ofcDate(), t: st.reg ? st.reg.t : Date.now(), no }; ofcSave();
+      P.fly(() => { P.close(); setTimeout(() => officeCard(I, true), 500); });
+    }, false);
+    P.stamp(() => (d.name.trim() || "주민").slice(0, 3), () => { stamped = true; chk(); }); chk();
+  } });
+}
+function officeCard(I, fresh = false) {   // 1인칭 주민 카드
+  const r = OFC.st.reg; if (!r) return; const kind = (OFC_KINDS.find((k) => k[0] === r.kind) || OFC_KINDS[0]);
+  ixPaper(I, { focus: officeDeskFocus(I, I.clerk.root, .9).add(new THREE.Vector3(0, 0, .9)), dist: 1.7, pitch: 1.2, build: (sheet, P) => {
+    P.title("섬 주민 카드", "징검다리 군도");
+    P.text(`<div class="idcard"><small>징검다리 군도 · 주민 번호 ${String(r.no).padStart(3, "0")}</small><div>${critFaceSVG(r.kind, 64)}</div><div><div class="nm">${escHTML(r.name)}</div><p>${kind[1]} · ${escHTML(OFC_FROM[r.from] || "비밀이에요")}에서 온 이웃</p><p>전입 ${r.date}</p></div></div>`, "");
+    if (fresh) P.text("고양이 주무관: “어서 오세요, 우리 섬에! 카드는 잃어버려도 괜찮아요. 여기 다 적혀 있어요.”");
+    P.done("받아 들기", P.close);
+  } });
+}
+function officeCast(I) {   // 1인칭 방송 원고: 마이크 앞에서 한 줄씩 읽어요
+  const st = OFC.st, lines = castScript(HOUR === null ? kstHour() : HOUR); let casting = false;
+  ixPaper(I, { focus: officeDeskFocus(I, I.castDesk, .85), dist: 1.6, pitch: 1.15, onClose: () => { casting = false; OFC.onAir = 0; }, build: (sheet, P) => {
+    P.title("오늘의 방송 원고", st.casts ? `지금까지 ${st.casts}번` : "본섬 마을 방송");
+    const box = P.text(`<p class="pText"><span class="onAirLamp">방송 중</span> 마이크 단추를 누르면 한 줄씩 읽어요.</p><div class="script"><ol>${lines.map((l) => `<li>${escHTML(l)}</li>`).join("")}</ol></div>`, "");
+    const bot = P.done("● 방송 시작", () => {
+      if (casting) return; casting = true; OFC.onAir = 1; ofcChime(true); bot.set(false, "방송하는 중…"); box.querySelector(".onAirLamp").classList.add("on");
+      const lis = box.querySelectorAll("li"); lis.forEach((li) => li.classList.add("wait")); let i = 0;
+      const next = () => { if (!casting) return; if (i >= lis.length) { setTimeout(() => { ofcChime(false); casting = false; OFC.onAir = 0; st.casts++; ofcSave(); bot.set(true, "방송을 마쳤어요"); bot.btn.textContent = "일어나기"; bot.btn.onclick = (e) => { e.stopPropagation(); P.close(); }; box.querySelector(".onAirLamp").classList.remove("on"); toast("마을 방송을 마쳤어요"); }, 700); return; }
+        const li = lis[i], txt = lines[i]; li.classList.remove("wait"); li.classList.add("say"); li.textContent = ""; let k = 0; const ty = setInterval(() => { if (!casting || !li.isConnected) { clearInterval(ty); return; } li.textContent = txt.slice(0, ++k); if (k >= txt.length) { clearInterval(ty); i++; setTimeout(next, 600); } }, 45); };
+      setTimeout(next, 1500);
+    });
+  } });
+}
+function officeBoard(I) {   // 1인칭 게시판: 쪽지 읽기 · 내 쪽지 떼기
+  const st = OFC.st;
+  ixPaper(I, { focus: officeDeskFocus(I, I.board, 1.45), dist: 2.4, pitch: .2, yaw: .42, wide: true, build: (sheet, P) => {
+    P.title("이웃 게시판", `쪽지 ${ofcNotes().length}장`);
+    const box = P.text("", "");
+    const draw = () => { const R = mulberry(7); box.innerHTML = `<div class="corkView">${ofcNotes().map((n, i) => `<div class="nt" style="--bg:${OFC_PAPER[n.c] || OFC_PAPER.w};--r:${((R() - .5) * 7).toFixed(1)}deg;--pc:${["#c94b3b", "#3c5a8e", "#e9b52e", "#5f9a6e"][i % 4]}"><i></i>${escHTML(n.t)}<small>— ${escHTML(n.who)}${n.d ? " · " + n.d : ""}${n.seed ? "" : ` <button type="button" data-del="${i - OFC_SEED.length}" class="opt" style="font-size:11px">떼기</button>`}</small></div>`).join("")}</div>`; };
+    draw();
+    box.addEventListener("click", (e) => { const b = e.target.closest("[data-del]"); if (!b) return; e.stopPropagation(); st.notes.splice(+b.dataset.del, 1); ofcSave(); if (OFC.live) OFC.live.drawCork(); draw(); });
+    P.done("쪽지 쓰기", () => { P.close(); setTimeout(() => officeNote(I), 500); });
+  } });
+}
+function officeNote(I) {   // 1인칭 쪽지: 손글씨 · 종이 색 · 압정 꽂기
+  const st = OFC.st; let t = "", col = "y", bot = null;
+  ixPaper(I, { focus: officeDeskFocus(I, I.board, 1.45), dist: 2.4, pitch: .2, yaw: .42, build: (sheet, P) => {
+    P.title("쪽지 쓰기", "이웃 게시판");
+    const ns = P.text("", "noteSheet"); ns.appendChild(P.handArea("", 60, (v) => { t = v; bot.set(!!t.trim(), `${t.length} / 60`); }, "이웃에게 남길 말"));
+    const pc = P.text(`<div class="papers">${Object.keys(OFC_PAPER).map((c) => `<button type="button" data-col="${c}" aria-pressed="${c === col}" style="--bg:${OFC_PAPER[c]}" aria-label="종이 색"></button>`).join("")}</div>`, "pText");
+    pc.addEventListener("click", (e) => { const b = e.target.closest("[data-col]"); if (!b) return; e.stopPropagation(); col = b.dataset.col; ns.style.setProperty("--nb", OFC_PAPER[col]); pc.querySelectorAll("[data-col]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); });
+    ns.style.setProperty("--nb", OFC_PAPER[col]);
+    bot = P.done("압정 꽂기", () => { const tt = t.trim().slice(0, 60); if (!tt) return; if (st.notes.length >= 12) st.notes.shift(); st.notes.push({ who: st.reg ? st.reg.name : "새 이웃", t: tt, c: col, d: ofcDate() }); ofcSave(); if (OFC.live) OFC.live.drawCork(); P.fly(() => { P.close(); toast("게시판에 쪽지를 꽂았어요"); }); }, false);
+  } });
 }
 
-BUILDINGS.push({ id: "office", name: "본섬 동사무소", isle: "main", plots: [21], settle: true, desc: "붉은 벽돌 2층 동사무소. 전입 신고 · 마을 방송 · 이웃 게시판이 다 여기 있어요. 앞마당 은행나무가 노래요.", exterior: officeExterior, interior: officeInterior, ui: officeUI });
+BUILDINGS.push({ id: "office", name: "본섬 동사무소", isle: "main", plots: [21], settle: true, desc: "붉은 벽돌 2층 동사무소. 전입 신고 · 마을 방송 · 이웃 게시판이 다 여기 있어요. 앞마당 은행나무가 노래요.", exterior: officeExterior, interior: officeInterior, ui: null });

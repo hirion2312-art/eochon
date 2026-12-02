@@ -202,7 +202,7 @@ function martInterior() {
   mk("right", [1, 0, 0], (P) => { add(uvBox(T, WH, ID), M.wall, IW / 2 + T / 2, WH / 2, 0, P); add(uvBox(T + .02, .3, ID), M.trim, IW / 2 + T / 2 - .01, .15, 0, P);
     // 비닐하우스로 가는 문 (유리) · 씨앗 봉지 벽걸이
     const gd = grp(IW / 2 - .02, 0, 2.2, -Math.PI / 2, P); add(uvBox(1.4, 2.3, .08), M.trim, 0, 1.15, 0, gd); add(new THREE.PlaneGeometry(1.2, 2.1), new THREE.MeshBasicMaterial({ color: col("#cfe9d6") }), 0, 1.1, .05, gd, false);
-    const ph = grp(IW / 2 - .06, 0, -1.6, -Math.PI / 2, P); add(uvBox(3.2, 1.6, .06), stdMat("#cdbb98", { map: corkTex() }), 0, 1.55, 0, ph);
+    const ph = grp(IW / 2 - .06, 0, -1.6, -Math.PI / 2, P); I.seedBoard = ph; add(uvBox(3.2, 1.6, .06), stdMat("#cdbb98", { map: corkTex() }), 0, 1.55, 0, ph);
     for (let i = 0; i < 12; i++) { const t = seedPacketTex(), m = new THREE.MeshStandardMaterial({ map: t, roughness: .85 }), k = i % 6, u = (k % 3) / 3, v = Math.floor(k / 3) / 2; m.map = t.clone(); m.map.needsUpdate = true; m.map.repeat.set(1 / 3, .5); m.map.offset.set(u, .5 - v);
       add(new THREE.PlaneGeometry(.4, .55), m, -1.3 + (i % 6) * .52, 1.95 - Math.floor(i / 6) * .7, .05, ph, false); }
     const ss = textCanvasTex(512, 96, (g, w, h) => { g.fillStyle = "#3f8a5c"; g.fillRect(0, 0, w, h); g.fillStyle = "#fff"; g.textAlign = "center"; g.font = "700 60px 'Gowun Dodum', sans-serif"; g.fillText("씨앗 · 모종", w / 2, 70); });
@@ -229,7 +229,7 @@ function martInterior() {
   placeModel(S, "mart-seedrack", { pos: [8.6, .02, -.4], height: 1.7, fallback: (g) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, 1.5, 8), new THREE.MeshStandardMaterial({ map: seedPacketTex() })); m.position.y = .9; g.add(m); } });
   placeModel(S, "mart-basket", { pos: [-1.2, .02, 3.6], height: .55, fallback: (g) => { const m = new THREE.Mesh(uvBox(.55, .45, .38), stdMat("#e0533f")); m.position.y = .22; g.add(m); } });
   // 계산대 (앞 왼쪽): 카운터 · 컨베이어 · 금전등록기(Tripo) · 저울 · 비닐봉투 · 껌 진열 · 줄 서는 곳 선
-  { const ck = grp(-6.2, 0, 3.0, 0); add(uvBox(3.2, .9, .9), M.counter, 0, .45, 0, ck); add(uvBox(3.24, .05, .94), M.trim, 0, .92, 0, ck); add(uvBox(2.0, .03, .5), M.belt, .5, .96, 0, ck);
+  { const ck = grp(-6.2, 0, 3.0, 0); I.counter = ck; add(uvBox(3.2, .9, .9), M.counter, 0, .45, 0, ck); add(uvBox(3.24, .05, .94), M.trim, 0, .92, 0, ck); add(uvBox(2.0, .03, .5), M.belt, .5, .96, 0, ck);
     placeModel(ck, "mart-register", { pos: [-.95, .95, -.05], rotY: 2.5, height: .42, fallback: (g) => { const m = new THREE.Mesh(softBox(.45, .3, .4, .04), stdMat("#e8e3d6")); m.position.y = .15; g.add(m); } });
     add(uvBox(.35, .06, .3), M.steel, -.3, .97, .2, ck); add(uvBox(.04, .2, .04), M.steel, -.3, 1.07, .05, ck); add(uvBox(.18, .12, .04), stdMat("#222"), -.3, 1.2, .05, ck);
     for (let i = 0; i < 3; i++) add(uvBox(.28, .02, .2), stdMat(["#f7f4ec", "#e9d9b8", "#dfeaf3"][i]), 1.3, .96 + i * .02, -.25, ck, false);
@@ -254,7 +254,8 @@ function martInterior() {
     for (const g of I.glow) g.material.emissiveIntensity = .35 + night * .4;
     const fk = clamp(.75 + day * .3, .75, 1.05); for (const f of [I.boss, ...I.shoppers]) { f.setLight(fk); f.animate(time); }
   };
-  I.dispose = () => { $("itemCard").hidden = true; MART.ui = null; S.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); for (const f of [I.boss, ...I.shoppers]) f.dispose(); MART.live = null; };
+  I.dispose = () => { S.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); for (const f of [I.boss, ...I.shoppers]) f.dispose(); MART.live = null; };
+  martThings(I);
   MART.live = I; return I;
 }
 
@@ -283,51 +284,19 @@ function martItemDisplays(S, I, M, add, grp) {
     const tp = grp(x, 0, z, g.rotation.y); tg.position.set(0, .66, (x < -8 || x > 8 ? .36 : .31)); tg.rotation.x = -.25; tp.add(tg);
     I.pickables.push(g); I.items[id] = g;
   }
-  // 고른 물건 밑 빛 고리
-  I.ring = new THREE.Mesh(new THREE.TorusGeometry(.22, .012, 8, 40), new THREE.MeshBasicMaterial({ color: col("#ffd46b"), transparent: true, opacity: .9 })); I.ring.rotation.x = Math.PI / 2; I.ring.visible = false; I.ring.userData.noWalk = true; S.add(I.ring);
-  I.sel = null;
-  I.onPick = (o) => martSelect(o ? o.userData.id : null);
+  for (const g of [...I.pickables]) { const id = g.userData.id; thing(I, g, { label: g.userData.label, info: () => martItemInfo(id) }); }
+  I.pickables = [...new Set(I.pickables)];
 }
-const OUTLINE_MAT = new THREE.ShaderMaterial({   // 흰 테두리: 물건이 스텐실 1을 찍고, 바깥으로 민 껍데기는 스텐실이 1이 아닌 곳에만 · 늘 맨 위에 그려요
-  side: THREE.BackSide, depthTest: false, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc,
-  uniforms: { w: { value: .009 }, c: { value: new THREE.Color("#ffffff") } },
-  vertexShader: "uniform float w; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vec3 n = normalize(normalMatrix * normal); mv.xyz += n * w * -mv.z; gl_Position = projectionMatrix * mv; }",
-  fragmentShader: "uniform vec3 c; void main(){ gl_FragColor = vec4(c, 1.0); }" });
-function outlineOn(g, on) {   // 물건의 메시마다 한 번 준비하고 켜고 꺼요 (Tripo 모델이 늦게 와도 다시 준비해요)
-  const meshes = []; g.traverse((o) => { if (o.isMesh && !o.userData.isOutline) meshes.push(o); });
-  for (const m of meshes) {
-    if (!m.userData.outline) {
-      m.material = m.material.clone(); Object.assign(m.material, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp });
-      const o = new THREE.Mesh(m.geometry, OUTLINE_MAT); o.userData.isOutline = true; o.userData.noWalk = true; o.renderOrder = 20; m.renderOrder = 19; m.add(o); m.userData.outline = o;
-    }
-    m.userData.outline.visible = on; m.material.stencilWrite = on;
-  }
-}
-function martSelect(id) {
-  const I = MART.live, card = $("itemCard"); if (!I) return;
-  if (I.sel) outlineOn(I.sel, false);
-  I.sel = id ? I.items[id] : null;
-  if (!id) { card.hidden = true; return; }
-  outlineOn(I.sel, true); card.classList.add("side");
+function martItemInfo(id) {   // 물건 정보 상자: 갈래 · 이름 · 한 줄 · 값 · 담기
   const it = MART_ITEMS.find((q) => q[0] === id), [cn, cc] = MART_CAT[it[3]], n = MART.st.cart[id] || 0, cal = MART_SEEDCAL[id];
-  card.style.setProperty("--c", cc);
-  card.innerHTML = `<button type="button" class="icX" aria-label="닫기">×</button><span class="icCat">${cn}</span><h3>${it[1]}</h3><p>${it[5]}${cal ? `<br>심는 달 ${cal[0].join(" · ")}월 · 거두는 달 ${cal[1].join(" · ")}월` : ""}</p>
-    <div class="icRow"><b>${martWon(it[2])}<small>${n ? `장바구니에 ${n}개` : "곰 사장님 추천"}</small></b><button type="button" class="icAdd">담기</button></div>`;
-  card.hidden = false;
-  card.querySelector(".icX").onclick = () => martSelect(null);
-  card.querySelector(".icAdd").onclick = () => { MART.st.cart[id] = Math.min(9, (MART.st.cart[id] || 0) + 1); martSave(); if (MART.ui) MART.ui.refresh(it[3]); martSelect(id); toast(`${it[1]}을(를) 장바구니에 담았어요`); };
-  if (MART.ui) MART.ui.focus(it[3], id);
+  return { cat: cn, color: cc, title: it[1], desc: escHTML(it[5]) + (cal ? `<br>심는 달 ${cal[0].join(" · ")}월 · 거두는 달 ${cal[1].join(" · ")}월` : ""), price: martWon(it[2]), meta: n ? `바구니에 ${n}개` : "곰 사장님 추천",
+    actions: [{ label: n ? "하나 더 담기" : "바구니에 담기", run: () => { MART.st.cart[id] = Math.min(9, n + 1); martSave(); martBasket(); ixCard(); toast(`${it[1]}을(를) 바구니에 담았어요`); } }].concat(n ? [{ label: "하나 빼기", primary: false, run: () => { MART.st.cart[id] = n - 1; if (!MART.st.cart[id]) delete MART.st.cart[id]; martSave(); martBasket(); ixCard(); } }] : []) };
 }
-function martItemsUpdate(I, dt) {
-  const P = new THREE.Vector3();
-  for (const g of I.pickables || []) { const on = g === I.sel, u = g.userData;
+function martSelect(id) { const I = MART.live; if (I) ixSelect(I, id ? I.items[id] : null); }   // 점검 스크립트용
+function martItemsUpdate(I, dt) {   // 고른 물건은 들려서 빙글빙글 (흰 테두리 · 정보 상자는 84i_interact)
+  for (const g of I.pickables || []) { const u = g.userData; if (!u.id) continue; const on = g === IX.sel;
     g.position.y = mix(g.position.y, u.baseY + (on ? .32 : 0), Math.min(1, dt * 8)); const k = mix(g.scale.x, on ? 1.9 : 1, Math.min(1, dt * 8)); g.scale.setScalar(k);
     if (on) g.rotation.y += dt * 1.8; else { let d = (u.baseRy - g.rotation.y) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; g.rotation.y += d * Math.min(1, dt * 6); } }
-  const card = $("itemCard");
-  if (I.sel) { outlineOn(I.sel, true); I.ring.visible = false; I.ring.position.set(I.sel.position.x, .8, I.sel.position.z); I.ring.scale.setScalar(1 + Math.sin(performance.now() / 300) * .08);
-    I.sel.getWorldPosition(P); P.y += I.sel.userData.h * 1.0 + .2; const Q = P.clone(); Q.x += .45; P.project(I.cam); Q.project(I.cam);   // 정보 상자는 물건 옆(오른쪽)에
-    if (P.z < 1 && !card.hidden) { const sx = (P.x + 1) / 2 * innerWidth, qx = (Q.x + 1) / 2 * innerWidth; card.style.left = Math.min(innerWidth - 250, Math.max(sx + 28, qx)) + "px"; card.style.top = ((1 - P.y) / 2 * innerHeight) + "px"; } }
-  else I.ring.visible = false;
 }
 
 /* ---------- 전용 UI: 장보기 수첩 ---------- */
@@ -338,67 +307,44 @@ function martIcon(id, c) {   // 물건 작은 그림 (SVG)
     candle: '<rect x="15" y="14" width="10" height="18" rx="2"/><path d="M20 13q-3-4 0-7 3 3 0 7"/>', cloth: '<rect x="9" y="10" width="22" height="20" rx="2"/><path d="M9 16h22M9 24h22"/>', coil: '<circle cx="20" cy="21" r="10"/><circle cx="20" cy="21" r="6"/><circle cx="20" cy="21" r="2"/>', bulb: '<circle cx="20" cy="17" r="8"/><rect x="16" y="25" width="8" height="6"/>' }[id];
   return `<svg viewBox="0 0 40 40" aria-hidden="true" style="--c:${c}">${s || '<rect x="10" y="8" width="20" height="26" rx="2"/><circle cx="20" cy="18" r="5"/>'}</svg>`;
 }
-function martUI(box, I) {
-  const st = MART.st, kst = new Date(Date.now() + 9 * 3600e3), month = kst.getUTCMonth() + 1;
-  let cat = "food", printing = false, lastReceipt = null, focusId = null;
-  const item = (id) => MART_ITEMS.find((x) => x[0] === id);
-  box.innerHTML = `
-  <section class="pad" aria-label="장보기 수첩">
-    <header class="padHead"><b>장보기 수첩</b><span>섬마을마트 · 곰 사장</span></header>
-    <nav class="tabs" role="tablist">
-      <button type="button" data-tab="shop" aria-selected="true">장보기<i data-count></i></button>
-      <button type="button" data-tab="cal" aria-selected="false">씨앗 달력</button>
-      <button type="button" data-tab="pay" aria-selected="false">계산대</button>
-    </nav>
-    <div class="page" data-page="shop"></div><div class="page" data-page="cal" hidden></div><div class="page" data-page="pay" hidden></div>
-  </section>`;
-  const $q = (s) => box.querySelector(s), cartN = () => Object.values(st.cart).reduce((a, b) => a + b, 0);
-  const badge = () => { const n = cartN(), el = $q("[data-count]"); el.textContent = n ? n : ""; el.hidden = !n; };
-  const drawShop = () => {
-    const pg = $q('[data-page="shop"]'), list = MART_ITEMS.filter((x) => x[3] === cat);
-    pg.innerHTML = `<div class="cats" role="group" aria-label="갈래">${[["food", "먹거리"], ["home", "살림"], ["seed", "씨앗 · 모종"]].map(([k, n]) => `<button type="button" data-cat="${k}" aria-pressed="${cat === k}">${n}</button>`).join("")}</div>
-      <ul class="goods">${list.map(([id, nm, pr, , c, d]) => { const n = st.cart[id] || 0; return `<li class="${n ? "in" : ""} ${focusId === id ? "focus" : ""}" data-item="${id}">${martIcon(id, c)}<div><b>${nm}</b><small>${d}</small></div><em>${martWon(pr)}</em>
-        <span class="qty">${n ? `<button type="button" data-dec="${id}" aria-label="${nm} 빼기">−</button><i>${n}</i>` : ""}<button type="button" data-inc="${id}" aria-label="${nm} 담기">${n ? "+" : "담기"}</button></span></li>`; }).join("")}</ul>
-      ${cat === "seed" ? '<p class="note">씨앗은 들섬 밭이나 비닐하우스에 심게 될 거예요(밭 가꾸기는 다음 업데이트).</p>' : ""}`;
-    badge();
-  };
-  const drawCal = () => {
-    const pg = $q('[data-page="cal"]'), seeds = MART_ITEMS.filter((x) => x[3] === "seed"), now = seeds.filter(([id]) => MART_SEEDCAL[id][0].includes(month));
-    pg.innerHTML = `<p class="say">${month}월이에요. ${now.length ? `지금 심기 좋은 건 <b>${now.map((x) => x[1].replace(" 씨앗", "")).join(" · ")}</b>.` : "밭은 쉬는 달이에요. <b>비닐하우스</b>에선 상추를 키울 수 있어요."}</p>
-      <div class="cal"><div class="row head"><span></span>${Array.from({ length: 12 }, (_, i) => `<i class="${i + 1 === month ? "now" : ""}">${i + 1}</i>`).join("")}</div>
-      ${seeds.map(([id, nm, , , c]) => `<div class="row"><span>${nm.replace(" 씨앗", "")}</span>${Array.from({ length: 12 }, (_, i) => { const m = i + 1, sow = MART_SEEDCAL[id][0].includes(m), got = MART_SEEDCAL[id][1].includes(m); return `<i class="${sow ? "sow" : ""} ${got ? "get" : ""} ${m === month ? "now" : ""}" style="--c:${c}"></i>`; }).join("")}</div>`).join("")}</div>
-      <p class="legend"><i class="sow"></i>심는 달 <i class="get"></i>거두는 달</p>`;
-  };
-  const drawPay = () => {
-    const pg = $q('[data-page="pay"]'), lines = Object.entries(st.cart).filter(([, n]) => n > 0), total = lines.reduce((a, [id, n]) => a + item(id)[2] * n, 0);
-    const card = `<div class="card" aria-label="적립 도장 카드 ${st.stamps % 10}칸"><div class="cTop"><b>섬마을마트 적립 카드</b><span>10칸이면 선물 · 받은 선물 ${st.gifts}</span></div><div class="cells">${Array.from({ length: 10 }, (_, i) => `<i class="${i < st.stamps % 10 ? "on" : ""} ${printing && i === st.stamps % 10 - 1 ? "fresh" : ""}">${i < st.stamps % 10 ? "곰" : i + 1}</i>`).join("")}</div></div>`;
-    const bag = Object.entries(st.bag).filter(([, n]) => n > 0);
-    pg.innerHTML = `${lines.length ? `<ul class="lines">${lines.map(([id, n]) => `<li><span>${item(id)[1]}</span><i>× ${n}</i><em>${martWon(item(id)[2] * n)}</em></li>`).join("")}</ul>
-      <p class="total"><span>합계</span><b>${martWon(total)}</b></p><button type="button" class="payBtn" ${printing ? "disabled" : ""}>계산하기 · 도장 받기</button>
-      <p class="note">아직 섬에 돈은 없어요. 계산하면 살림 바구니에 담기고 적립 도장을 하나 찍어요.</p>` : '<p class="say">장바구니가 비었어요. <small>「장보기」에서 담아 와요.</small></p>'}
-      ${lastReceipt ? `<div class="receipt ${printing ? "printing" : ""}"><b>섬마을마트</b><small>들섬 큰길 · 곰 사장</small><hr>${lastReceipt.lines.map(([nm, n, p]) => `<p><span>${nm} ×${n}</span><em>${martWon(p)}</em></p>`).join("")}<hr><p class="sum"><span>합계</span><em>${martWon(lastReceipt.total)}</em></p><p class="paid"><span>낸 돈</span><em>적립 도장 1개</em></p><small>${lastReceipt.when} · 또 오세요!</small></div>` : ""}
-      ${card}
-      <div class="bag"><b>살림 바구니</b>${bag.length ? `<ul>${bag.map(([id, n]) => `<li>${martIcon(id, item(id)[4])}<span>${item(id)[1]}</span><i>${n}</i></li>`).join("")}</ul>` : "<p>아직 비었어요.</p>"}</div>`;
-  };
-  const setTab = (t) => { box.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.tab === t))); box.querySelectorAll(".page").forEach((p) => { p.hidden = p.dataset.page !== t; }); if (t === "pay") drawPay(); if (t === "shop") drawShop(); };
-  box.addEventListener("click", (e) => {
-    const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.tab) return setTab(b.dataset.tab);
-    if (b.dataset.cat) { cat = b.dataset.cat; return drawShop(); }
-    if (b.dataset.inc) { st.cart[b.dataset.inc] = Math.min(9, (st.cart[b.dataset.inc] || 0) + 1); martSave(); return drawShop(); }
-    if (b.dataset.dec) { st.cart[b.dataset.dec] = Math.max(0, (st.cart[b.dataset.dec] || 0) - 1); if (!st.cart[b.dataset.dec]) delete st.cart[b.dataset.dec]; martSave(); return drawShop(); }
-    if (b.classList.contains("payBtn")) {
-      const lines = Object.entries(st.cart).filter(([, n]) => n > 0); if (!lines.length) return;
-      lastReceipt = { lines: lines.map(([id, n]) => [item(id)[1], n, item(id)[2] * n]), total: lines.reduce((a, [id, n]) => a + item(id)[2] * n, 0), when: kst.toISOString().slice(0, 16).replace("T", " ") };
+function martBasket() { const n = Object.values(MART.st.cart).reduce((a, b) => a + b, 0); const e = $("inEyebrow"); if (e && MART.live) e.textContent = "들섬 · 섬마을마트" + (n ? ` · 바구니 ${n}개` : ""); }
+function martThings(I) {   // 계산대 · 씨앗판 · 곰 사장님 · 장바구니 더미를 고를 수 있게
+  const cartN = () => Object.values(MART.st.cart).reduce((a, b) => a + b, 0);
+  thing(I, I.counter, { label: "계산대", info: () => ({ cat: "계산대", color: "#e0533f", title: "곰 사장님 계산대", desc: cartN() ? `바구니에 ${cartN()}개 담았어요. 계산하면 영수증과 적립 도장을 받아요.` : "바구니가 비었어요. 진열대에서 골라 담아 와요.", meta: `적립 도장 ${MART.st.stamps % 10} / 10 · 받은 선물 ${MART.st.gifts}`,
+    actions: [{ label: cartN() ? "계산하기" : "영수증 · 적립 카드 보기", run: () => martCheckout(I) }] }) });
+  thing(I, I.seedBoard, { label: "씨앗 달력", info: () => ({ cat: "씨앗 · 모종", color: "#3f8a5c", title: "씨앗판 · 씨앗 달력", desc: "어느 달에 뿌리고 언제 거두는지 적혀 있어요.", actions: [{ label: "가까이 보기", run: () => martCalendar(I) }] }) });
+  thing(I, I.boss.root, { label: "곰 사장님", info: () => { const lines = ["어서 와요! 오늘 귤이 달아요.", "씨앗은 오른쪽 벽, 살림은 왼쪽 벽이에요.", "도장 열 개 모으면 선물 줄게요.", "겨울엔 비닐하우스 상추가 최고지."]; return { cat: "사장님", color: "#8a6446", title: "곰 사장님", desc: "“" + lines[(Date.now() / 6000 | 0) % lines.length] + "”", actions: [{ label: "계산할게요", run: () => martCheckout(I) }] }; } });
+  martBasket();
+}
+function martCheckout(I) {   // 1인칭: 계산대 위 영수증 → 적립 카드에 직접 도장
+  const st = MART.st, item = (id) => MART_ITEMS.find((x) => x[0] === id), lines = Object.entries(st.cart).filter(([, n]) => n > 0), total = lines.reduce((a, [id, n]) => a + item(id)[2] * n, 0), kst = new Date(Date.now() + 9 * 3600e3);
+  const P0 = new THREE.Vector3(); I.counter.getWorldPosition(P0); P0.y = 1.0;
+  ixPaper(I, { focus: P0, dist: 1.7, pitch: 1.2, wide: true, build: (sheet, P) => {
+    P.title("섬마을마트 계산대", "곰 사장 · 들섬 큰길");
+    const wrap = P.text("", "receiptWrap");
+    const cardHTML = () => `<div class="stampCard"><div class="scTop"><b>섬마을마트 적립 카드</b><span>10칸이면 선물 · 받은 선물 ${st.gifts}</span></div><div class="cells">${Array.from({ length: 10 }, (_, i) => `<i class="${i < st.stamps % 10 ? "on" : ""}">${i < st.stamps % 10 ? "곰" : i + 1}</i>`).join("")}</div></div>`;
+    if (!lines.length) { wrap.innerHTML = `<p class="pText">바구니가 비었어요. 진열대에서 골라 담아 와요.</p>${cardHTML()}${bagHTML()}`; P.done("일어나기", P.close); return; }
+    wrap.innerHTML = `<div class="receipt"><b>섬마을마트</b><small>${kst.toISOString().slice(0, 16).replace("T", " ")}</small><hr>${lines.map(([id, n]) => `<p><span>${escHTML(item(id)[1])} ×${n}</span><em>${martWon(item(id)[2] * n)}</em></p>`).join("")}<hr><p class="sum"><span>합계</span><em>${martWon(total)}</em></p><p class="paid"><span>낸 돈</span><em>적립 도장 1개</em></p></div>${cardHTML()}`;
+    const bot = P.done("도장을 찍어 계산하기", () => {}, false); bot.set(false, "도장을 집고 적립 카드의 빈 칸을 눌러요");
+    P.stamp(() => "곰", () => {
       for (const [id, n] of lines) st.bag[id] = (st.bag[id] || 0) + n; st.cart = {}; st.stamps++; st.receipts++;
-      let gift = null; if (st.stamps % 10 === 0) { gift = MART_GIFTS[st.gifts % MART_GIFTS.length]; st.gifts++; }
-      martSave(); printing = true; drawPay(); badge();
-      setTimeout(() => { printing = false; drawPay(); toast(gift ? `도장 열 개! 선물로 「${gift}」을 받았어요` : "고마워요, 또 오세요! 도장 하나 찍었어요"); }, 1600);
-    }
-  });
-  box.addEventListener("click", (e) => { const li = e.target.closest("[data-item]"); if (li && !e.target.closest("button")) martSelect(li.dataset.item); });
-  MART.ui = { refresh: (c) => { if (c) cat = c; drawShop(); }, focus: (c, id) => { cat = c; focusId = id; setTab("shop"); const el = box.querySelector(`[data-item="${id}"]`); if (el) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } };
-  drawShop(); drawCal(); setTab("shop");
+      let gift = null; if (st.stamps % 10 === 0) { gift = MART_GIFTS[st.gifts % MART_GIFTS.length]; st.gifts++; } martSave(); martBasket();
+      bot.set(true, gift ? `도장 열 개! 선물로 「${gift}」을 받았어요` : "고마워요, 또 오세요!"); bot.btn.textContent = "받아 들기"; bot.btn.onclick = (e) => { e.stopPropagation(); P.close(); toast(gift ? `선물 「${gift}」을 받았어요` : "장을 다 봤어요. 살림 바구니에 담겼어요"); };
+    });
+  } });
+  function bagHTML() { const bag = Object.entries(st.bag).filter(([, n]) => n > 0); return bag.length ? `<div class="bagList"><b>살림 바구니</b>${bag.map(([id, n]) => `<span>${escHTML(item(id)[1])} ${n}</span>`).join("")}</div>` : ""; }
+}
+function martCalendar(I) {   // 1인칭: 씨앗판 앞 달력
+  const kst = new Date(Date.now() + 9 * 3600e3), month = kst.getUTCMonth() + 1, seeds = MART_ITEMS.filter((x) => x[3] === "seed"), now = seeds.filter(([id]) => MART_SEEDCAL[id][0].includes(month));
+  const P0 = new THREE.Vector3(); I.seedBoard.getWorldPosition(P0); P0.y = 1.5; P0.x -= .9;
+  ixPaper(I, { focus: P0, dist: 2.2, pitch: .25, yaw: -Math.PI / 2, wide: true, build: (sheet, P) => {
+    P.title("씨앗 달력", `${month}월`);
+    P.text(`<p class="pText">${now.length ? `지금 심기 좋은 건 <b>${now.map((x) => escHTML(x[1].replace(" 씨앗", ""))).join(" · ")}</b>.` : "밭은 쉬는 달이에요. <b>비닐하우스</b>에선 상추를 키울 수 있어요."}</p>
+      <div class="cal"><div class="row head"><span></span>${Array.from({ length: 12 }, (_, i) => `<i class="${i + 1 === month ? "now" : ""}">${i + 1}</i>`).join("")}</div>
+      ${seeds.map(([id, nm, , , c]) => `<div class="row"><span>${escHTML(nm.replace(" 씨앗", ""))}</span>${Array.from({ length: 12 }, (_, i) => { const m = i + 1, sow = MART_SEEDCAL[id][0].includes(m), got = MART_SEEDCAL[id][1].includes(m); return `<i class="${sow ? "sow" : ""} ${got ? "get" : ""} ${m === month ? "now" : ""}" style="--c:${c}"></i>`; }).join("")}</div>`).join("")}</div>
+      <p class="legend"><i class="sow"></i>심는 달 <i class="get"></i>거두는 달</p>`, "");
+    P.done("일어나기", P.close);
+  } });
 }
 
-BUILDINGS.push({ id: "mart", name: "섬마을마트", isle: "farm", plots: [24], settle: true, desc: "들섬 큰길 옆 동네 마트. 먹거리 · 살림 · 씨앗을 팔고, 옆 비닐하우스엔 모종이 자라요. 곰 사장님이 적립 도장을 찍어 줘요.", exterior: martExterior, interior: martInterior, ui: martUI });
+BUILDINGS.push({ id: "mart", name: "섬마을마트", isle: "farm", plots: [24], settle: true, desc: "들섬 큰길 옆 동네 마트. 먹거리 · 살림 · 씨앗을 팔고, 옆 비닐하우스엔 모종이 자라요. 곰 사장님이 적립 도장을 찍어 줘요.", exterior: martExterior, interior: martInterior, ui: null });

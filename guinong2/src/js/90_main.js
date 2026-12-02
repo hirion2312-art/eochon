@@ -108,11 +108,11 @@ async function boot() {
     step("집 짓는 중", 68); await tick(); buildBuildings(scene); bindInsideControls($("gl"));
     step("터 표시하는 중", 72); await tick(); buildPlots(scene);
     step("나무 심는 중", 82); await tick(); buildNature(scene);
-    step("둘러볼 준비", 95); await tick(); makePresets(); spawnFriends(scene); bindControls($("gl")); hud(); bindWalk(); bindInsideWalk();
+    step("둘러볼 준비", 95); await tick(); makePresets(); spawnFriends(scene); bindControls($("gl")); hud(); bindWalk(); bindInsideWalk(); bindInteract();
     applyTime(kstHour()); camUpdate(0); renderer.compile(scene, camera);
     $("loading").classList.add("done"); setTimeout(() => $("loading").remove(), 900);
     requestAnimationFrame(frameLoop);
-    window.G2 = { CAM, WALK, IW, inWalkStart, inWalkStop, martSelect, startWalk, stopWalk, standAt, freeSpot, walkDoor, walkMove, stripsAt, sdAt, PRESETS, goTo, enter: enterBuilding, exit: exitBuilding, HOME, STN, OFC, RLT, MART, FISH, fishTide, BLD, ROADS, RAILS, PADS, PLAZAS, LOTS, BUILDINGS, SIGNS, PONDS, ride: rideTrain, placeModel, camera: () => camera, startDrive, stopDrive, setHour: (h) => { HOUR = h; }, groundAt, scene: () => scene, NAT, renderer: () => renderer };
+    window.G2 = { CAM, WALK, IW, IX, inWalkStart, inWalkStop, martSelect, ixSelect, ixPaperClose, startWalk, stopWalk, standAt, freeSpot, walkDoor, walkMove, stripsAt, sdAt, PRESETS, goTo, enter: enterBuilding, exit: exitBuilding, HOME, STN, OFC, RLT, MART, FISH, fishTide, BLD, ROADS, RAILS, PADS, PLAZAS, LOTS, BUILDINGS, SIGNS, PONDS, ride: rideTrain, placeModel, camera: () => camera, startDrive, stopDrive, setHour: (h) => { HOUR = h; }, groundAt, scene: () => scene, NAT, renderer: () => renderer };
   } catch (e) { console.error(e); step("앗, 섬을 만들다 문제가 생겼어요: " + e.message, 100); }
 }
 boot();
