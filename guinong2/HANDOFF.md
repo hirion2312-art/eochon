@@ -1,6 +1,6 @@
 # 귀농생활2 인수인계 (다음 세션용)
 
-> 마지막 정리: 2026-12-02 · v0.14.0 · 브랜치 `claude/nifty-shannon-92mwt3`
+> 마지막 정리: 2026-12-02 · v0.14.1 · 브랜치 `claude/nifty-shannon-92mwt3`
 > 새 세션은 이 문서 → [`WORK.md`](WORK.md)(누가 무엇을 하는 중인지) → [`README.md`](README.md) → [`CHANGELOG.md`](CHANGELOG.md) 순서로 읽고 시작해요.
 > 이 세션에서 쓰던 임시 폴더는 사라져요. 필요한 것은 모두 이 저장소에 옮겨 뒀어요.
 
@@ -37,7 +37,7 @@
 - 맵 기획 지도(2차안): https://claude.ai/artifact/DtJoFh7LYty2mou4CDNNdC · 시안 5개: https://claude.ai/artifact/BJTx3rVUigFb5XtzYC8dLH
 - 준비 노트(어촌생활에서 배운 것): 저장소 루트 [`../GUINONG2.md`](../GUINONG2.md)
 
-**지금 상황 한눈에 (2026-12-02 · v0.14.0)**
+**지금 상황 한눈에 (2026-12-02 · v0.14.1)**
 - **바다 낚시(v0.14.0)**: 어촌생활 낚시 규칙 그대로 + 돈(1 = 100원). 바닷가에서 낚고 상점가 낚시 상점에서 팔고 사요. 아래 4장 「낚시」. 서버 · 아티팩트에는 아직 안 올렸어요
 - 지은 건물 6: ① 내 판자집 ② 어촌역 + 역전 광장 · 기사님 트럭 ③ 본섬 동사무소 ④ 윗마을 복덕방 ⑤ 들섬 섬마을마트 ⑥-1 상점가 낚시 상점
 - **건물 안은 체험형(v0.13.0, 사용자 결정 2026-12-02)**: 오른쪽 수첩 UI는 없어요. 안에서 걷고, 고르면 흰 테두리 + 옆 정보 상자, 종이는 1인칭으로 직접 써요(시안 https://claude.ai/artifact/XJv5p1w3V54Lk5DtV2XxnG). 새 건물도 `ui: null`로 두고 `thing()` · `ixPaper()`로 만들어요 — 4장 `84i_interact.js`
@@ -104,7 +104,7 @@
 | `50_plots.js` | 건물 터(`PADS`) · 광장(`PLAZAS`) · 연못 · 집터(`LOTS`) · 팻말(`SIGNS`). **건물을 지은 터는 말뚝 · 팻말을 건너뛰어요**(건물 등록의 `plots`) |
 | `60_nature.js` · `70_view.js` | 나무 · 풀 · 꽃 / 카메라(`CAM`, `goTo`, `PRESETS`), 「들어오는 길」(`startDrive`, `CAM.drive`: `speed` · `eye` · `onEnd`로 열차 타기에도 써요) |
 | `78_critter_mesh.js` · `79_critter_rig.js` | 캐릭터 몸 데이터(자동으로 만든 파일) / 관절 · 귀 · 꼬리 · 턱선(`CRIT_RIG`) |
-| `80_character.js` | 캐릭터 `makeCritter(critParams(종류, 바꿀 값))` → `{ root, model, head, chest, params, height, animate, setLight, pose, dispose }` |
+| `80_character.js` | 캐릭터 `makeCritter(critParams(종류, 바꿀 값))` → `{ root, model, head, chest, params, height, animate, setLight, pose, dispose }` `pose(자세)`는 0.2초에 걸쳐 섞여요(`snap`이면 바로) · 두 자세 섞기 `critMixPose` · 관절 값에 길이 `sy` · 굵기 `s`(79) |
 | `84_build_kit.js` | **건물 공용 도구**: 질감(판자 · 함석 · 블록 · 흙 · 회벽 · 판벽 · 기와 · 보도블록 · 타일 · 징두리 · 붉은 벽돌 `brickTex` · 데코타일 `vinylTex` · 코르크 `corkTex` · 돌 석축 `rubbleTex`), 모양(`uvBox` · `wallShape` · `corrugated` · `softBox` · `jarGeo` · `windowUnit`), 건물 등록 `BUILDINGS`, 누르기 → 카드(`#bcard`) → 「들어가기」(또는 `action`), 안 화면(`enterBuilding` · `insideUpdate` · 벽 잘라 보기 · `insideFit`), **3D 모델 통로 `placeModel`** |
 | `85_home.js` | 건물 ① 내 판자집 (`HOME`, 전용 UI 「집 수첩」) |
 | `86_station.js` | 건물 ② 어촌역 + 역전 광장 · 기사님 트럭 (`STN`, 「매표소 창구」, `rideTrain`) |
@@ -144,6 +144,8 @@ BUILDINGS.push({ id, name, isle, plots: [터 번호], settle: true /* 길이 옆
 - 어촌에만 있는 것(버프 · 날씨 · 대회 · 바다 종류)은 맨 앞 shim에서 「효과 없음」으로 둬요. 시각은 `HOUR`가 없으면 한국 시각이에요.
 - `82_fishing.js`가 화면이에요: 물 판단 `fshWater` · 자리 `fshSpotNear`(앞 0.7~2.6m, 높이 7m 이하) · 단계 `FSH.phase`(ready → charge → cast → wait → bite → reel → catch/miss → breach) · 싸움 `fshFightFrame`(60Hz 고정 · 120초 제한). 손 자리는 `makeCritter`의 `anchor("foreR")`.
 - 기록은 `g2.yc.v1`(돈 · 가방 · 도감 · 장비 · 경험치). 돈 단위는 100원(`YC.won`).
+- **몸짓(v0.14.1)**: `fshAnimTarget(now)`가 단계 · 지난 시간(`FSH.pt0`) · 장력으로 목표 자세를 만들고, `fshAnim`이 관절 값마다 용수철(`FA`, 감쇠 0.72)로 따라가 매 프레임 `WALK.c.pose(자세)`를 불러요. 기본 자세 `FA_HOLD` · `FA_WIND` · `FA_THROW` · `FA_CHEER` · `FA_SAD`, 흔들기는 `faAdd`로 더해요.
+- **팔이 머리에 가려요**: 어깨(y −0.125)가 턱 높이이고 머리 반폭(0.40)이 어깨(0.26)보다 넓어요. 팔을 위나 앞으로 들면 손이 머리 뒤로 숨으니, 팔은 턱 아래 앞쪽이나 머리 옆 바깥(옆으로 수평 가까이)에서 쓰고 길이 `sy`를 1.6~2.4로 늘여요. 위로 드는 만세는 안 보여요 → 옆으로 활짝. 값을 바꿀 땐 앞 · 뒤 카메라 둘 다로 확인해요.
 - 상점(`88f_fishing.js`)은 `fshShopPaper` · `fshSellPaper` · `fshDexPaper`로 같은 화면을 써요. 가방 · 도감 · 장비 보기도 `fshBagView` · `fshDexView` · `fshGearView` 하나로 같이 써요.
 - 물고기 · 낚싯대 3D는 `tools/build.py`가 맨 위 `fish/models*.json` · `a/rods.json` · `a/reels.json`을 `dist/yc/`(15MB)로 복사해요. 아티팩트에는 너무 커서 안 넣어요 → 아티팩트에선 그림 물고기 · 코드 낚싯대로 보여요.
 - 점검: `node tools/check/fishrules.js`(장비별 이길 확률 · 미끼 등급 · 팔기 값). 콘솔: `G2.FSH` · `G2.YC` · `G2.YCP` · `G2.fshStart()`.

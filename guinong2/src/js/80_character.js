@@ -265,6 +265,16 @@ function critPatterned(base, mark, kind, curl) {   // 귀 · 꼬리
 
 /* ---------- 몸 만들기 ---------- */
 const CRIT_INNER = ["cat", "fox", "round", "mouse", "long"];   // 「동물대로」일 때 귀 속 색을 칠하는 귀
+/* 두 자세를 k(0 → a, 1 → b)만큼 섞어요. 없는 값은 기본값(회전 0 · 길이 1 · squash 1)으로 봐요 */
+const CRIT_ONE = { sy: 1, s: 1, squash: 1 };
+function critMixPose(a, b, k) {
+  const out = {};
+  for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const x = a[id] || {}, y = b[id] || {}, o = (out[id] = {});
+    for (const c of new Set([...Object.keys(x), ...Object.keys(y)])) { const d = CRIT_ONE[c] ?? 0; o[c] = mix(x[c] ?? d, y[c] ?? d, k); }
+  }
+  return out;
+}
 function makeCritter(params) {
   const p = { ...CRIT_BASE, ...params };
   if (!CRIT_HEADS[p.head]) p.head = "flat";   // 예전 공방 설정의 머리 모양(찹쌀떡 · 동글)
@@ -292,22 +302,24 @@ function makeCritter(params) {
   put3(rig.chin, chinInk, false);
   const head = rig.anchor("head"), chest = rig.anchor("chest"), height = model.position.y + ((rig.top - CRIT_OY) / CRIT_K) * p.unit;
 
-  let fixed = null;   // pose()로 정한 자세. 있으면 걷기 · 숨쉬기 대신 써요
+  let fixed = null, last = null, fk = 0, prevT = null;   // pose()로 정한 자세. 있으면 걷기 · 숨쉬기 대신 써요(fk: 섞는 정도, 0.2초쯤에 넘어가요)
   function animate(time, { speed = 0, phase = 0 } = {}) {
     const t = time + (p.blinkSeed || 0), sw = Math.sin(phase) * speed, up = Math.abs(Math.cos(phase)) * speed, still = 1 - speed, br = Math.sin(time * 2.2) * still, sway = Math.sin(time * 3.1) * (.35 + .65 * speed);
-    if (fixed) rig.pose(fixed);
+    const dt = prevT == null ? 1 : clamp(time - prevT, 0, .1); prevT = time; fk = clamp(fk + (fixed ? 1 : -1) * dt * 5, 0, 1);
+    if (fk >= 1) rig.pose(fixed);
     else {
       const ear = t % 5.3 > 5.1 ? -16 * still * Math.sin(((t % 5.3) - 5.1) * Math.PI / .2) : 0;   // 가끔 귀를 쫑긋
-      rig.pose({
+      const idle = ({
         root: { py: up * 2.5, rz: -5 * sw, squash: 1 + br * .012 + (up - .5 * speed) * .04 }, chest: { ry: 7 * sw }, head: { rx: 1.2 + 1.2 * br, ry: -5 * sw, rz: 3 * sw },
         legR: { rx: -38 * sw }, legL: { rx: 38 * sw }, armR: { rx: 40 * sw, rz: 4 + 3 * br + 4 * speed }, armL: { rx: -40 * sw, rz: 4 + 3 * br + 4 * speed },
         earBR: { rx: -9 * up, rz: ear }, earBL: { rx: -9 * up }, tail1: { ry: 8 * sway }, tail3: { rz: 6 * Math.sin(time * 2.2 + 1) * (.5 + .5 * speed) }, tail4: { rz: 7 * Math.sin(time * 2.2 + .4) * still },
       });
+      rig.pose(fk > 0 && last ? critMixPose(idle, last, fk * fk * (3 - 2 * fk)) : idle);
     }
     face.u.uFront.value = !p.noBlink && t % 3.7 > 3.56 ? blink.tex : open.tex;
   }
   animate(0);
-  const pose = (P) => { fixed = P || null; if (P) rig.pose(P); };   // 예: pose({ armL: { rz: 52 } }) · pose(null)이면 다시 움직여요
+  const pose = (P, snap) => { fixed = P || null; if (P) last = P; if (snap) { fk = P ? 1 : 0; if (P) rig.pose(P); } };   // 예: pose({ armL: { rz: 52 } }) · pose(null)이면 0.2초에 걸쳐 다시 움직여요. snap이면 바로
   const each = new Set(Object.values(mats));
   function setLight(k) { for (const { m } of each) m.color.setScalar(k); }
   function dispose() { for (const { m } of each) m.dispose(); ink.dispose(); chinInk.dispose(); rig.skeleton.dispose(); for (const x of tex) x.free(); }   // 모양은 모두 같이 쓰므로 지우지 않아요

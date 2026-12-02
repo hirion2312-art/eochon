@@ -202,9 +202,15 @@ const CRIT_RIG = (() => {
     const lift = dome ? domeLift(EAR[0], EAR[1]) : 0, sink = ears === "pointy" ? .12 * Math.max(0, earK - 1) : 0;   // 큰 Tripo 귀는 밑동을 조금 더 넣어요
     for (const s of ["R", "L"]) { const b = bones["earSocket" + s]; b.position.y += lift - sink * .7; b.position.x -= (s === "R" ? 1 : -1) * sink * .7; b.scale.setScalar(earK); }
     bones.tailSocket.scale.setScalar(tailK);
-    /* 자세: { 관절: { rx, ry, rz } }(도), root는 px · py · pz(1 = 모델 좌표 .01) · squash도. character-studio 애니메이션 값과 같아요 */
+    /* 자세: { 관절: { rx, ry, rz, sy, s } }(도), root는 px · py · pz(1 = 모델 좌표 .01) · squash도. character-studio 애니메이션 값과 같아요
+       sy = 관절부터 끝까지 길이 배수, s = 굵기 배수(기본 1). 팔은 짧고 머리가 커서(어깨가 턱 높이) 그대로 들면 손이 머리 뒤에 숨어요.
+       크게 움직일 땐 팔을 1.3~2.4배로 늘여 손이 머리 밖으로 나오게 해요(만화식 늘이기) */
     function pose(P) {
-      for (const id of JOINTS) { const v = P[id], s = id.endsWith("L") ? -1 : 1, r = bones[id].rotation; if (v) r.set((v.rx || 0) * RAD, s * (v.ry || 0) * RAD, s * (v.rz || 0) * RAD); else r.set(0, 0, 0); }
+      for (const id of JOINTS) {
+        const v = P[id], s = id.endsWith("L") ? -1 : 1, b = bones[id];
+        if (v) { b.rotation.set((v.rx || 0) * RAD, s * (v.ry || 0) * RAD, s * (v.rz || 0) * RAD); const g = v.s || 1; b.scale.set(g, v.sy || 1, g); }
+        else { b.rotation.set(0, 0, 0); b.scale.set(1, 1, 1); }
+      }
       const { px = 0, py = 0, pz = 0, squash = 1 } = P.root || {}, w = 1 / Math.sqrt(squash);
       bones.root.position.set(local.root.x + px * .01, local.root.y + py * .01, local.root.z + pz * .01); bones.root.scale.set(w, squash, w);
     }

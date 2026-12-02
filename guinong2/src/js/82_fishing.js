@@ -35,14 +35,74 @@ function fshTarget(pow) {   // 던진 힘만큼 멀리(3~12m), 물이 아니면 
   return new THREE.Vector3(W.x + fx * 2, .03, W.z + fz * 2);
 }
 
+/* ---------- 몸짓: 매 프레임 자세를 새로 계산해요 ----------
+   어깨가 턱 높이이고 머리가 어깨보다 넓어서, 팔을 위로 들면 손이 머리 뒤에 숨어요(v0.14.0 자세가 거의 안 보였던 까닭).
+   그래서 ① 팔은 턱 아래 앞쪽 · 머리 옆 바깥에서 움직이고 길이를 늘여요(sy, 79_critter_rig.js)
+   ② 허리 비틀기 · 숙이기 · 몸 낮추기 · 뛰기 · 다리 버티기 · 귀 · 꼬리까지 같이 움직여서 뒤에서 봐도 동작이 읽혀요.
+   단계마다 목표 자세를 정하면 관절마다 용수철(FA)이 따라가요 → 끊김 없이 넘어가고, 빠른 동작은 살짝 튕겨요 */
+const FA_HOLD = { root: { squash: 1 }, chest: { rx: 5 }, head: { rx: 7 }, armR: { rx: -35, rz: 45, sy: 1.8 }, foreR: { rx: -40 }, armL: { rx: -60, rz: 10, sy: 1.6 }, foreL: { rx: -45 }, legR: { rx: -6 }, legL: { rx: 6 } };   // 낚싯대 손을 몸 옆 바깥으로 → 뒤에서도 팔이 보여요
+const FA_WIND = { root: { pz: -3, squash: .9 }, hips: { ry: 12 }, chest: { rx: -12, ry: 32 }, head: { rx: -4, ry: -30 }, armR: { rx: 35, rz: 78, sy: 1.9 }, foreR: { rx: -75 }, armL: { rx: -84, rz: -6, sy: 1.7 }, foreL: { rx: -8 },
+  legR: { rx: 18 }, legL: { rx: -20 }, tail1: { rx: -18 }, earAR: { rx: -12 }, earAL: { rx: -12 } };
+const FA_THROW = { root: { pz: 4, squash: 1.07 }, hips: { ry: -10 }, chest: { rx: 20, ry: -26 }, head: { rx: 12, ry: 12 }, armR: { rx: -88, rz: 22, sy: 2.1 }, foreR: { rx: -4 }, armL: { rx: 28, rz: 48, sy: 1.6 }, foreL: { rx: -24 },
+  legR: { rx: -24 }, legL: { rx: 22 }, tail1: { rx: 22 }, earAR: { rx: 18 }, earAL: { rx: 18 } };
+const FA_CHEER = { chest: { rx: -8 }, head: { rx: -14 }, armR: { rx: -10, rz: 92, sy: 2.4, s: 1.1 }, foreR: { rz: 15 }, armL: { rx: -10, rz: 92, sy: 2.4, s: 1.1 }, foreL: { rz: 15 },   /* 위로 들면 머리에 가려서 수평으로 활짝 */ earAR: { rx: 12 }, earAL: { rx: 12 }, tail1: { rx: -24 } };
+const FA_SAD = { root: { squash: .94 }, chest: { rx: 18 }, head: { rx: 24, rz: 7 }, armR: { rx: -20, rz: 14, sy: 1.3 }, foreR: { rx: -8 }, armL: { rx: 6, rz: 6 }, earAR: { rx: 30, rz: 28 }, earAL: { rx: 30, rz: 28 }, tail1: { rx: 28 }, tail2: { rx: 14 } };
+const FA_ONE = { sy: 1, s: 1, squash: 1 }, FA = { x: {}, v: {} };
+const faEase = { out: (k) => 1 - (1 - k) ** 3, back: (k) => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2, io: (k) => k * k * (3 - 2 * k) };
+const faMix = (a, b, k) => critMixPose(a, b, clamp(k, 0, 1));
+function faAdd(P, id, c, v) { const o = (P[id] = P[id] || {}); o[c] = (o[c] ?? FA_ONE[c] ?? 0) + v; }   // 자세에 값을 더해요(흔들기 · 숨쉬기)
+function fshAnimTarget(now) {   // → { 자세, 용수철 세기 }
+  const ph = FSH.phase, tau = now - (FSH.pt0 || now), s = now / 1000, R = YC.REEL; let P, w = 14;
+  FSH.wind = 0;
+  if (ph === "charge") {   // 뒤로 젖히며 힘 모으기: 힘이 오르내리는 만큼 몸을 더 낮추고 팔이 떨려요
+    const k = faEase.out(Math.min(1, tau / 320)), p = FSH.charge ? FSH.charge.p : 0; FSH.wind = k; P = faMix(FA_HOLD, FA_WIND, k); w = 26;
+    faAdd(P, "root", "squash", -.05 * p); faAdd(P, "chest", "rx", -6 * p); faAdd(P, "armR", "rz", Math.sin(now * .05) * 3 * p); faAdd(P, "head", "rx", Math.sin(now * .043) * 1.5 * p);
+  } else if (ph === "cast") {   // 휘둘러 던지기(앞 0.27초) → 따라 숙였다가 → 다시 잡기
+    const k = clamp(tau / YC.CAST_MS, 0, 1);
+    if (k < .3) { const q = k / .3; P = faMix(FA_WIND, FA_THROW, faEase.back(q)); FSH.wind = 1 - faEase.out(q); w = 60; }
+    else { P = faMix(FA_THROW, FA_HOLD, faEase.io((k - .3) / .7)); w = 20; }
+  } else if (ph === "reel" || ph === "breach") {   // 버티기: 장력만큼 뒤로 눕고, 물고기가 달리면 몸이 끌려가며 떨려요. 감을 땐 왼손이 릴을 돌려요
+    const tr = ph === "breach" ? 1 : R.on ? clamp(R.tension / R.g.lineMax, 0, 1.1) : .4, run = R.on && R.st === "run" ? 1 : 0, lat = Math.sin(now / 820) * (run ? 1 : .4);
+    P = { root: { pz: -3 - 4 * tr, px: lat * 3 * tr, squash: 1 - .06 * tr }, hips: { ry: -lat * 8 }, chest: { rx: -10 - 18 * tr, ry: lat * 12, rz: Math.sin(now * .028) * 5 * tr * (.4 + run) }, head: { rx: ph === "breach" ? -16 : 10 + 6 * tr },
+      armR: { rx: -50 - 22 * tr, rz: 40 - 8 * tr, sy: 1.85 }, foreR: { rx: -44 }, armL: { rx: -66, rz: 6, sy: 1.75 }, foreL: { rx: -48 },
+      legR: { rx: -26, rz: 8 }, legL: { rx: 24, rz: 8 }, earAR: { rx: -28 * tr }, earAL: { rx: -28 * tr }, tail1: { rx: -26 * tr }, tail2: { rx: -10 * tr } };
+    if (FSH.hold || ph === "breach") { const a = now * (ph === "breach" ? .02 : .016); faAdd(P, "armL", "rx", 16 * Math.sin(a)); faAdd(P, "armL", "rz", 12 * Math.cos(a)); faAdd(P, "foreL", "rx", 18 * Math.cos(a)); faAdd(P, "root", "py", .8 * Math.abs(Math.sin(a))); }
+    if (tau < 420 && ph === "reel") { const e = Math.sin(Math.PI * tau / 420); faAdd(P, "chest", "rx", -24 * e); faAdd(P, "armR", "rx", -30 * e); faAdd(P, "root", "pz", -4 * e); faAdd(P, "root", "py", 4 * e); }   // 챔질: 확 잡아채요
+    w = 22;
+  } else if (ph === "catch") {   // 만세: 세 번 콩콩 뛰고 팔을 활짝(물고기는 머리 위)
+    const hop = (tau / 430) % 1, n = tau / 430, h = n < 3 ? Math.sin(Math.PI * hop) : 0; P = faMix(FA_HOLD, FA_CHEER, faEase.back(Math.min(1, tau / 260)));
+    faAdd(P, "root", "py", h * 9); faAdd(P, "root", "squash", n < 3 ? (hop < .12 || hop > .9 ? -.09 : .05 * h) : 0);
+    faAdd(P, "armR", "rz", 10 * h); faAdd(P, "armL", "rz", 10 * h); faAdd(P, "tail1", "ry", 26 * Math.sin(now * .022)); faAdd(P, "tail3", "rz", 18 * Math.sin(now * .022 + 1)); faAdd(P, "head", "rz", 6 * Math.sin(now * .011));
+    w = 24;
+  } else if (ph === "miss") {   // 아쉬움: 한숨 쉬듯 들썩였다가 축 처져요
+    const k = faEase.io(Math.min(1, tau / 500)); P = faMix(FA_HOLD, FA_SAD, k); if (tau < 600) faAdd(P, "chest", "rx", -10 * Math.sin(Math.PI * tau / 600)); w = 12;
+  } else {   // 잡고 기다리기: 숨쉬기 · 가끔 두리번 · 가끔 낚싯대 툭툭. 입질이면 깜짝 놀라 앞으로
+    P = faMix(FA_HOLD, {}, 0); const br = Math.sin(s * 2.1); faAdd(P, "root", "squash", .014 * br); faAdd(P, "chest", "rx", 1.8 * br);
+    faAdd(P, "head", "ry", 9 * Math.sin(s * .45) * Math.max(0, Math.sin(s * .21))); faAdd(P, "tail1", "ry", 9 * Math.sin(s * 1.6)); faAdd(P, "tail3", "rz", 6 * Math.sin(s * 1.6 + 1));
+    if (ph === "wait") { const tw = (s % 3.4) / 3.4; if (tw > .9) { const e = Math.sin(Math.PI * (tw - .9) / .1); faAdd(P, "armR", "rx", -9 * e); faAdd(P, "chest", "rx", -3 * e); } }
+    if (ph === "bite") {
+      const j = Math.min(1, tau / 140), sh = Math.sin(now * .06); faAdd(P, "root", "py", 4 * Math.sin(Math.PI * j)); faAdd(P, "chest", "rx", 12 * j); faAdd(P, "head", "rx", 10 * j); faAdd(P, "head", "rz", 4 * sh);
+      faAdd(P, "earAR", "rx", 16 * j); faAdd(P, "earAL", "rx", 16 * j); faAdd(P, "tail1", "rx", -22 * j); faAdd(P, "armR", "rx", -10 * j + 3 * sh); faAdd(P, "armL", "rx", -10 * j - 3 * sh); w = 30;
+    }
+  }
+  return { P, w };
+}
+function fshAnim(dt, now) {   // 용수철로 따라가요(덜 감쇠: 빠른 동작 끝에 살짝 튕겨요)
+  const c = WALK.c; if (!c) return; const { P, w } = fshAnimTarget(now), T = {}, X = FA.x, Vv = FA.v, z = .72;
+  for (const id in P) for (const k in P[id]) T[id + "." + k] = P[id][k];
+  for (const key in X) if (!(key in T)) T[key] = FA_ONE[key.split(".")[1]] ?? 0;
+  const n = Math.max(1, Math.ceil(dt * 240)), h = Math.min(dt, .1) / n;
+  for (const key in T) {
+    let x = X[key] ?? FA_ONE[key.split(".")[1]] ?? 0, v = Vv[key] || 0; const t = T[key];
+    for (let i = 0; i < n; i++) { v += (w * w * (t - x) - 2 * z * w * v) * h; x += v * h; }
+    X[key] = x; Vv[key] = v;
+  }
+  const out = {}; for (const key in X) { const [id, k] = key.split("."); (out[id] = out[id] || {})[k] = X[key]; }
+  c.pose(out);
+}
+function fshPose(off) { if (!WALK.c) return; if (off === null) { WALK.c.pose(null); FA.x = {}; FA.v = {}; } }   // 낚시를 그만둘 때 0.2초에 걸쳐 걷기 자세로
+
 /* ---------- 손에 든 낚싯대 · 찌 · 줄 ---------- */
-const FSH_POSE = {
-  hold: { armR: { rx: -48, rz: 14 }, foreR: { rx: -38 }, armL: { rx: -30, rz: 22, ry: -18 }, foreL: { rx: -42 }, head: { rx: 7 } },
-  back: { armR: { rx: -128, rz: 12 }, foreR: { rx: -30 }, armL: { rx: -70, rz: 22 }, foreL: { rx: -40 }, chest: { ry: -12 }, head: { rx: -4 } },
-  fight: { armR: { rx: -62, rz: 18 }, foreR: { rx: -48 }, armL: { rx: -52, rz: 26, ry: -22 }, foreL: { rx: -60 }, chest: { rx: -6 }, head: { rx: 4 }, root: { pz: -3 } },
-  cheer: { armR: { rx: -165, rz: 18 }, foreR: { rx: -8 }, armL: { rx: -165, rz: 18 }, foreL: { rx: -8 }, head: { rx: -10 }, root: { py: 2 } },
-};
-function fshPose(name) { if (FSH.lastPose === name || !WALK.c) return; FSH.lastPose = name; WALK.c.pose(name ? FSH_POSE[name] : null); }
 function fshToon(color) { return new THREE.MeshToonMaterial({ color, gradientMap: YC.toonGrad() }); }
 function fshRodObj(id) {
   const g = new THREE.Group(), m = YC.ROD3D.get(id), r = YC.RODS.find((x) => x.id === id) || YC.RODS[0];
@@ -76,13 +136,14 @@ function fshRodTip() { return FSH.tip || new THREE.Vector3(WALK.x, WALK.showY + 
 function fshPlaceRod(now) {   // 낚싯대 각도: 단계마다 (손 자리에서 세계 좌표로)
   if (!FSH.rod || !FSH.hand) return;
   const W = WALK, ph = FSH.phase, R = YC.REEL; let el = 52, side = .12;
-  if (ph === "charge") el = 52 + 70 * FSH.charge.p;
-  else if (ph === "cast") { const k = clamp(1 - (FSH.end - Date.now()) / YC.CAST_MS, 0, 1); el = k < .3 ? 122 - k / .3 * 92 : 30 + (k - .3) / .7 * 16; }
+  if (ph === "charge") { el = 52 + 70 * FSH.charge.p; side = .12 + .9 * FSH.wind; }
+  else if (ph === "cast") { const k = clamp(1 - (FSH.end - Date.now()) / YC.CAST_MS, 0, 1); el = k < .3 ? 122 - k / .3 * 92 : 30 + (k - .3) / .7 * 16; side = .12 + .9 * FSH.wind; }
   else if (ph === "wait") el = 46 + Math.sin(now / 900) * 1.5;
   else if (ph === "bite") el = 44 - Math.abs(Math.sin(now / 90)) * 5;
   else if (ph === "reel" && R.on) { const tr = clamp(R.tension / R.g.lineMax, 0, 1.1); el = 58 + tr * 18 + (FSH.hold ? 6 : 0); side = .12 + Math.sin(now / 700) * .18 * (R.st === "run" ? 1.5 : .6); }
   else if (ph === "breach") el = 78;
-  else if (ph === "catch") el = 18;
+  else if (ph === "catch") { el = 68; side = .95; }
+  else if (ph === "miss") { el = 22; side = .3; }
   const a = W.face + side, ce = Math.cos(el * Math.PI / 180);
   _fv.set(Math.sin(a) * ce, Math.sin(el * Math.PI / 180), Math.cos(a) * ce);
   const hp = FSH.hand.getWorldPosition(new THREE.Vector3());
@@ -147,7 +208,7 @@ function fshStop(force) {
 }
 function fshSet(ph, dur = 0) {
   FSH.phase = ph; FSH.end = Date.now() + dur; document.body.classList.toggle("fsh-bite", ph === "bite");
-  fshPose(ph === "charge" ? "back" : ph === "reel" ? "fight" : ph === "catch" ? "cheer" : "hold");
+  FSH.pt0 = performance.now();
   if (ph === "ready") { fshDropFish(); FSH.to = null; }
   fshBtn(); fshStatus();
 }
@@ -300,7 +361,7 @@ function fshPlaceHeld(now) {
 /* ---------- 수면 돌파 (전설 이상 · 어촌생활 v1.83) ---------- */
 const FSH_RUMBLE = [0, 0, 0, 2.3, 2.5, 2.8, 3.0, 3.3, 3.6, 4.0], FSH_AIR = 1.7;
 function fshBreachStart(r, perfect) {
-  FSH.phase = "breach"; fshPose("fight"); const f = r.f, sizeCm = YC.baseSize(f) * (r.k || 1), o = fshFishObj(f, sizeCm); o.visible = false; scene.add(o);
+  FSH.phase = "breach"; FSH.pt0 = performance.now(); const f = r.f, sizeCm = YC.baseSize(f) * (r.k || 1), o = fshFishObj(f, sizeCm); o.visible = false; scene.add(o);
   FSH.breach = { r, perfect, o, len: clamp(sizeCm / 100 * 1.3, .3, 3.4), t0: performance.now(), rumble: FSH_RUMBLE[f.tier] || 2.5, p: FSH.bob.position.clone(), lastRing: 0, flashed: false };
   $("fshSkip").hidden = false; document.body.classList.add("fsh-breach"); fshSay("⚠ 물 밑에서 뭔가 거대한 것이 올라와요…", 2600);
 }
@@ -545,6 +606,6 @@ function fshUpdate(dt, now) {
     case "reel": fshFightFrame(dt); break;
     case "catch": case "miss": if (t >= FSH.end) fshSet("ready"); break;
   }
-  fshPlaceRod(now); fshBobPos(now); fshLine(); fshPlaceHeld(now); fshBang();
+  fshAnim(dt, now); fshPlaceRod(now); fshBobPos(now); fshLine(); fshPlaceHeld(now); fshBang();
   if (FSH.phase === "breach") fshBreachFrame(now);
 }
