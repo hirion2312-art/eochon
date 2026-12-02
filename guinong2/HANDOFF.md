@@ -1,6 +1,6 @@
 # 귀농생활2 인수인계 (다음 세션용)
 
-> 마지막 정리: 2026-12-01 · v0.11.0 · 브랜치 `claude/nifty-shannon-92mwt3`
+> 마지막 정리: 2026-12-02 · v0.14.0 · 브랜치 `claude/nifty-shannon-92mwt3`
 > 새 세션은 이 문서 → [`WORK.md`](WORK.md)(누가 무엇을 하는 중인지) → [`README.md`](README.md) → [`CHANGELOG.md`](CHANGELOG.md) 순서로 읽고 시작해요.
 > 이 세션에서 쓰던 임시 폴더는 사라져요. 필요한 것은 모두 이 저장소에 옮겨 뒀어요.
 
@@ -37,7 +37,8 @@
 - 맵 기획 지도(2차안): https://claude.ai/artifact/DtJoFh7LYty2mou4CDNNdC · 시안 5개: https://claude.ai/artifact/BJTx3rVUigFb5XtzYC8dLH
 - 준비 노트(어촌생활에서 배운 것): 저장소 루트 [`../GUINONG2.md`](../GUINONG2.md)
 
-**지금 상황 한눈에 (2026-12-02 · v0.13.0)**
+**지금 상황 한눈에 (2026-12-02 · v0.14.0)**
+- **바다 낚시(v0.14.0)**: 어촌생활 낚시 규칙 그대로 + 돈(1 = 100원). 바닷가에서 낚고 상점가 낚시 상점에서 팔고 사요. 아래 4장 「낚시」. 서버 · 아티팩트에는 아직 안 올렸어요
 - 지은 건물 6: ① 내 판자집 ② 어촌역 + 역전 광장 · 기사님 트럭 ③ 본섬 동사무소 ④ 윗마을 복덕방 ⑤ 들섬 섬마을마트 ⑥-1 상점가 낚시 상점
 - **건물 안은 체험형(v0.13.0, 사용자 결정 2026-12-02)**: 오른쪽 수첩 UI는 없어요. 안에서 걷고, 고르면 흰 테두리 + 옆 정보 상자, 종이는 1인칭으로 직접 써요(시안 https://claude.ai/artifact/XJv5p1w3V54Lk5DtV2XxnG). 새 건물도 `ui: null`로 두고 `thing()` · `ixPaper()`로 만들어요 — 4장 `84i_interact.js`
 - **Tripo 협찬 릴스**(2026-12-01 사용자): 제작 과정을 릴스로 올려요. Tripo로 소품을 만들 때마다 `making/<건물>/`에 프롬프트 · 미리보기(`tripo-*.webp`) · 넣기 전 · 후 화면(같은 카메라)을 남기고 `tools/check/reel_cards.js`로 세로 카드를 만들어요. **「전」 화면은 모델을 받기 전에 찍어요**(받은 뒤라면 `dist/models/`에서 그 건물 모델만 지우고 찍기). 본보기: `making/mart/`
@@ -111,7 +112,8 @@
 | `88_realty.js` | 건물 ④ 윗마을 복덕방 (`RLT`, 「복덕방 장부」: 집터 지도 · 찜 · 집 늘리기 조건 → 건축 계약서 `RLT.st.contract` · 매물 쪽지 → 현장 보기). 기와지붕 `giwaRoof` · 질감 `giwaTex` · `hanjiTex` · `stoneSlabTex` · 지적도 `drawCadastral`. 기록 `g2.realty.v1` |
 | `84i_interact.js` | **건물 안 체험 공통 틀**: `thing(I, 물체, { label, info: () => ({ cat, color, title, desc, price, meta, actions: [{ label, run, primary }] }) })`로 고를 것 등록 → 흰 테두리(스텐실, 렌더러 `stencil: true`) · 옆 정보 상자(`#itemCard`) · `ixCard()` 다시 그리기. `ixPaper(I, { focus, dist, pitch, yaw, wide, build(sheet, P), onClose })` 1인칭 종이: `P.title · P.row · P.text · P.hand · P.handArea · P.circles · P.sign · P.stamp(글자, 할 일) · P.done(글, 할 일) · P.fly · P.close`. Esc는 종이 → 고른 것 → 나가기 순 |
 | `89w_inside_walk.js` | 건물 안 걷기(`IW`): 안 장면을 20cm 칸으로 나눠 막기 · 사람은 동그라미. `I.walkStart`가 문 안쪽. E는 가까운 고를 것, 문 앞이면 나가기 |
-| `88f_fishing.js` | 건물 ⑥-1 상점가 낚시 상점 (`FISH`, 물때 `fishTide()` · 도감 `FISH_DEX` · 대여 `FISH.st.rent`). 기록 `g2.fish.v1` |
+| `88f_fishing.js` | 건물 ⑥-1 상점가 낚시 상점 (`FISH`, 물때 `fishTide()`). v0.14.0부터 사장님 · 벽 · 계산대가 낚시(`82`)의 사기 · 팔기 · 도감 종이를 열어요. 기록 `g2.fish.v1` |
+| `81_yc_fishing.js` · `82_fishing.js` | 바다 낚시: 어촌생활에서 옮긴 규칙(`YC`, 자동으로 만든 파일) / 화면 · 손맛 싸움 · 가방 (`FSH`). 아래 「낚시」 |
 | `88m_mart.js` | 건물 ⑤ 들섬 섬마을마트 (`MART`, 「장보기 수첩」: 장보기 `MART_ITEMS` 18가지 · 씨앗 달력 `MART_SEEDCAL` · 계산대 → 영수증 · 적립 도장 10칸 → 선물 `MART_GIFTS` · 살림 바구니 `MART.st.bag`). 가게 앞이 북쪽 큰길을 보게 터 안에 한 번 더 돌린 그룹(`MART.frame.G`). 돈은 아직 없음. 기록 `g2.mart.v1` |
 | `89_walk.js` | 걸어 다니기(`WALK`): 이동 · 카메라 · 설 수 있는 자리(`standAt`) · 문 앞 단추 · 조이스틱. 아래 「걷기」를 봐요 |
 | `90_main.js` | 렌더러 · 시간 적용(`applyTime`에서 건물마다 `…ExteriorUpdate`) · 시작 순서(`boot`) · 콘솔용 `window.G2` |
@@ -136,6 +138,16 @@ BUILDINGS.push({ id, name, isle, plots: [터 번호], settle: true /* 길이 옆
 - 키는 `e.code`로 읽어요. `e.key`로 바꾸면 한글 입력 상태에서 걷지 못해요.
 - 한계: 점프와 헤엄은 없어요. 등대섬으로 가는 길도 없어요. 건물 안에서는 걷지 않아요. 카메라는 나뭇잎을 피하지 않아요. 마당의 두 친구 말고 다른 캐릭터는 막지 않아요.
 - 점검: `tools/check/walk.js`(숫자 + 사진). 콘솔에서는 `G2.WALK` · `G2.standAt(x, z, y)` · `G2.walkDoor(건물)`.
+
+**낚시** (`81_yc_fishing.js` · `82_fishing.js`, v0.14.0)
+- **규칙 · 데이터는 어촌생활(저장소 맨 위 `index.html`, v1.144.0)에서 줄 범위를 그대로 복사해** `81_yc_fishing.js`를 만들어요: `python tools/port_fishing.py`(`--check`는 모르는 이름 목록. 남는 건 GLSL · 지역 변수라 괜찮아요). 이 파일은 손으로 고치지 말고 스크립트의 줄 범위 · 바꿔치기(FIXES) · 끝부분(TAIL)을 고쳐요. 어촌생활 `index.html`이 바뀌면 줄 범위부터 다시 맞춰요.
+- 어촌에만 있는 것(버프 · 날씨 · 대회 · 바다 종류)은 맨 앞 shim에서 「효과 없음」으로 둬요. 시각은 `HOUR`가 없으면 한국 시각이에요.
+- `82_fishing.js`가 화면이에요: 물 판단 `fshWater` · 자리 `fshSpotNear`(앞 0.7~2.6m, 높이 7m 이하) · 단계 `FSH.phase`(ready → charge → cast → wait → bite → reel → catch/miss → breach) · 싸움 `fshFightFrame`(60Hz 고정 · 120초 제한). 손 자리는 `makeCritter`의 `anchor("foreR")`.
+- 기록은 `g2.yc.v1`(돈 · 가방 · 도감 · 장비 · 경험치). 돈 단위는 100원(`YC.won`).
+- 상점(`88f_fishing.js`)은 `fshShopPaper` · `fshSellPaper` · `fshDexPaper`로 같은 화면을 써요. 가방 · 도감 · 장비 보기도 `fshBagView` · `fshDexView` · `fshGearView` 하나로 같이 써요.
+- 물고기 · 낚싯대 3D는 `tools/build.py`가 맨 위 `fish/models*.json` · `a/rods.json` · `a/reels.json`을 `dist/yc/`(15MB)로 복사해요. 아티팩트에는 너무 커서 안 넣어요 → 아티팩트에선 그림 물고기 · 코드 낚싯대로 보여요.
+- 점검: `node tools/check/fishing.js`(장비별 이길 확률 · 미끼 등급 · 팔기 값). 콘솔: `G2.FSH` · `G2.YC` · `G2.YCP` · `G2.fshStart()`.
+- 한계: 배 · 업적 · 같이 낚시 · 대회 · 소리 없음. 상인 낚싯대 · 그물 말고 다른 도구는 빼 뒀어요. 등급 0~1 확률은 원본처럼 계산하지 않아요(거의 100%).
 
 ## 5. 빌드 · 점검
 
@@ -184,6 +196,9 @@ cd guinong2/dist && python3 -m http.server 8790
 - 마트 씨앗(`MART.st.bag`의 seed 갈래)을 들섬 밭 · 비닐하우스에 심는 밭 가꾸기 — 다음 큰 놀이감이에요.
 - 복덕방 계약(`RLT.st.contract.stage`)을 받아 판자집을 실제로 늘리는 공사 — `HOME.st.stage`를 올리고 `85_home.js` 바깥 · 안을 단계별로 바꿔요. 지금은 예약만 돼요.
 6. 상점가: ✅ 낚시 상점(11) · 다음은 방류소(12) → 얼굴 공방(13) → 회 센터(14) → 옷가게(15) → 행운 복권방(16) → 낭만 은행(17) → 포구섬(3~10번) → 들섬 → 모래톱섬 → 작은 섬들(역마다 스탬프가 하나씩 열려요)
+
+**낚시 다음** (v0.14.0에서 뺀 것, 사용자에게 순서 묻기)
+- 배 · 업적 · 같이 낚시(멀티플레이 뒤) · 낚시 대회 · 소리. 방류소(12)는 `YCP.bag`의 물고기를 놓아주는 곳으로 이어지면 좋아요.
 
 **그 밖에**
 - 순환선의 다른 역(모래톱 · 해돋이 · 별빛)은 아직 빈 터예요. 열차를 타고 내리면 빈 터가 보여요.

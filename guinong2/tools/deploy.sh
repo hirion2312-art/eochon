@@ -14,7 +14,7 @@ PY=python3; command -v python3 >/dev/null && python3 -c '' 2>/dev/null || PY=pyt
 test -f "$ROOT/dist/index.html"
 
 # 묶어서 한 번에 보내요 (tar → ssh). www는 새 폴더에 풀고 바꿔 끼워서, 올리는 동안에도 옛 화면이 깨지지 않게
-tar -C "$ROOT/dist" -czf - index.html studio.html models | "${SSH[@]}" "$DEST" 'set -e; rm -rf /opt/guinong2/www.new && mkdir -p /opt/guinong2/www.new && tar -C /opt/guinong2/www.new -xzf - && rm -rf /opt/guinong2/www.old && { [ -d /opt/guinong2/www ] && mv /opt/guinong2/www /opt/guinong2/www.old || true; } && mv /opt/guinong2/www.new /opt/guinong2/www'
+tar -C "$ROOT/dist" -czf - index.html studio.html models yc | "${SSH[@]}" "$DEST" 'set -e; rm -rf /opt/guinong2/www.new && mkdir -p /opt/guinong2/www.new && tar -C /opt/guinong2/www.new -xzf - && rm -rf /opt/guinong2/www.old && { [ -d /opt/guinong2/www ] && mv /opt/guinong2/www /opt/guinong2/www.old || true; } && mv /opt/guinong2/www.new /opt/guinong2/www'
 tar -C "$ROOT/server" -czf - server.js package.json | "${SSH[@]}" "$DEST" 'tar -C /opt/guinong2/app -xzf - && sudo systemctl restart guinong2 && sleep 1 && systemctl is-active guinong2 && curl -fsS http://127.0.0.1:8091/api/health && echo'
 SITE="$("${SSH[@]}" "$DEST" "sed -n '1s/ {//p' /etc/caddy/sites/guinong2.caddy")"
 echo "올렸어요: https://${SITE}"

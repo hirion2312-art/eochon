@@ -5,24 +5,12 @@
          마당의 나무 배(받침대 위) · 쌓은 아이스박스 · 장화 · 의자에 앉은 단골 고양이.
    안: 나무 바닥 · 천장에 걸친 그물 · 낚싯대 벽 · 루어 벽 · 유리 진열 계산대(릴) · 미끼 냉장고 · 수족관(물고기가 헤엄쳐요) · 박제 물고기 액자 ·
        태클박스 · 갈매기 모빌 · 여우 사장님(조끼 · 벙거지).
-   전용 UI 「낚시 수첩」: 물때표(오늘 한국 시각 · 음력으로 n물 · 하루 물높이 곡선 · 지금 · 입질 좋은 때) · 어종 도감(8종 · 철 · 자리) ·
-   도구 빌리기(낚싯대 · 미끼 한 벌 — 실제 낚시는 다음 업데이트). 기록 g2.fish.v1 */
+   v0.14.0(계정 B): 어촌생활 낚시를 그대로 가져와 이 가게에 이었어요 — 사장님께 장비 사기 · 물고기 팔기, 계산대의 바다 물고기 도감(어촌생활 전체).
+   물때표는 그대로예요. 실제 낚시는 걸어 다니다 바다를 보고 서서 「낚시하기」(82_fishing.js). 낚시 기록은 g2.yc.v1, 이 가게 기록은 g2.fish.v1 */
 const FISH = { st: { rent: null, seen: [] }, L: 10, D: 7, WH: 3.0, BZ: -2.6, glow: [], lamps: [], frame: null, vane: null, live: null };
 try { const s = JSON.parse(localStorage.getItem("g2.fish.v1") || "null"); if (s) FISH.st = { ...FISH.st, ...s }; } catch (e) { /* 처음 값으로 */ }
 const fishSave = () => { try { localStorage.setItem("g2.fish.v1", JSON.stringify(FISH.st)); } catch (e) { /* 무시 */ } };
 
-const FISH_DEX = [   // [id, 이름, 색, 몸길이비, 몸높이비, 철(달), 자리, 한 줄]
-  ["ureok", "우럭", "#6a6f6a", 1, .42, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "포구섬 방파제 테트라포드 틈", "사계절 손님. 바위 틈을 좋아해요"],
-  ["mackerel", "고등어", "#4f8fc0", 1.2, .3, [8, 9, 10, 11], "포구섬 부두 끝", "가을 저녁 떼로 몰려와요"],
-  ["horse", "전갱이", "#8fb3c9", 1.1, .32, [6, 7, 8, 9, 10], "선착장 불빛 아래", "밤 불빛에 모여요"],
-  ["bream", "감성돔", "#5a6470", 1, .45, [9, 10, 11, 12, 1], "방파제 끝 · 갯바위", "낚시꾼들의 꿈. 조심성이 많아요"],
-  ["halfbeak", "학꽁치", "#b9d0d8", 1.5, .18, [11, 12, 1, 2], "모래톱섬 잔교", "부리가 길쭉한 겨울 물고기"],
-  ["webfoot", "주꾸미", "#c9876a", .8, .5, [9, 10, 11], "들섬 앞바다 (배낚시)", "가을엔 주꾸미 볶음!"],
-  ["goby", "망둥어", "#a89373", .9, .3, [8, 9, 10], "모래톱섬 갯벌 물골", "아무거나 잘 물어요. 첫 물고기로 딱"],
-  ["flounder", "도다리", "#9a8a6a", .9, .55, [3, 4, 5], "들섬 앞 모래 바닥", "봄 도다리 쑥국의 그 도다리"],
-];
-const FISH_GEAR = [["bamboo", "대나무 낚싯대", "가볍고 손맛이 좋아요. 처음이라면 이거", "#c9a06a"], ["cast", "원투 낚싯대", "멀리 던져 바닥 고기를 노려요", "#3f6b8e"], ["lure", "루어 낚싯대", "가짜 미끼로 고등어 · 전갱이", "#c94b3b"]];
-const FISH_BAIT = [["worm", "갯지렁이", "거의 모든 물고기가 좋아해요"], ["krill", "크릴", "밑밥 겸 미끼, 감성돔이 좋아해요"], ["spoon", "반짝이 루어", "떼고기에 딱"]];
 
 /* 물때: 한국 시각 날짜 → 음력 날(초승달 기준) · 서해 7물때식 이름 · 만조 시각 · 물높이 */
 function fishTide(date = new Date()) {
@@ -36,13 +24,6 @@ function fishTide(date = new Date()) {
   return { lday, name, amp, spring, hw, h, hours, highs, lows, kst };
 }
 const hhmm = (t) => `${String(Math.floor(t) % 24).padStart(2, "0")}:${String(Math.round((t % 1) * 60) % 60).padStart(2, "0")}`;
-function fishSvg(f, w = 120, h = 60) {   // 물고기 옆모습: 몸길이 · 높이 비로 모양을 바꿔요
-  const [, , c, len, ht] = f, L = 80 * len, H = 80 * ht, x0 = (w - L - 18) / 2 + 4, cy = h / 2;
-  if (f[0] === "webfoot") return `<svg viewBox="0 0 ${w} ${h}"><ellipse cx="${w / 2 - 14}" cy="${cy - 4}" rx="20" ry="16" fill="${c}" stroke="#2b2a22" stroke-width="2"/>${[0, 1, 2, 3, 4].map((i) => `<path d="M${w / 2 - 2} ${cy - 6 + i * 3}q${16 + i * 4} ${-6 + i * 5} ${30 + i * 3} ${2 + i * 2}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`).join("")}<circle cx="${w / 2 - 22}" cy="${cy - 6}" r="2.5" fill="#2b2a22"/></svg>`;
-  return `<svg viewBox="0 0 ${w} ${h}"><path d="M${x0} ${cy}C${x0 + L * .25} ${cy - H / 2} ${x0 + L * .7} ${cy - H / 2} ${x0 + L} ${cy}C${x0 + L * .7} ${cy + H / 2} ${x0 + L * .25} ${cy + H / 2} ${x0} ${cy}Z" fill="${c}" stroke="#2b2a22" stroke-width="2"/>
-    <path d="M${x0 + L - 2} ${cy}l16 -${H / 2.4}v${H / 1.2}z" fill="${c}" stroke="#2b2a22" stroke-width="2" stroke-linejoin="round"/>${f[0] === "halfbeak" ? `<path d="M${x0} ${cy + 1}l-12 2" stroke="#2b2a22" stroke-width="2"/>` : ""}
-    <path d="M${x0 + L * .3} ${cy - H / 2 + 3}q${L * .15} -8 ${L * .32} 0" fill="${c}" stroke="#2b2a22" stroke-width="1.6"/><circle cx="${x0 + L * .14}" cy="${cy - H * .1}" r="2.6" fill="#2b2a22"/><path d="M${x0 + L * .26} ${cy - H * .28}q-4 ${H * .28} 0 ${H * .56}" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="1.5"/></svg>`;
-}
 
 /* ---------- 바깥 ---------- */
 function fishingExterior(parent) {
@@ -212,12 +193,12 @@ function fishingInterior() {
 /* ---------- 가게 안에서 직접: 여우 사장님(물때표 · 도구 빌리기 1인칭) · 계산대 도감 책(1인칭) · 수족관 · 루어 벽 · 낚싯대 벽 · 박제 ---------- */
 function fishingThings(I) {
   const st = FISH.st;
-  thing(I, I.boss.root, { label: "여우 사장님", info: () => { const T = fishTide(); return { cat: "사장님", color: "#3f8087", title: "여우 사장님", desc: `“오늘은 <b>${T.name}</b>이에요. ${T.spring > .75 ? "물이 많이 움직여서 고기가 활발해요." : T.spring < .3 ? "물이 조용해요. 갯바위 산책하기 좋아요." : "방파제 낚시 딱 좋은 날이죠."}”`, meta: st.rent ? `빌린 것: ${FISH_GEAR.find((x) => x[0] === st.rent.gear)[1]} · ${FISH_BAIT.find((x) => x[0] === st.rent.bait)[1]}` : "",
-    actions: [{ label: "물때표 보기", run: () => fishTidePaper(I) }, { label: st.rent ? "도구 바꿔 빌리기" : "도구 빌리기", primary: false, run: () => fishRentPaper(I) }] }; } });
-  thing(I, I.counter, { label: "계산대 · 어종 도감", info: () => ({ cat: "계산대", color: "#3f8087", title: "유리 계산대 · 도감 책", desc: "유리 안엔 릴, 위엔 손때 묻은 어종 도감이 펼쳐져 있어요.", actions: [{ label: "도감 넘겨 보기", run: () => fishDexPaper(I) }] }) });
+  thing(I, I.boss.root, { label: "여우 사장님", info: () => { const T = fishTide(); return { cat: "사장님", color: "#3f8087", title: "여우 사장님", desc: `“오늘은 <b>${T.name}</b>이에요. ${T.spring > .75 ? "물이 많이 움직여서 고기가 활발해요." : T.spring < .3 ? "물이 조용해요. 갯바위 산책하기 좋아요." : "방파제 낚시 딱 좋은 날이죠."}”`, meta: `내 돈 ${YC.won(YCP.gold)} · 낚시 Lv.${fshLv()} · 가방 ${YCP.bag.length}마리`,
+    actions: [{ label: "장비 사기", run: () => fshShopPaper(I, fishFocus(I, I.counter, 1.25), "rod") }, { label: "물고기 팔기", run: () => fshSellPaper(I, fishFocus(I, I.counter, 1.25)) }, { label: "물때표 보기", primary: false, run: () => fishTidePaper(I) }] }; } });
+  thing(I, I.counter, { label: "계산대 · 물고기 도감", info: () => ({ cat: "계산대", color: "#3f8087", title: "유리 계산대 · 도감 책", desc: `유리 안엔 릴, 위엔 손때 묻은 바다 물고기 도감이 펼쳐져 있어요. 지금까지 <b>${Object.keys(YCP.dex).length}</b>종을 잡았어요.`, actions: [{ label: "도감 넘겨 보기", run: () => fshDexPaper(I, fishFocus(I, I.counter, 1.25)) }, { label: "릴 보기", primary: false, run: () => fshShopPaper(I, fishFocus(I, I.counter, 1.25), "reel") }] }) });
   thing(I, I.tank, { label: "수족관", info: () => ({ cat: "수족관", color: "#4f8fc0", title: "작은 수족관", desc: "주황 · 노랑 물고기 여섯 마리가 헤엄쳐요. 사장님 말로는 다 이름이 있대요." }) });
-  if (I.lures) thing(I, I.lures, { label: "루어 · 바늘 벽", info: () => ({ cat: "루어", color: "#d6402f", title: "루어 · 바늘 벽", desc: "반짝이 스푼, 작은 물고기 모양 미노우, 바늘 묶음이 스물여덟 가지." }) });
-  if (I.rods) thing(I, I.rods, { label: "낚싯대 벽", info: () => ({ cat: "낚싯대", color: "#3f6b8e", title: "낚싯대 · 릴 벽", desc: "대나무 낚싯대부터 원투대 · 루어대까지. 빌리려면 사장님께.", actions: [{ label: "사장님께 빌리기", run: () => fishRentPaper(I) }] }) });
+  if (I.lures) thing(I, I.lures, { label: "루어 · 바늘 벽", info: () => ({ cat: "루어", color: "#d6402f", title: "루어 · 바늘 벽", desc: "반짝이 스푼, 작은 물고기 모양 미노우, 바늘 묶음이 스물여덟 가지.", actions: [{ label: "미끼 사기", run: () => fshShopPaper(I, fishFocus(I, I.lures, 1.25), "bait") }, { label: "채비 보기", primary: false, run: () => fshShopPaper(I, fishFocus(I, I.lures, 1.25), "tackle") }] }) });
+  if (I.rods) thing(I, I.rods, { label: "낚싯대 벽", info: () => ({ cat: "낚싯대", color: "#3f6b8e", title: "낚싯대 · 릴 벽", desc: `대나무 낚싯대부터 태초의 낚싯대까지. 지금 쓰는 것: <b>${escHTML(YC.curRod().name)}</b>`, actions: [{ label: "낚싯대 보기", run: () => fshShopPaper(I, fishFocus(I, I.rods, 1.25), "rod") }] }) });
   if (I.trophy) thing(I, I.trophy, { label: "박제 물고기", info: () => ({ cat: "액자", color: "#5a3d2a", title: "사장님의 감성돔", desc: "“그해 가을 방파제 끝에서 잡은 녀석이에요. 52cm!”" }) });
 }
 function fishFocus(I, obj, y = 1.2) { const P = new THREE.Vector3(); obj.getWorldPosition(P); P.y = y; return P; }
@@ -233,30 +214,5 @@ function fishTidePaper(I) {   // 1인칭 물때표 (오늘 한국 시각 · 음�
     P.done("일어나기", P.close);
   } });
 }
-function fishDexPaper(I) {   // 1인칭 어종 도감: 넘겨 보며 고르기
-  const st = FISH.st, month = fishTide().kst.getUTCMonth() + 1; let sel = null;
-  ixPaper(I, { focus: fishFocus(I, I.counter, 1.25), dist: 1.6, pitch: 1.15, wide: true, build: (sheet, P) => {
-    P.title("섬 어종 도감", `${month}월`);
-    const box = P.text("", "");
-    const draw = () => { box.innerHTML = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${FISH_DEX.map((f) => `<div data-fish="${f[0]}" style="cursor:pointer;display:grid;justify-items:center;padding:6px 2px;border-radius:10px;border:1px solid #e2eceb;background:${f[5].includes(month) ? "#f1f9f8" : "#fff"};${sel === f[0] ? "box-shadow:0 0 0 2px #f2c94c" : ""};opacity:${f[5].includes(month) ? 1 : .7}">${fishSvg(f)}<b style="font-size:13px">${f[1]}</b><small style="font-size:11px;color:#6d7f78">${f[5].includes(month) ? "지금 철" : `${f[5][0]}~${f[5][f[5].length - 1]}월`}</small></div>`).join("")}</div>
-      ${sel ? (() => { const f = FISH_DEX.find((x) => x[0] === sel); return `<p class="pText"><b>${f[1]}</b> — ${escHTML(f[7])}<br>자리: ${escHTML(f[6])} · 철: ${f[5].join(" · ")}월 · 잡은 수: 아직 0마리</p>`; })() : '<p class="pText">물고기를 누르면 자세히 봐요.</p>'}`; };
-    box.addEventListener("click", (e) => { const d = e.target.closest("[data-fish]"); if (!d) return; e.stopPropagation(); sel = d.dataset.fish; if (!st.seen.includes(sel)) { st.seen.push(sel); fishSave(); } draw(); });
-    draw(); P.done("일어나기", P.close);
-  } });
-}
-function fishRentPaper(I) {   // 1인칭 대여 쪽지: 낚싯대 · 미끼에 펜 동그라미 · 서명 · 내 도장
-  const st = FISH.st, T = fishTide(); let gear = st.rent ? st.rent.gear : null, bait = st.rent ? st.rent.bait : null, signed = false, stamped = false, bot = null;
-  ixPaper(I, { focus: fishFocus(I, I.counter, 1.25), dist: 1.6, pitch: 1.15, build: (sheet, P) => {
-    P.title("낚시 도구 대여증", "낚시 상점 · 여우 사장");
-    const chk = () => { if (!bot) return; const need = [!gear && "낚싯대", !bait && "미끼", !signed && "서명", !stamped && "도장"].filter(Boolean); bot.set(!need.length, need.length ? need.join(" · ") + "이 필요해요" : "다 썼어요"); };
-    P.row("낚싯대", P.circles(FISH_GEAR.map(([id, n]) => [id, escHTML(n)]), gear, (v) => { gear = v; chk(); }));
-    P.row("미끼", P.circles(FISH_BAIT.map(([id, n]) => [id, escHTML(n)]), bait, (v) => { bait = v; chk(); }));
-    P.row("빌린 날", `<span class="hand" style="font-size:26px">${T.kst.getUTCFullYear()}. ${T.kst.getUTCMonth() + 1}. ${T.kst.getUTCDate()}.</span>`);
-    P.row("빌린 사람", P.sign(() => { signed = true; chk(); }));
-    P.text("낚시는 다음 업데이트에서 할 수 있어요. 도구는 그때까지 맡아 둘게요.");
-    bot = P.done("빌리기", () => { st.rent = { gear, bait, date: T.kst.toISOString().slice(0, 10) }; fishSave(); P.fly(() => { P.close(); toast("낚시 도구 한 벌을 빌렸어요. 물때 맞춰 가 봐요!"); }); }, false);
-    P.stamp(() => ((OFC.st && OFC.st.reg && OFC.st.reg.name) || "손님").slice(0, 3), () => { stamped = true; chk(); }); chk();
-  } });
-}
 
-BUILDINGS.push({ id: "fishing", name: "낚시 상점", isle: "main", plots: [11], settle: true, desc: "상점가 서쪽 끝 바다색 판잣집 낚시 가게. 오늘의 물때를 알려 주고 낚싯대를 빌려줘요. 처마엔 부표가 주렁주렁.", exterior: fishingExterior, interior: fishingInterior, ui: null });
+BUILDINGS.push({ id: "fishing", name: "낚시 상점", isle: "main", plots: [11], settle: true, desc: "상점가 서쪽 끝 바다색 판잣집 낚시 가게. 낚싯대 · 릴 · 미끼를 팔고, 잡은 물고기를 사 줘요. 오늘의 물때도 알려 줘요. 처마엔 부표가 주렁주렁.", exterior: fishingExterior, interior: fishingInterior, ui: null });

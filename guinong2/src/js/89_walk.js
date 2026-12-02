@@ -155,7 +155,7 @@ function beginWalk(at) {
   toast(MOBILE ? "왼쪽 조이스틱으로 걷고, 화면을 끌어 둘러봐요" : "WASD로 걷기 · Shift로 달리기 · 끌어서 둘러보기");
 }
 function stopWalk() {
-  const W = WALK; if (!W.on) return; walkSave(); W.on = false; clearWalkInput(); showAct(null);
+  const W = WALK; if (!W.on) return; if (FSH.on) fshStop(true); walkSave(); W.on = false; clearWalkInput(); showAct(null);
   if (W.c) W.c.root.visible = false; hideTwin();
   document.body.classList.remove("walking"); $("walkBar").hidden = true; $("walkBtn").textContent = "걸어 다니기";
   CAM.pitch = Math.max(CAM.pitch, .35); CAM.dist = Math.max(CAM.dist, 16);
@@ -188,7 +188,7 @@ function walkAct() {
 function clearWalkInput() { WALK.keys.clear(); WALK.stick.x = WALK.stick.y = 0; const k = $("stickKnob"); if (k) k.style.transform = ""; }
 function walkUpdate(dt, now) {
   const W = WALK; if (!W.on || CAM.drive) return;
-  const K = W.keys, has = (...a) => a.some((k) => K.has(k)), free = now > W.busy;
+  const K = W.keys, has = (...a) => a.some((k) => K.has(k)), free = now > W.busy && !FSH.on;   // 낚시하는 동안은 서 있어요 (82_fishing)
   let r = has("KeyD", "ArrowRight") - has("KeyA", "ArrowLeft") + W.stick.x, f = has("KeyW", "ArrowUp") - has("KeyS", "ArrowDown") + W.stick.y, m = Math.hypot(r, f);
   if (!free || m < .12) { r = f = m = 0; } else if (m > 1) { r /= m; f /= m; m = 1; }
   const run = has("ShiftLeft", "ShiftRight") || Math.hypot(W.stick.x, W.stick.y) > .92, top = run ? WK.run : WK.walk, want = m * top;
@@ -204,6 +204,7 @@ function walkUpdate(dt, now) {
   W.showY = Math.abs(W.y - W.showY) > 2 ? W.y : mix(W.showY, W.y, Math.min(1, dt * 14));
   W.c.root.position.set(W.x, W.showY + .02, W.z); W.c.root.rotation.y = W.face; W.c.animate(now / 1000, { speed: W.gait, phase: W.phase });
   let near = null, nd = 1e9; for (const b of BUILDINGS) { const d = walkDoor(b); if (!d) continue; const q = Math.hypot(W.x - d.x, W.z - d.z); if (q < d.r && q < nd) { nd = q; near = b; } }
+  if (!near && free) near = fshSpotNear();   // 바다를 보고 서면 「낚시하기」
   showAct(free ? near : null);
   if (now - W.savedAt > 4000) { W.savedAt = now; walkSave(); }
 }

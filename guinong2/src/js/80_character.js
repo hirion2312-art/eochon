@@ -311,5 +311,5 @@ function makeCritter(params) {
   const each = new Set(Object.values(mats));
   function setLight(k) { for (const { m } of each) m.color.setScalar(k); }
   function dispose() { for (const { m } of each) m.dispose(); ink.dispose(); chinInk.dispose(); rig.skeleton.dispose(); for (const x of tex) x.free(); }   // 모양은 모두 같이 쓰므로 지우지 않아요
-  return { root, model, head, chest, params: p, height, animate, setLight, pose, dispose };
+  return { root, model, head, chest, params: p, height, animate, setLight, pose, dispose, anchor: rig.anchor };   // anchor("foreR"): 오른손에 낚싯대 같은 걸 쥐어요 (82_fishing)
 }

@@ -82,7 +82,7 @@ function frameLoop(now) {
   const dt = Math.min(.05, (now - lastT) / 1000); lastT = now; UNI.time.value = now / 1000;
   const hr = HOUR === null ? kstHour() : HOUR;
   if (BLD.inside) { applyTime(hr); insideUpdate(dt, hr); renderer.render(BLD.inside.scene, BLD.inside.cam); requestAnimationFrame(frameLoop); return; }
-  keyUpdate(dt); walkUpdate(dt, now); camUpdate(dt);
+  keyUpdate(dt); walkUpdate(dt, now); camUpdate(dt); fshUpdate(dt, now);
   applyTime(hr);
   const far = clamp(CAM.drive ? 1800 : CAM.dist * 2.6 + 700, 1000, 4200); scene.fog.far = far; scene.fog.near = far * .28;
   WATER.material.uniforms.uFogFar.value = far; WATER.material.uniforms.uFogNear.value = far * .28;
@@ -112,7 +112,7 @@ async function boot() {
     applyTime(kstHour()); camUpdate(0); renderer.compile(scene, camera);
     $("loading").classList.add("done"); setTimeout(() => $("loading").remove(), 900);
     requestAnimationFrame(frameLoop);
-    window.G2 = { CAM, WALK, IW, IX, inWalkStart, inWalkStop, martSelect, ixSelect, ixPaperClose, startWalk, stopWalk, standAt, freeSpot, walkDoor, walkMove, stripsAt, sdAt, PRESETS, goTo, enter: enterBuilding, exit: exitBuilding, HOME, STN, OFC, RLT, MART, FISH, fishTide, BLD, ROADS, RAILS, PADS, PLAZAS, LOTS, BUILDINGS, SIGNS, PONDS, ride: rideTrain, placeModel, camera: () => camera, startDrive, stopDrive, setHour: (h) => { HOUR = h; }, groundAt, scene: () => scene, NAT, renderer: () => renderer };
+    window.G2 = { CAM, WALK, FSH, YC, YCP, fshStart, fshStop, fshPress, IW, IX, inWalkStart, inWalkStop, martSelect, ixSelect, ixPaperClose, startWalk, stopWalk, standAt, freeSpot, walkDoor, walkMove, stripsAt, sdAt, PRESETS, goTo, enter: enterBuilding, exit: exitBuilding, HOME, STN, OFC, RLT, MART, FISH, fishTide, BLD, ROADS, RAILS, PADS, PLAZAS, LOTS, BUILDINGS, SIGNS, PONDS, ride: rideTrain, placeModel, camera: () => camera, startDrive, stopDrive, setHour: (h) => { HOUR = h; }, groundAt, scene: () => scene, NAT, renderer: () => renderer };
   } catch (e) { console.error(e); step("앗, 섬을 만들다 문제가 생겼어요: " + e.message, 100); }
 }
 boot();

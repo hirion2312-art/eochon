@@ -43,6 +43,15 @@ if glbs:
     models_out.mkdir()
     for m in glbs: shutil.copy(m, models_out / m.name)
     print(f"모델 {len(glbs)}개 → dist/models/: " + ", ".join(m.name for m in glbs))
+# 낚시 3D 묶음(어촌생활과 같은 파일): 저장소 맨 위 fish/models*.json · a/rods.json · a/reels.json → dist/yc/
+# 서버에만 올려요(약 16MB). 아티팩트에는 못 넣어서, 거기서는 물고기를 그림(2D)과 직접 만든 3D로만 보여요
+yc_out = dist / "yc"
+if yc_out.exists(): shutil.rmtree(yc_out)
+yc_files = [f for f in sorted((root.parent / "fish").glob("models*.json")) + [root.parent / "a" / "rods.json", root.parent / "a" / "reels.json"] if f.exists()]
+if yc_files:
+    yc_out.mkdir()
+    for f in yc_files: shutil.copy(f, yc_out / f.name)
+    print(f"낚시 3D 묶음 {len(yc_files)}개 → dist/yc/ ({sum(f.stat().st_size for f in yc_files) // 1048576}MB)")
 for name, (html_p, css_p, parts) in ENTRIES.items():
     html = html_p.read_text(encoding="utf8")
     css = css_p.read_text(encoding="utf8")
