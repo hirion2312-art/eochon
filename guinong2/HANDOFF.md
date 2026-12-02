@@ -32,13 +32,15 @@
 
 어촌생활(같은 저장소 루트의 `index.html`)을 토대로 새로 만드는 **힐링 시뮬레이션 멀티플레이 게임**이에요. `guinong2/` 폴더 하나에 따로 있어요.
 
-- 섬(본 화면): https://claude.ai/artifact/B7SFtPAtCKbW867r5aYJc9 ← `guinong2/dist/index.html`
-- 캐릭터 공방: https://claude.ai/artifact/KwdKb8ETH71NbhBwhzthRi ← `guinong2/dist/studio.html`
+- 섬(본 화면): https://claude.ai/artifact/XQGqU5tDjnvp9S1kbWMN5F ← `guinong2/dist/index.html` (계정 B, v0.14.2부터 · `--embed-models --embed-skip=`동사무소 · 마트 모델 → 14MB)
+- 캐릭터 공방: https://claude.ai/artifact/TLgP8RdUHGafNfZjVeXreQ ← `guinong2/dist/studio.html` (계정 B, v0.14.2부터)
+- 예전 주소(계정 A, v0.13 이하에서 멈춤): 섬 https://claude.ai/artifact/B7SFtPAtCKbW867r5aYJc9 · 공방 https://claude.ai/artifact/KwdKb8ETH71NbhBwhzthRi
+- 아티팩트판 한도: 모델을 다 넣으면 40MB라 16MB를 넘어요. 지금은 섬 소품 8 · 복덕방 6만 넣고 동사무소 · 마트 모델은 코드 모델로 보여요. 낚시 물고기 3D(`yc/`)도 안 들어가서 그림 물고기로 보여요. 전부 보려면 서버판
 - 맵 기획 지도(2차안): https://claude.ai/artifact/DtJoFh7LYty2mou4CDNNdC · 시안 5개: https://claude.ai/artifact/BJTx3rVUigFb5XtzYC8dLH
 - 준비 노트(어촌생활에서 배운 것): 저장소 루트 [`../GUINONG2.md`](../GUINONG2.md)
 
 **지금 상황 한눈에 (2026-12-02 · v0.14.1)**
-- **바다 낚시(v0.14.0)**: 어촌생활 낚시 규칙 그대로 + 돈(1 = 100원). 바닷가에서 낚고 상점가 낚시 상점에서 팔고 사요. 아래 4장 「낚시」. 서버에는 v0.14.2로 올렸어요(2026-12-03). 아티팩트는 계정 A 것이라 계정 B에서 못 열어요(아직 v0.13 이하)
+- **바다 낚시(v0.14.0)**: 어촌생활 낚시 규칙 그대로 + 돈(1 = 100원). 바닷가에서 낚고 상점가 낚시 상점에서 팔고 사요. 아래 4장 「낚시」. 서버에는 v0.14.2로 올렸어요(2026-12-03). 아티팩트는 새 주소(계정 B)로 v0.14.2를 올렸어요(1장)
 - 지은 건물 6: ① 내 판자집 ② 어촌역 + 역전 광장 · 기사님 트럭 ③ 본섬 동사무소 ④ 윗마을 복덕방 ⑤ 들섬 섬마을마트 ⑥-1 상점가 낚시 상점
 - **건물 안은 체험형(v0.13.0, 사용자 결정 2026-12-02)**: 오른쪽 수첩 UI는 없어요. 안에서 걷고, 고르면 흰 테두리 + 옆 정보 상자, 종이는 1인칭으로 직접 써요(시안 https://claude.ai/artifact/XJv5p1w3V54Lk5DtV2XxnG). 새 건물도 `ui: null`로 두고 `thing()` · `ixPaper()`로 만들어요 — 4장 `84i_interact.js`
 - **Tripo 협찬 릴스**(2026-12-01 사용자): 제작 과정을 릴스로 올려요. Tripo로 소품을 만들 때마다 `making/<건물>/`에 프롬프트 · 미리보기(`tripo-*.webp`) · 넣기 전 · 후 화면(같은 카메라)을 남기고 `tools/check/reel_cards.js`로 세로 카드를 만들어요. **「전」 화면은 모델을 받기 전에 찍어요**(받은 뒤라면 `dist/models/`에서 그 건물 모델만 지우고 찍기). 본보기: `making/mart/`
