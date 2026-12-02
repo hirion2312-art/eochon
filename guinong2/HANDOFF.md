@@ -145,6 +145,7 @@ BUILDINGS.push({ id, name, isle, plots: [터 번호], settle: true /* 길이 옆
 - `82_fishing.js`가 화면이에요: 물 판단 `fshWater` · 자리 `fshSpotNear`(앞 0.7~2.6m, 높이 7m 이하) · 단계 `FSH.phase`(ready → charge → cast → wait → bite → reel → catch/miss → breach) · 싸움 `fshFightFrame`(60Hz 고정 · 120초 제한). 손 자리는 `makeCritter`의 `anchor("foreR")`.
 - 기록은 `g2.yc.v1`(돈 · 가방 · 도감 · 장비 · 경험치). 돈 단위는 100원(`YC.won`).
 - **몸짓(v0.14.1)**: `fshAnimTarget(now)`가 단계 · 지난 시간(`FSH.pt0`) · 장력으로 목표 자세를 만들고, `fshAnim`이 관절 값마다 용수철(`FA`, 감쇠 0.72)로 따라가 매 프레임 `WALK.c.pose(자세)`를 불러요. 기본 자세 `FA_HOLD` · `FA_WIND` · `FA_THROW` · `FA_CHEER` · `FA_SAD`, 흔들기는 `faAdd`로 더해요.
+- **손에 쥐기(v0.14.2)**: 낚싯대는 `WALK.c.hand("R" | "L")`(앞발 살 끝 14점의 실제 위치, 세계 좌표)에 놓아요. 뼈 자리 `anchor`는 팔을 늘이면 살과 어긋나니 손에 쥐는 물건엔 쓰지 않아요. 양손 앞으로: 팔 `{ rx: -72, rz: -45, sy: 3.4, s: 1.15 }`면 두 손이 가운데(x≈0) · 머리 앞(z≈0.42)에서 만나요.
 - **팔이 머리에 가려요**: 어깨(y −0.125)가 턱 높이이고 머리 반폭(0.40)이 어깨(0.26)보다 넓어요. 팔을 위나 앞으로 들면 손이 머리 뒤로 숨으니, 팔은 턱 아래 앞쪽이나 머리 옆 바깥(옆으로 수평 가까이)에서 쓰고 길이 `sy`를 1.6~2.4로 늘여요. 위로 드는 만세는 안 보여요 → 옆으로 활짝. 값을 바꿀 땐 앞 · 뒤 카메라 둘 다로 확인해요.
 - 상점(`88f_fishing.js`)은 `fshShopPaper` · `fshSellPaper` · `fshDexPaper`로 같은 화면을 써요. 가방 · 도감 · 장비 보기도 `fshBagView` · `fshDexView` · `fshGearView` 하나로 같이 써요.
 - 물고기 · 낚싯대 3D는 `tools/build.py`가 맨 위 `fish/models*.json` · `a/rods.json` · `a/reels.json`을 `dist/yc/`(15MB)로 복사해요. 아티팩트에는 너무 커서 안 넣어요 → 아티팩트에선 그림 물고기 · 코드 낚싯대로 보여요.

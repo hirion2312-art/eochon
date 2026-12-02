@@ -219,5 +219,5 @@ const CRIT_RIG = (() => {
     const top = Math.max(geos.head.boundingBox.max.y, geos.earR ? EAR[1] + lift + (geos.earR.boundingBox.max.y - EAR[1]) * earK : -1);
     return { bones, skeleton, geos, chin, pose, anchor, top };
   }
-  return { build, CURL, JOINTS };
+  return { build, CURL, JOINTS, BONE_IDS: BONES.map(([id]) => id) };   // BONE_IDS: 살의 skinIndex 순서
 })();

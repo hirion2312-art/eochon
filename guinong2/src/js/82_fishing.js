@@ -40,10 +40,10 @@ function fshTarget(pow) {   // 던진 힘만큼 멀리(3~12m), 물이 아니면 
    그래서 ① 팔은 턱 아래 앞쪽 · 머리 옆 바깥에서 움직이고 길이를 늘여요(sy, 79_critter_rig.js)
    ② 허리 비틀기 · 숙이기 · 몸 낮추기 · 뛰기 · 다리 버티기 · 귀 · 꼬리까지 같이 움직여서 뒤에서 봐도 동작이 읽혀요.
    단계마다 목표 자세를 정하면 관절마다 용수철(FA)이 따라가요 → 끊김 없이 넘어가고, 빠른 동작은 살짝 튕겨요 */
-const FA_HOLD = { root: { squash: 1 }, chest: { rx: 5 }, head: { rx: 7 }, armR: { rx: -35, rz: 45, sy: 1.8 }, foreR: { rx: -40 }, armL: { rx: -60, rz: 10, sy: 1.6 }, foreL: { rx: -45 }, legR: { rx: -6 }, legL: { rx: 6 } };   // 낚싯대 손을 몸 옆 바깥으로 → 뒤에서도 팔이 보여요
+const FA_HOLD = { root: { squash: 1 }, chest: { rx: 6 }, head: { rx: 7 }, armR: { rx: -72, rz: -45, sy: 3.4, s: 1.15 }, foreR: { rx: -10 }, armL: { rx: -72, rz: -45, sy: 3.4, s: 1.15 }, foreL: { rx: -10 }, legR: { rx: -6 }, legL: { rx: 6 } };   // 양손을 앞으로 쭉 뻗어 가운데에서 낚싯대를 쥐어요
 const FA_WIND = { root: { pz: -3, squash: .9 }, hips: { ry: 12 }, chest: { rx: -12, ry: 32 }, head: { rx: -4, ry: -30 }, armR: { rx: 35, rz: 78, sy: 1.9 }, foreR: { rx: -75 }, armL: { rx: -84, rz: -6, sy: 1.7 }, foreL: { rx: -8 },
   legR: { rx: 18 }, legL: { rx: -20 }, tail1: { rx: -18 }, earAR: { rx: -12 }, earAL: { rx: -12 } };
-const FA_THROW = { root: { pz: 4, squash: 1.07 }, hips: { ry: -10 }, chest: { rx: 20, ry: -26 }, head: { rx: 12, ry: 12 }, armR: { rx: -88, rz: 22, sy: 2.1 }, foreR: { rx: -4 }, armL: { rx: 28, rz: 48, sy: 1.6 }, foreL: { rx: -24 },
+const FA_THROW = { root: { pz: 4, squash: 1.07 }, hips: { ry: -10 }, chest: { rx: 20, ry: -26 }, head: { rx: 12, ry: 12 }, armR: { rx: -84, rz: -45, sy: 3.4, s: 1.15 }, foreR: { rx: -4 }, armL: { rx: -84, rz: -45, sy: 3.4, s: 1.15 }, foreL: { rx: -4 },
   legR: { rx: -24 }, legL: { rx: 22 }, tail1: { rx: 22 }, earAR: { rx: 18 }, earAL: { rx: 18 } };
 const FA_CHEER = { chest: { rx: -8 }, head: { rx: -14 }, armR: { rx: -10, rz: 92, sy: 2.4, s: 1.1 }, foreR: { rz: 15 }, armL: { rx: -10, rz: 92, sy: 2.4, s: 1.1 }, foreL: { rz: 15 },   /* 위로 들면 머리에 가려서 수평으로 활짝 */ earAR: { rx: 12 }, earAL: { rx: 12 }, tail1: { rx: -24 } };
 const FA_SAD = { root: { squash: .94 }, chest: { rx: 18 }, head: { rx: 24, rz: 7 }, armR: { rx: -20, rz: 14, sy: 1.3 }, foreR: { rx: -8 }, armL: { rx: 6, rz: 6 }, earAR: { rx: 30, rz: 28 }, earAL: { rx: 30, rz: 28 }, tail1: { rx: 28 }, tail2: { rx: 14 } };
@@ -64,9 +64,9 @@ function fshAnimTarget(now) {   // → { 자세, 용수철 세기 }
   } else if (ph === "reel" || ph === "breach") {   // 버티기: 장력만큼 뒤로 눕고, 물고기가 달리면 몸이 끌려가며 떨려요. 감을 땐 왼손이 릴을 돌려요
     const tr = ph === "breach" ? 1 : R.on ? clamp(R.tension / R.g.lineMax, 0, 1.1) : .4, run = R.on && R.st === "run" ? 1 : 0, lat = Math.sin(now / 820) * (run ? 1 : .4);
     P = { root: { pz: -3 - 4 * tr, px: lat * 3 * tr, squash: 1 - .06 * tr }, hips: { ry: -lat * 8 }, chest: { rx: -10 - 18 * tr, ry: lat * 12, rz: Math.sin(now * .028) * 5 * tr * (.4 + run) }, head: { rx: ph === "breach" ? -16 : 10 + 6 * tr },
-      armR: { rx: -50 - 22 * tr, rz: 40 - 8 * tr, sy: 1.85 }, foreR: { rx: -44 }, armL: { rx: -66, rz: 6, sy: 1.75 }, foreL: { rx: -48 },
+      armR: { rx: -72 - 14 * tr, rz: -45, sy: 3.4, s: 1.15 }, foreR: { rx: -10 }, armL: { rx: -72 - 14 * tr, rz: -45, sy: 3.4, s: 1.15 }, foreL: { rx: -10 },
       legR: { rx: -26, rz: 8 }, legL: { rx: 24, rz: 8 }, earAR: { rx: -28 * tr }, earAL: { rx: -28 * tr }, tail1: { rx: -26 * tr }, tail2: { rx: -10 * tr } };
-    if (FSH.hold || ph === "breach") { const a = now * (ph === "breach" ? .02 : .016); faAdd(P, "armL", "rx", 16 * Math.sin(a)); faAdd(P, "armL", "rz", 12 * Math.cos(a)); faAdd(P, "foreL", "rx", 18 * Math.cos(a)); faAdd(P, "root", "py", .8 * Math.abs(Math.sin(a))); }
+    if (FSH.hold || ph === "breach") { const a = now * (ph === "breach" ? .02 : .016); faAdd(P, "armL", "rx", 7 * Math.sin(a)); faAdd(P, "armL", "rz", 5 * Math.cos(a)); faAdd(P, "foreL", "rx", 12 * Math.cos(a)); faAdd(P, "root", "py", .8 * Math.abs(Math.sin(a))); }
     if (tau < 420 && ph === "reel") { const e = Math.sin(Math.PI * tau / 420); faAdd(P, "chest", "rx", -24 * e); faAdd(P, "armR", "rx", -30 * e); faAdd(P, "root", "pz", -4 * e); faAdd(P, "root", "py", 4 * e); }   // 챔질: 확 잡아채요
     w = 22;
   } else if (ph === "catch") {   // 만세: 세 번 콩콩 뛰고 팔을 활짝(물고기는 머리 위)
@@ -124,17 +124,16 @@ function fshBobObj() {
 }
 function fshGear() {   // 낚싯대 · 찌 · 줄을 장면에 놓아요 (친구를 바꾸면 손 자리를 다시 잡아요)
   const c = WALK.c; if (!c) return;
-  if (FSH.handOf !== c) { const a = c.anchor ? c.anchor("foreR") : null; FSH.hand = new THREE.Object3D(); FSH.hand.position.set(.36, -.3, .075); (a || c.root).add(FSH.hand); FSH.handOf = c; }
   if (FSH.rodId !== YCP.rod || !FSH.rod) { if (FSH.rod) scene.remove(FSH.rod); FSH.rod = fshRodObj(YCP.rod); FSH.rodId = YCP.rod; scene.add(FSH.rod); }
   if (!FSH.bob) { FSH.bob = fshBobObj(); scene.add(FSH.bob); }
   if (!FSH.line) { const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(24 * 3), 3)); FSH.line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xf4f1e8, transparent: true, opacity: .85 })); FSH.line.frustumCulled = false; scene.add(FSH.line); }
   FSH.rod.visible = FSH.bob.visible = FSH.line.visible = true;
 }
 function fshHideGear() { for (const o of [FSH.rod, FSH.bob, FSH.line]) if (o) o.visible = false; }
-const _fv = new THREE.Vector3(), _fu = new THREE.Vector3(0, 1, 0), _fq = new THREE.Quaternion();
+const _fhR = new THREE.Vector3(), _fhL = new THREE.Vector3(), _fv = new THREE.Vector3(), _fu = new THREE.Vector3(0, 1, 0), _fq = new THREE.Quaternion();
 function fshRodTip() { return FSH.tip || new THREE.Vector3(WALK.x, WALK.showY + 1.5, WALK.z); }
 function fshPlaceRod(now) {   // 낚싯대 각도: 단계마다 (손 자리에서 세계 좌표로)
-  if (!FSH.rod || !FSH.hand) return;
+  const c = WALK.c; if (!FSH.rod || !c || !c.hand) return;
   const W = WALK, ph = FSH.phase, R = YC.REEL; let el = 52, side = .12;
   if (ph === "charge") { el = 52 + 70 * FSH.charge.p; side = .12 + .9 * FSH.wind; }
   else if (ph === "cast") { const k = clamp(1 - (FSH.end - Date.now()) / YC.CAST_MS, 0, 1); el = k < .3 ? 122 - k / .3 * 92 : 30 + (k - .3) / .7 * 16; side = .12 + .9 * FSH.wind; }
@@ -146,7 +145,7 @@ function fshPlaceRod(now) {   // 낚싯대 각도: 단계마다 (손 자리에�
   else if (ph === "miss") { el = 22; side = .3; }
   const a = W.face + side, ce = Math.cos(el * Math.PI / 180);
   _fv.set(Math.sin(a) * ce, Math.sin(el * Math.PI / 180), Math.cos(a) * ce);
-  const hp = FSH.hand.getWorldPosition(new THREE.Vector3());
+  const hp = c.hand("R", _fhR), hl = c.hand("L", _fhL); hp.lerp(hl, ph === "catch" || ph === "miss" ? 0 : .5 * (1 - (FSH.wind || 0)));   // 두 손 가운데(젖힐 때 · 만세 · 놓침은 오른손으로)
   FSH.rod.quaternion.setFromUnitVectors(_fu, _fv); FSH.rod.position.copy(hp).addScaledVector(_fv, -FSH_GRIP);
   FSH.tip = FSH.rod.position.clone().addScaledVector(_fv, FSH_ROD_L);
 }

@@ -275,6 +275,20 @@ function critMixPose(a, b, k) {
   }
   return out;
 }
+/* 앞발 끝 점들(앞팔 관절을 따르는 점 가운데 팔 끝 쪽으로 가장 먼 14개). 모양마다 한 번만 */
+function critHandTips(g) {
+  if (g.userData.tips) return g.userData.tips;
+  const p = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, out = {}, names = CRIT_RIG.BONE_IDS;
+  for (const s of ["R", "L"]) {
+    const fi = names.indexOf("fore" + s), k = s === "R" ? 1 : -1, list = [];
+    for (let i = 0; i < p.count; i++) {
+      let w = 0; for (let c = 0; c < 4; c++) if (si.getComponent(i, c) === fi) w += sw.getComponent(i, c);
+      if (w > .6) list.push([i, (p.getX(i) * k - .262) * .07 - (p.getY(i) + .125) * .137]);   // 어깨 → 앞발 방향으로 얼마나 갔나
+    }
+    out[s] = list.sort((a, b) => b[1] - a[1]).slice(0, 14).map((e) => e[0]);
+  }
+  return (g.userData.tips = out);
+}
 function makeCritter(params) {
   const p = { ...CRIT_BASE, ...params };
   if (!CRIT_HEADS[p.head]) p.head = "flat";   // 예전 공방 설정의 머리 모양(찹쌀떡 · 동글)
@@ -297,7 +311,8 @@ function makeCritter(params) {
   mats.earR = mats.earL = critPatterned(earCol, earPat === "inner" ? p.innerEar : mark, earPat);
   mats.tail = critPatterned(tailCol, tailPat === "tip" ? p.belly : mark, tailPat, CRIT_RIG.CURL[p.tail] || [0, 9, .1]);
   const ink = inkMaterial(p.ink, p.line * p.unit), chinInk = new THREE.MeshBasicMaterial({ color: col(p.ink), toneMapped: false }), I4 = new THREE.Matrix4();
-  const put3 = (g, m, shadow) => { const mesh = new THREE.SkinnedMesh(g, m); mesh.bind(rig.skeleton, I4); mesh.frustumCulled = false; mesh.castShadow = shadow; holder.add(mesh); };   // 움직이면 처음 크기를 벗어날 수 있어서 화면 밖 검사를 꺼요
+  let bodyMesh = null;
+  const put3 = (g, m, shadow) => { const mesh = new THREE.SkinnedMesh(g, m); mesh.bind(rig.skeleton, I4); mesh.frustumCulled = false; mesh.castShadow = shadow; holder.add(mesh); if (g === rig.geos.body && !bodyMesh) bodyMesh = mesh; };   // 움직이면 처음 크기를 벗어날 수 있어서 화면 밖 검사를 꺼요
   for (const [k, g] of Object.entries(rig.geos)) { put3(g, mats[k].m, true); put3(g, ink, false); }
   put3(rig.chin, chinInk, false);
   const head = rig.anchor("head"), chest = rig.anchor("chest"), height = model.position.y + ((rig.top - CRIT_OY) / CRIT_K) * p.unit;
@@ -319,9 +334,16 @@ function makeCritter(params) {
     face.u.uFront.value = !p.noBlink && t % 3.7 > 3.56 ? blink.tex : open.tex;
   }
   animate(0);
-  const pose = (P, snap) => { fixed = P || null; if (P) last = P; if (snap) { fk = P ? 1 : 0; if (P) rig.pose(P); } };   // 예: pose({ armL: { rz: 52 } }) · pose(null)이면 0.2초에 걸쳐 다시 움직여요. snap이면 바로
+  const pose = (P, snap) => { fixed = P || null; if (P) last = P; if (snap) fk = P ? 1 : 0; if (P && fk >= 1) rig.pose(P); };   // 다 섞인 뒤엔 바로 적용(손에 든 물건이 한 프레임 늦지 않게)   // 예: pose({ armL: { rz: 52 } }) · pose(null)이면 0.2초에 걸쳐 다시 움직여요. snap이면 바로
   const each = new Set(Object.values(mats));
   function setLight(k) { for (const { m } of each) m.color.setScalar(k); }
   function dispose() { for (const { m } of each) m.dispose(); ink.dispose(); chinInk.dispose(); rig.skeleton.dispose(); for (const x of tex) x.free(); }   // 모양은 모두 같이 쓰므로 지우지 않아요
-  return { root, model, head, chest, params: p, height, animate, setLight, pose, dispose, anchor: rig.anchor };   // anchor("foreR"): 오른손에 낚싯대 같은 걸 쥐어요 (82_fishing)
+  /* 손끝(앞발 살) 자리를 세계 좌표로: 팔을 늘이거나 비틀어도 살과 똑같이 움직여요. 손에 물건을 쥘 땐 이걸 써요(anchor는 뼈 자리라 늘이면 어긋나요) */
+  const tips = critHandTips(rig.geos.body), _hv = new THREE.Vector3();
+  function hand(side, out = new THREE.Vector3()) {
+    root.updateMatrixWorld(true); out.set(0, 0, 0); const pos = rig.geos.body.attributes.position, ids = tips[side];
+    for (const i of ids) { _hv.fromBufferAttribute(pos, i); bodyMesh.applyBoneTransform(i, _hv); out.add(_hv); }
+    return bodyMesh.localToWorld(out.divideScalar(ids.length));
+  }
+  return { root, model, head, chest, params: p, height, animate, setLight, pose, dispose, anchor: rig.anchor, hand };   // anchor("foreR"): 오른손에 낚싯대 같은 걸 쥐어요 (82_fishing)
 }
