@@ -129,12 +129,13 @@ function enterBuilding(id) {
     BLD.inside = I; document.body.classList.add("inside");
     $("inEyebrow").textContent = ISLES[b.isle].name + " · " + b.name; $("inTitle").textContent = I.title || b.name;
     const box = $("inUI"); box.innerHTML = ""; box.className = "inUI " + (I.uiClass || ""); if (b.ui) b.ui(box, I);
-    $("inside").hidden = false; insideFit();
+    $("inside").hidden = false; insideFit(); $("inWalkBtn").textContent = "걸어 보기";
+    if (WALK.on) setTimeout(() => { if (BLD.inside === I) inWalkStart(); }, 450);   // 섬에서 걷다가 들어오면 안에서도 바로 걸어요
   }), 700);
 }
 function exitBuilding() {
   const I = BLD.inside; if (!I) return;
-  fadeTo(() => { if (I.dispose) I.dispose(); BLD.inside = null; document.body.classList.remove("inside"); $("inside").hidden = true; $("inUI").innerHTML = ""; });
+  fadeTo(() => { inWalkLeave(); if (I.dispose) I.dispose(); BLD.inside = null; $("itemCard").hidden = true; document.body.classList.remove("inside"); $("inside").hidden = true; $("inUI").innerHTML = ""; });
 }
 function insideFit() {   // 전용 UI가 덮는 쪽을 피해 방을 가운데에 (넓은 화면: 오른쪽 수첩 → 왼쪽으로 · 세로 화면: 아래 수첩 → 위로)
   const I = BLD.inside; if (!I) return; const w = innerWidth, h = innerHeight, tall = w < h; I.cam.aspect = w / h; I.cam.fov = tall ? 54 : 36;
@@ -143,8 +144,14 @@ function insideFit() {   // 전용 UI가 덮는 쪽을 피해 방을 가운데�
 }
 addEventListener("resize", insideFit);
 function bindInsideControls(el) {   // 안에서는 끌기 = 둘러보기(앞쪽 반 바퀴), 휠 · 집기 = 가까이
-  const ptrs = new Map(); let last = null, pinch = null;
-  el.addEventListener("pointerdown", (e) => { if (!BLD.inside) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = { x: e.clientX, y: e.clientY }; });
+  const ptrs = new Map(); let last = null, pinch = null, down = null;
+  el.addEventListener("pointerdown", (e) => { if (!BLD.inside) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = { x: e.clientX, y: e.clientY }; down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  el.addEventListener("pointerup", (e) => {   // 짧게 누르면 고르기: 고를 수 있는 물건(I.pickables)을 눌렀는지 봐요
+    const I = BLD.inside; if (!I || !down || !I.pickables || !I.onPick || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 7 || performance.now() - down.t > 450) return;
+    const r = el.getBoundingClientRect(), ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), I.cam);
+    const hit = ray.intersectObjects(I.pickables, true)[0]; if (!hit) { if (I.onPick) I.onPick(null); return; }
+    let o = hit.object; while (o && !I.pickables.includes(o)) o = o.parent; if (o) I.onPick(o);
+  });
   el.addEventListener("pointermove", (e) => {
     const I = BLD.inside; if (!I || !ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (ptrs.size >= 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) I.view.tDist *= pinch / Math.max(1, d); pinch = d; return; }
@@ -158,6 +165,7 @@ function insideUpdate(dt, hr) {
   const I = BLD.inside, V = I.view, L = I.limits || { yaw: [-1.25, 1.25], pitch: [.3, 1.25], dist: [4.5, 13] };
   V.tYaw = clamp(V.tYaw, L.yaw[0], L.yaw[1]); V.tPitch = clamp(V.tPitch, L.pitch[0], L.pitch[1]); V.tDist = clamp(V.tDist, L.dist[0], L.dist[1]);
   const k = Math.min(1, dt * 7); V.yaw = mix(V.yaw, V.tYaw, k); V.pitch = mix(V.pitch, V.tPitch, k); V.dist = mix(V.dist, V.tDist, k);
+  inWalkUpdate(dt);
   const t = I.target || new THREE.Vector3(0, .9, 0), cp = Math.cos(V.pitch), D = V.dist * (I.distK || 1);
   I.cam.position.set(t.x + Math.sin(V.yaw) * cp * D, t.y + Math.sin(V.pitch) * D, t.z + Math.cos(V.yaw) * cp * D); I.cam.lookAt(t);
   // 벽 잘라 보기: 카메라 쪽을 향한 벽은 아랫단만 남겨요

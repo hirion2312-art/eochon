@@ -7,6 +7,7 @@
 
 | 누가 | 무엇 | 건드리는 파일 | 시작 |
 |---|---|---|---|
+| 계정 A | **건물 안 체험형으로 바꾸기**(오른쪽 수첩 없애기 · 흰 테두리 고르기 · 옆 정보 상자 · 1인칭 서류) — 시안 https://claude.ai/artifact/XJv5p1w3V54Lk5DtV2XxnG | 새 `84i_interact.js` · 건물 파일 85~88 전부 · `84_build_kit.js` · `index.html` · `style.css` | 2026-12-02 |
 | 계정 A | 마트 물건 18가지 3D(Tripo) · 고르면 돌며 정보 | `88m_mart.js` · `style.css`(.martUI · #itemCard) | 2026-12-01 |
 | 계정 A | 모든 건물 안에서 걷기 | 새 `89w_inside_walk.js` · `84_build_kit.js`(insideUpdate · 고르기) · 건물마다 `walkStart` 한 줄 · `index.html`(단추) · `style.css` | 2026-12-01 |
 | 계정 A | 건물 ⑥ 상점가 첫 가게 낚시 상점 (바깥 · 안 · UI · Tripo 6) | 새 `src/js/88f_fishing.js` · `90_main.js`(한 줄) · `style.css`(.fishUI) | 2026-12-01 |

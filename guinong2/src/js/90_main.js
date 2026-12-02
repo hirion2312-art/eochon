@@ -59,12 +59,13 @@ function applyTime(hr) {
   officeExteriorUpdate(performance.now() / 1000, hr, t.light, t.night);
   realtyExteriorUpdate(performance.now() / 1000, hr, t.light, t.night);
   martExteriorUpdate(performance.now() / 1000, hr, t.light, t.night);
+  fishingExteriorUpdate(performance.now() / 1000, hr, t.light, t.night);
   const cc = t.hor.clone().lerp(col("#ffffff"), .55).multiplyScalar(.45 + t.light * .6); for (const c of CLOUDS) c.material.color.copy(cc);
   const hh = Math.floor(hr), mm = Math.floor((hr - hh) * 60), ap = hh < 12 ? "오전" : "오후", h12 = hh % 12 === 0 ? 12 : hh % 12;
   $("timeLabel").textContent = `${ap} ${h12}:${String(mm).padStart(2, "0")}`; if (HOUR === null) $("timeRange").value = hr.toFixed(2);
 }
 function initRenderer() {
-  renderer = new THREE.WebGLRenderer({ canvas: $("gl"), antialias: true, powerPreference: "high-performance" });
+  renderer = new THREE.WebGLRenderer({ canvas: $("gl"), antialias: true, stencil: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, MOBILE ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -107,11 +108,11 @@ async function boot() {
     step("집 짓는 중", 68); await tick(); buildBuildings(scene); bindInsideControls($("gl"));
     step("터 표시하는 중", 72); await tick(); buildPlots(scene);
     step("나무 심는 중", 82); await tick(); buildNature(scene);
-    step("둘러볼 준비", 95); await tick(); makePresets(); spawnFriends(scene); bindControls($("gl")); hud(); bindWalk();
+    step("둘러볼 준비", 95); await tick(); makePresets(); spawnFriends(scene); bindControls($("gl")); hud(); bindWalk(); bindInsideWalk();
     applyTime(kstHour()); camUpdate(0); renderer.compile(scene, camera);
     $("loading").classList.add("done"); setTimeout(() => $("loading").remove(), 900);
     requestAnimationFrame(frameLoop);
-    window.G2 = { CAM, WALK, startWalk, stopWalk, standAt, freeSpot, walkDoor, walkMove, stripsAt, sdAt, PRESETS, goTo, enter: enterBuilding, exit: exitBuilding, HOME, STN, OFC, RLT, MART, BLD, ROADS, RAILS, PADS, PLAZAS, LOTS, BUILDINGS, SIGNS, PONDS, ride: rideTrain, placeModel, camera: () => camera, startDrive, stopDrive, setHour: (h) => { HOUR = h; }, groundAt, scene: () => scene, NAT, renderer: () => renderer };
+    window.G2 = { CAM, WALK, IW, inWalkStart, inWalkStop, martSelect, startWalk, stopWalk, standAt, freeSpot, walkDoor, walkMove, stripsAt, sdAt, PRESETS, goTo, enter: enterBuilding, exit: exitBuilding, HOME, STN, OFC, RLT, MART, FISH, fishTide, BLD, ROADS, RAILS, PADS, PLAZAS, LOTS, BUILDINGS, SIGNS, PONDS, ride: rideTrain, placeModel, camera: () => camera, startDrive, stopDrive, setHour: (h) => { HOUR = h; }, groundAt, scene: () => scene, NAT, renderer: () => renderer };
   } catch (e) { console.error(e); step("앗, 섬을 만들다 문제가 생겼어요: " + e.message, 100); }
 }
 boot();

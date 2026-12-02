@@ -164,7 +164,7 @@ function martExteriorUpdate(t, hr, light, night) {
 /* ---------- 안: 가게 ---------- */
 function martInterior() {
   const S0 = MART, IW = S0.W - .5, ID = S0.D - .5, WH = 3.4, T = .2;
-  const S = new THREE.Scene(), I = { scene: S, title: "섬마을마트", uiClass: "martUI", target: new THREE.Vector3(-.6, .8, .6), yaw0: -.2, pitch0: .78, dist0: 18, limits: { yaw: [-1.25, 1.25], pitch: [.35, 1.3], dist: [7, 24] }, walls: [], glow: [], views: [] };
+  const S = new THREE.Scene(), I = { scene: S, title: "섬마을마트", uiClass: "martUI", target: new THREE.Vector3(-.6, .8, .6), yaw0: -.2, pitch0: .78, dist0: 18, limits: { yaw: [-1.25, 1.25], pitch: [.35, 1.3], dist: [7, 24] }, walls: [], glow: [], views: [], walkStart: { x: 0, z: 4.9 } };
   const M = {
     floor: stdMat("#ffffff", { map: vinylTex(), roughness: .6 }), wall: stdMat("#f3efe4", { map: plasterTex(), roughness: .95 }), trim: stdMat("#3f7d5c", { roughness: .6 }), steel: stdMat("#d7dcdf", { metalness: .45, roughness: .4 }),
     shelf: stdMat("#eef0ee", { roughness: .6 }), iron: stdMat("#3a3f40", { metalness: .5, roughness: .45 }), wood: stdMat("#a77b52", { map: plankTex(), roughness: .7 }), crate: stdMat("#c99b62", { map: plankTex(), roughness: .85 }),
@@ -235,6 +235,7 @@ function martInterior() {
     for (let i = 0; i < 3; i++) add(uvBox(.28, .02, .2), stdMat(["#f7f4ec", "#e9d9b8", "#dfeaf3"][i]), 1.3, .96 + i * .02, -.25, ck, false);
     const gm = grp(.9, 0, .55, 0, ck); add(uvBox(.6, .8, .25), M.trim, 0, .4, 0, gm); for (let r = 0; r < 3; r++) add(new THREE.PlaneGeometry(.55, .18), M.goods, 0, .2 + r * .22, .13, gm, false);
     add(new THREE.PlaneGeometry(.06, 2.2).rotateX(-Math.PI / 2), stdMat("#f2c94c"), 1.9, .05, .2, ck, false); }
+  martItemDisplays(S, I, M, add, grp);
   // 사람들: 곰 사장님(초록 앞치마 · 이름표) · 장 보는 토끼(장바구니) · 씨앗 고르는 다람쥐
   I.boss = makeCritter(critParams("bear", { unit: .5, outline: .022, blinkSeed: 3.1, vest: "#3f8a5c" })); I.boss.root.position.set(-6.6, .02, 2.15); S.add(I.boss.root);
   { const P = I.boss.params, nt = new THREE.Mesh(new THREE.BoxGeometry(.32, .14, .02), [M.white, M.white, M.white, M.white, new THREE.MeshStandardMaterial({ map: textCanvasTex(256, 112, (g, w, h) => { g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.fillStyle = "#3f7d5c"; g.fillRect(0, 0, w, 28); g.fillStyle = "#2b2a22"; g.font = "700 50px 'Gowun Dodum', sans-serif"; g.textAlign = "center"; g.fillText("곰 사장", w / 2, 92); }) }), M.white]);
@@ -246,14 +247,87 @@ function martInterior() {
   I.fill = []; for (const x of [-6, 0, 6]) { const l = new THREE.PointLight(0xf6fbff, 2.6, 12, 1.2); l.position.set(x, WH - .6, 0); S.add(l); I.fill.push(l); }
   I.sun = new THREE.DirectionalLight(0xfff1dc, 1.0); I.sun.position.set(4, 10, 12); I.sun.castShadow = true; I.sun.shadow.mapSize.set(1024, 1024); const sc = I.sun.shadow.camera; sc.left = sc.bottom = -14; sc.right = sc.top = 14; sc.near = 1; sc.far = 34; I.sun.shadow.bias = -.0006; S.add(I.sun, I.sun.target);
   I.update = (dt, hr, t) => {
+    martItemsUpdate(I, dt);
     const time = performance.now() / 1000, day = t.light, night = t.night;
     S.background = col("#e9e6dc").lerp(col("#1d2130"), clamp(night * 1.1, 0, 1)); I.hemi.intensity = .45 + day * .4; I.sun.intensity = day * 1.1; I.sun.color.copy(t.sun);
     for (const v of I.views) v.material.color.copy(t.hor).lerp(col("#ffffff"), .35 * day).multiplyScalar(.3 + day * .8);
     for (const g of I.glow) g.material.emissiveIntensity = .35 + night * .4;
     const fk = clamp(.75 + day * .3, .75, 1.05); for (const f of [I.boss, ...I.shoppers]) { f.setLight(fk); f.animate(time); }
   };
-  I.dispose = () => { S.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); for (const f of [I.boss, ...I.shoppers]) f.dispose(); MART.live = null; };
+  I.dispose = () => { $("itemCard").hidden = true; MART.ui = null; S.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); for (const f of [I.boss, ...I.shoppers]) f.dispose(); MART.live = null; };
   MART.live = I; return I;
+}
+
+/* ---------- 물건 진열 · 고르기 (물건마다 Tripo 모델 mart-item-<id>) ---------- */
+// [id, x, z, 보이는 높이] — 먹거리: 진열대 끝 매대 / 살림: 왼벽 앞 긴 매대 / 씨앗: 오른벽 씨앗판 앞 매대. 매대 윗면 높이는 .78
+const MART_SPOTS = [
+  ["tofu", -4.86, 2.2, .17], ["egg", -4.32, 2.2, .14], ["ramen", -1.86, 2.2, .22], ["milk", -1.34, 2.2, .34], ["apple", 1.14, 2.2, .28], ["tangerine", 1.66, 2.2, .26],
+  ["pegs", -10.55, -3.0, .2], ["gloves", -10.55, -2.25, .34], ["candle", -10.55, -1.5, .32], ["cloth", -10.55, -.75, .15], ["coil", -10.55, 0, .14], ["bulb", -10.55, .75, .26],
+  ["lettuce", 10.6, -3.15, .36], ["radish", 10.6, -2.6, .36], ["cabbage", 10.6, -2.05, .36], ["potato", 10.6, -1.5, .26], ["pepper", 10.6, -.95, .38], ["sunflower", 10.6, -.4, .36],
+];
+const MART_CAT = { food: ["먹거리", "#e0533f"], home: ["살림", "#f2a13a"], seed: ["씨앗 · 모종", "#3f8a5c"] };
+function martItemDisplays(S, I, M, add, grp) {
+  I.pickables = []; I.items = {};
+  // 매대 셋: 먹거리 끝 매대(진열대 셋 앞) · 살림 긴 매대(왼벽) · 씨앗 매대(오른벽)
+  const table = (x, z, w, d, ry = 0) => { const g = grp(x, 0, z, ry); add(uvBox(w, .06, d), M.wood, 0, .75, 0, g); add(uvBox(w - .1, .7, d - .1), M.trim, 0, .36, 0, g); add(uvBox(w + .02, .04, .02), stdMat("#fbe7a1"), 0, .7, d / 2, g, false); return g; };
+  for (const x of [-4.6, -1.6, 1.4]) table(x, 2.2, 1.25, .6);
+  table(-10.55, -1.12, .7, 4.6); table(10.6, -1.78, .7, 3.4);
+  for (const [id, x, z, h] of MART_SPOTS) {
+    const it = MART_ITEMS.find((q) => q[0] === id), g = grp(x, .78, z, x < -8 ? Math.PI / 2 : x > 8 ? -Math.PI / 2 : 0);
+    g.userData = { pick: true, id, label: it[1], baseY: .78, baseRy: g.rotation.y, h };
+    placeModel(g, "mart-item-" + id, { height: h, fallback: (q) => { const m = new THREE.Mesh(softBox(h * .9, h, h * .7, .03), stdMat(it[4], { roughness: .6 })); m.position.y = h / 2; q.add(m); } });
+    // 값표: 매대 앞 모서리
+    const tag = textCanvasTex(256, 112, (c, w, hh) => { c.fillStyle = "#fffdf6"; c.fillRect(0, 0, w, hh); c.fillStyle = MART_CAT[it[3]][1]; c.fillRect(0, 0, w, 14);
+      c.fillStyle = "#2b2a22"; c.font = "700 30px 'Gowun Dodum', sans-serif"; c.textAlign = "center"; c.fillText(it[1], w / 2, 54); c.fillStyle = "#c94b3b"; c.font = "700 34px 'IBM Plex Mono', monospace"; c.fillText(martWon(it[2]), w / 2, 98); });
+    const tg = new THREE.Mesh(new THREE.PlaneGeometry(.34, .15), new THREE.MeshStandardMaterial({ map: tag, roughness: .9 })); tg.userData.noWalk = true;
+    const tp = grp(x, 0, z, g.rotation.y); tg.position.set(0, .66, (x < -8 || x > 8 ? .36 : .31)); tg.rotation.x = -.25; tp.add(tg);
+    I.pickables.push(g); I.items[id] = g;
+  }
+  // 고른 물건 밑 빛 고리
+  I.ring = new THREE.Mesh(new THREE.TorusGeometry(.22, .012, 8, 40), new THREE.MeshBasicMaterial({ color: col("#ffd46b"), transparent: true, opacity: .9 })); I.ring.rotation.x = Math.PI / 2; I.ring.visible = false; I.ring.userData.noWalk = true; S.add(I.ring);
+  I.sel = null;
+  I.onPick = (o) => martSelect(o ? o.userData.id : null);
+}
+const OUTLINE_MAT = new THREE.ShaderMaterial({   // 흰 테두리: 물건이 스텐실 1을 찍고, 바깥으로 민 껍데기는 스텐실이 1이 아닌 곳에만 · 늘 맨 위에 그려요
+  side: THREE.BackSide, depthTest: false, depthWrite: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc,
+  uniforms: { w: { value: .009 }, c: { value: new THREE.Color("#ffffff") } },
+  vertexShader: "uniform float w; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vec3 n = normalize(normalMatrix * normal); mv.xyz += n * w * -mv.z; gl_Position = projectionMatrix * mv; }",
+  fragmentShader: "uniform vec3 c; void main(){ gl_FragColor = vec4(c, 1.0); }" });
+function outlineOn(g, on) {   // 물건의 메시마다 한 번 준비하고 켜고 꺼요 (Tripo 모델이 늦게 와도 다시 준비해요)
+  const meshes = []; g.traverse((o) => { if (o.isMesh && !o.userData.isOutline) meshes.push(o); });
+  for (const m of meshes) {
+    if (!m.userData.outline) {
+      m.material = m.material.clone(); Object.assign(m.material, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp });
+      const o = new THREE.Mesh(m.geometry, OUTLINE_MAT); o.userData.isOutline = true; o.userData.noWalk = true; o.renderOrder = 20; m.renderOrder = 19; m.add(o); m.userData.outline = o;
+    }
+    m.userData.outline.visible = on; m.material.stencilWrite = on;
+  }
+}
+function martSelect(id) {
+  const I = MART.live, card = $("itemCard"); if (!I) return;
+  if (I.sel) outlineOn(I.sel, false);
+  I.sel = id ? I.items[id] : null;
+  if (!id) { card.hidden = true; return; }
+  outlineOn(I.sel, true); card.classList.add("side");
+  const it = MART_ITEMS.find((q) => q[0] === id), [cn, cc] = MART_CAT[it[3]], n = MART.st.cart[id] || 0, cal = MART_SEEDCAL[id];
+  card.style.setProperty("--c", cc);
+  card.innerHTML = `<button type="button" class="icX" aria-label="닫기">×</button><span class="icCat">${cn}</span><h3>${it[1]}</h3><p>${it[5]}${cal ? `<br>심는 달 ${cal[0].join(" · ")}월 · 거두는 달 ${cal[1].join(" · ")}월` : ""}</p>
+    <div class="icRow"><b>${martWon(it[2])}<small>${n ? `장바구니에 ${n}개` : "곰 사장님 추천"}</small></b><button type="button" class="icAdd">담기</button></div>`;
+  card.hidden = false;
+  card.querySelector(".icX").onclick = () => martSelect(null);
+  card.querySelector(".icAdd").onclick = () => { MART.st.cart[id] = Math.min(9, (MART.st.cart[id] || 0) + 1); martSave(); if (MART.ui) MART.ui.refresh(it[3]); martSelect(id); toast(`${it[1]}을(를) 장바구니에 담았어요`); };
+  if (MART.ui) MART.ui.focus(it[3], id);
+}
+function martItemsUpdate(I, dt) {
+  const P = new THREE.Vector3();
+  for (const g of I.pickables || []) { const on = g === I.sel, u = g.userData;
+    g.position.y = mix(g.position.y, u.baseY + (on ? .32 : 0), Math.min(1, dt * 8)); const k = mix(g.scale.x, on ? 1.9 : 1, Math.min(1, dt * 8)); g.scale.setScalar(k);
+    if (on) g.rotation.y += dt * 1.8; else { let d = (u.baseRy - g.rotation.y) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; g.rotation.y += d * Math.min(1, dt * 6); } }
+  const card = $("itemCard");
+  if (I.sel) { outlineOn(I.sel, true); I.ring.visible = false; I.ring.position.set(I.sel.position.x, .8, I.sel.position.z); I.ring.scale.setScalar(1 + Math.sin(performance.now() / 300) * .08);
+    I.sel.getWorldPosition(P); P.y += I.sel.userData.h * 1.0 + .2; const Q = P.clone(); Q.x += .45; P.project(I.cam); Q.project(I.cam);   // 정보 상자는 물건 옆(오른쪽)에
+    if (P.z < 1 && !card.hidden) { const sx = (P.x + 1) / 2 * innerWidth, qx = (Q.x + 1) / 2 * innerWidth; card.style.left = Math.min(innerWidth - 250, Math.max(sx + 28, qx)) + "px"; card.style.top = ((1 - P.y) / 2 * innerHeight) + "px"; } }
+  else I.ring.visible = false;
 }
 
 /* ---------- 전용 UI: 장보기 수첩 ---------- */
@@ -266,7 +340,7 @@ function martIcon(id, c) {   // 물건 작은 그림 (SVG)
 }
 function martUI(box, I) {
   const st = MART.st, kst = new Date(Date.now() + 9 * 3600e3), month = kst.getUTCMonth() + 1;
-  let cat = "food", printing = false, lastReceipt = null;
+  let cat = "food", printing = false, lastReceipt = null, focusId = null;
   const item = (id) => MART_ITEMS.find((x) => x[0] === id);
   box.innerHTML = `
   <section class="pad" aria-label="장보기 수첩">
@@ -283,7 +357,7 @@ function martUI(box, I) {
   const drawShop = () => {
     const pg = $q('[data-page="shop"]'), list = MART_ITEMS.filter((x) => x[3] === cat);
     pg.innerHTML = `<div class="cats" role="group" aria-label="갈래">${[["food", "먹거리"], ["home", "살림"], ["seed", "씨앗 · 모종"]].map(([k, n]) => `<button type="button" data-cat="${k}" aria-pressed="${cat === k}">${n}</button>`).join("")}</div>
-      <ul class="goods">${list.map(([id, nm, pr, , c, d]) => { const n = st.cart[id] || 0; return `<li class="${n ? "in" : ""}">${martIcon(id, c)}<div><b>${nm}</b><small>${d}</small></div><em>${martWon(pr)}</em>
+      <ul class="goods">${list.map(([id, nm, pr, , c, d]) => { const n = st.cart[id] || 0; return `<li class="${n ? "in" : ""} ${focusId === id ? "focus" : ""}" data-item="${id}">${martIcon(id, c)}<div><b>${nm}</b><small>${d}</small></div><em>${martWon(pr)}</em>
         <span class="qty">${n ? `<button type="button" data-dec="${id}" aria-label="${nm} 빼기">−</button><i>${n}</i>` : ""}<button type="button" data-inc="${id}" aria-label="${nm} 담기">${n ? "+" : "담기"}</button></span></li>`; }).join("")}</ul>
       ${cat === "seed" ? '<p class="note">씨앗은 들섬 밭이나 비닐하우스에 심게 될 거예요(밭 가꾸기는 다음 업데이트).</p>' : ""}`;
     badge();
@@ -322,6 +396,8 @@ function martUI(box, I) {
       setTimeout(() => { printing = false; drawPay(); toast(gift ? `도장 열 개! 선물로 「${gift}」을 받았어요` : "고마워요, 또 오세요! 도장 하나 찍었어요"); }, 1600);
     }
   });
+  box.addEventListener("click", (e) => { const li = e.target.closest("[data-item]"); if (li && !e.target.closest("button")) martSelect(li.dataset.item); });
+  MART.ui = { refresh: (c) => { if (c) cat = c; drawShop(); }, focus: (c, id) => { cat = c; focusId = id; setTab("shop"); const el = box.querySelector(`[data-item="${id}"]`); if (el) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } };
   drawShop(); drawCal(); setTab("shop");
 }
 

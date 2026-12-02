@@ -1,0 +1,237 @@
+<title>건물 안 체험 시안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&family=Nanum+Pen+Script&family=IBM+Plex+Mono:wght@500;700&display=swap">
+<style>
+/* 레이아웃: 민원 서식처럼 — 왼쪽 정렬 한 단, 표 · 칸 · 붉은 도장. 가운데 체험 데모만 넓게 */
+:root {
+  --bg: #f2f5f1; --paper: #fdfdfb; --ink: #1f2a33; --mute: #5d6b66; --line: #c9d6cd; --green: #2f6b55; --green2: #e3eee7; --stamp: #d23b2f; --blue: #2d4f8f; --wood: #8a6446;
+  --f-display: "Do Hyeon", "Gowun Dodum", sans-serif; --f-body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --f-hand: "Nanum Pen Script", "Gowun Dodum", cursive; --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #141a18; --paper: #1d2422; --ink: #e6ece8; --mute: #9aa9a2; --line: #33413b; --green: #7fc4a3; --green2: #22312b; --stamp: #ff6b5c; --blue: #8fb0ee; --wood: #a77b52; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #141a18; --paper: #1d2422; --ink: #e6ece8; --mute: #9aa9a2; --line: #33413b; --green: #7fc4a3; --green2: #22312b; --stamp: #ff6b5c; --blue: #8fb0ee; --wood: #a77b52; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.65; }
+.wrap { max-width: 1060px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 80px; display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 400; text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: clamp(34px, 6vw, 56px); } h2 { font-size: clamp(26px, 4vw, 34px); } h3 { font-size: 21px; }
+p { margin: 0; max-width: 66ch; } .mute { color: var(--mute); }
+.eyebrow { font: 700 12px var(--f-mono); letter-spacing: .12em; color: var(--green); text-transform: uppercase; }
+header { display: grid; gap: 14px; }
+header .lead { font-size: 19px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; } .chips span { padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; background: var(--paper); }
+section { display: grid; gap: 18px; }
+/* 지금 · 바뀐 뒤 */
+.compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+figure { margin: 0; display: grid; gap: 8px; min-width: 0; } figure img { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
+figcaption { font-size: 14px; color: var(--mute); } figcaption b { color: var(--ink); }
+.tag { display: inline-block; font: 700 11px var(--f-mono); padding: 2px 8px; border-radius: 4px; margin-right: 6px; vertical-align: 1px; } .tag.old { background: var(--line); color: var(--ink); } .tag.new { background: var(--green); color: var(--paper); }
+/* 상호작용 단계 */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--paper); }
+.steps div { padding: 18px; border-right: 1px solid var(--line); display: grid; gap: 6px; align-content: start; min-width: 0; } .steps div:last-child { border-right: 0; }
+.steps b { font: 700 13px var(--f-mono); color: var(--green); } .steps h3 { font-size: 19px; } .steps p { font-size: 14.5px; color: var(--mute); }
+.kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.kind { padding: 14px 16px; border-radius: 10px; background: var(--green2); display: grid; gap: 4px; } .kind h3 { font-size: 18px; } .kind p { font-size: 14px; }
+/* 체험 데모 */
+.demo { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #2a2f2c; aspect-ratio: 16 / 10; max-width: 100%; min-height: 520px; }
+.demo .third { position: absolute; inset: 0; transition: transform .7s cubic-bezier(.6,0,.3,1), filter .7s, opacity .5s .3s; transform-origin: 30% 30%; }
+.demo .third img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.demo.first .third { transform: scale(2.4) translateY(6%); filter: blur(6px); opacity: 0; }
+.demo .hint { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px; background: #fffdf6; color: #1f2a33; border: 0; font: 16px var(--f-body); box-shadow: 0 10px 24px -10px rgba(0,0,0,.6); cursor: pointer; }
+.demo .hint kbd { font: 700 13px var(--f-mono); padding: 2px 8px; border-radius: 6px; background: #1f2a33; color: #fffdf6; } .demo .hint span { color: #c2542f; font-weight: 700; }
+.demo .ring { position: absolute; left: 33%; top: 22%; width: 13%; height: 22%; border: 3px solid #fff; border-radius: 40% 40% 30% 30%; box-shadow: 0 0 0 2px rgba(0,0,0,.15); pointer-events: none; animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.04); opacity: .75; } }
+.demo .speech { position: absolute; left: 46%; top: 16%; max-width: 230px; padding: 10px 14px; border-radius: 14px; background: #fffdf6; color: #1f2a33; font-size: 14px; box-shadow: 0 10px 22px -12px rgba(0,0,0,.6); }
+.demo .speech::before { content: ""; position: absolute; left: -7px; top: 18px; width: 14px; height: 14px; background: #fffdf6; transform: rotate(45deg); } .demo .speech b { display: block; font-size: 12px; color: #c2542f; }
+.demo.first .ring, .demo.first .speech, .demo.first .hint { opacity: 0; pointer-events: none; transition: opacity .2s; }
+/* 1인칭 책상 */
+.desk { position: absolute; inset: 0; perspective: 1100px; display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .4s .25s;
+  background: radial-gradient(ellipse at 50% 120%, rgba(255,220,160,.35), transparent 60%), repeating-linear-gradient(90deg, #8a6446 0 3px, #93694a 3px 60px, #7f5b3f 60px 63px, #966d4c 63px 140px); }
+.demo.first .desk { opacity: 1; pointer-events: auto; }
+.desk .pen { position: absolute; right: 7%; bottom: 10%; width: 180px; height: 14px; border-radius: 7px; background: linear-gradient(#2d4f8f, #1e3566); transform: rotate(-28deg); box-shadow: 0 6px 10px rgba(0,0,0,.35); }
+.desk .pen::after { content: ""; position: absolute; left: -16px; top: 3px; border: 4px solid transparent; border-right: 16px solid #c9ced1; }
+.desk .stampTool { position: absolute; left: 6%; bottom: 12%; display: grid; justify-items: center; gap: 6px; padding: 10px 12px; border: 0; border-radius: 12px; background: rgba(0,0,0,.18); color: #fffdf6; font: 13px var(--f-body); cursor: pointer; }
+.desk .stampTool i { width: 46px; height: 58px; border-radius: 8px 8px 4px 4px; background: linear-gradient(#5a3d2a, #3e2a1c); position: relative; } .desk .stampTool i::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -6px; height: 8px; border-radius: 3px; background: var(--stamp); }
+.desk .stampTool[aria-pressed="true"] { background: rgba(210,59,47,.45); }
+.form { width: min(560px, 86%); background: #fdfdfb; color: #1f2a33; border-radius: 3px; box-shadow: 0 30px 50px -20px rgba(0,0,0,.6); transform-origin: 50% 100%; transform: rotateX(58deg) translateY(30%) scale(.7); transition: transform .9s cubic-bezier(.3,.8,.3,1) .35s; padding: 18px 20px 16px; position: relative; }
+.demo.first .form { transform: rotateX(4deg) translateY(0) scale(1); }
+.form.sent { transform: rotateX(0) translateY(-140%) scale(.6) rotate(-6deg) !important; transition: transform .8s cubic-bezier(.6,0,.4,1) !important; }
+.fTitle { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #2f6b55; padding-bottom: 6px; } .fTitle b { font-family: var(--f-display); font-size: 26px; letter-spacing: .4em; color: #2f6b55; font-weight: 400; } .fTitle span { font-size: 12px; color: #2f6b55; }
+.row { display: grid; grid-template-columns: 92px 1fr; border-bottom: 1px solid #b9d6c2; min-height: 44px; } .row > span { background: #f2f7f2; border-right: 1px solid #b9d6c2; font-size: 13px; font-weight: 700; color: #2f6b55; display: flex; align-items: center; padding: 0 8px; }
+.row .cell { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 4px 10px; position: relative; min-width: 0; }
+.row input { width: 100%; border: 0; background: transparent; font: 30px var(--f-hand); color: #2d4f8f; outline: none; padding: 0; }
+.row input:focus { background: rgba(242,201,76,.18); }
+.opt { position: relative; border: 0; background: none; padding: 2px 6px; font: 15px var(--f-body); color: #1f2a33; cursor: pointer; }
+.opt svg { position: absolute; inset: -6px -8px; width: calc(100% + 16px); height: calc(100% + 12px); overflow: visible; pointer-events: none; }
+.opt svg ellipse { fill: none; stroke: #2d4f8f; stroke-width: 2.4; stroke-dasharray: 260; stroke-dashoffset: 260; } .opt[aria-pressed="true"] svg ellipse { animation: draw .45s ease-out forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.fixed { font-size: 14px; color: #4a3b2a; } .date { font-family: var(--f-hand); font-size: 26px; color: #2d4f8f; }
+.sign { position: relative; height: 60px; } .sign canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; } .sign em { position: absolute; right: 8px; bottom: 4px; font-style: normal; font-size: 13px; color: #8a9a92; pointer-events: none; }
+.stampMark { position: absolute; width: 64px; height: 64px; border: 3px solid var(--stamp); border-radius: 50%; display: grid; place-items: center; color: var(--stamp); font: 15px var(--f-display); transform: rotate(-12deg); pointer-events: none; mix-blend-mode: multiply; animation: press .45s cubic-bezier(.3,1.7,.5,1); opacity: .9; }
+@keyframes press { from { transform: scale(1.9) rotate(-20deg); opacity: 0; } }
+.form.stamping { cursor: copy; }
+.fBot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; } .fBot small { font-size: 12px; color: #6d7f78; }
+.fBot button { border: 0; border-radius: 10px; padding: 9px 16px; font: 700 14px var(--f-body); background: #2f6b55; color: #fff; cursor: pointer; } .fBot button:disabled { background: #c9d6cd; color: #6d7f78; cursor: default; }
+.deskTop { position: absolute; left: 14px; top: 14px; right: 14px; display: flex; justify-content: space-between; gap: 8px; }
+.deskTop button { border: 0; border-radius: 999px; padding: 7px 14px; background: rgba(255,253,246,.92); color: #1f2a33; font: 13px var(--f-body); cursor: pointer; }
+.card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(340px, 80%); padding: 18px 20px; border-radius: 16px; background: linear-gradient(135deg, #e3eee7, #fdfdfb); color: #1f2a33; box-shadow: 0 30px 50px -20px rgba(0,0,0,.6); display: grid; gap: 6px; animation: press .6s cubic-bezier(.3,1.4,.5,1); }
+.card small { font: 700 11px var(--f-mono); letter-spacing: .1em; color: #2f6b55; } .card b { font-family: var(--f-hand); font-size: 40px; color: #2d4f8f; line-height: 1; } .card p { font-size: 14px; color: #4a5a54; }
+/* 건물별 표 */
+.tableWrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); } th { font: 700 12px var(--f-mono); letter-spacing: .06em; color: var(--mute); background: var(--green2); }
+td:first-child { font-family: var(--f-display); font-size: 17px; white-space: nowrap; } tr:last-child td { border-bottom: 0; }
+td .fp { display: inline-block; font: 700 11px var(--f-mono); color: var(--stamp); border: 1.5px solid var(--stamp); border-radius: 4px; padding: 0 5px; margin-right: 4px; transform: rotate(-3deg); }
+.tech { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.tech div { padding: 14px 16px; border-left: 3px solid var(--green); background: var(--paper); border-radius: 0 10px 10px 0; display: grid; gap: 4px; min-width: 0; } .tech h3 { font-size: 18px; } .tech p { font-size: 14px; color: var(--mute); }
+ol.plan { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; } ol.plan li { padding-left: 4px; } ol.plan b { font-family: var(--f-display); font-weight: 400; font-size: 18px; }
+.qs { display: grid; gap: 10px; } .q { padding: 14px 16px; border: 1px dashed var(--stamp); border-radius: 10px; display: grid; gap: 4px; } .q b { color: var(--stamp); font: 700 12px var(--f-mono); }
+:focus-visible { outline: 3px solid #f2c94c; outline-offset: 2px; }
+@media (max-width: 640px) { .demo { aspect-ratio: auto; min-height: 640px; } .form { width: 94%; padding: 12px; } .row { grid-template-columns: 70px 1fr; } .desk .pen { display: none; } .demo .speech { left: 8%; top: 6%; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">귀농생활2 · 시안 · 2026-12-02</p>
+    <h1>건물 안을 직접 만지는 섬</h1>
+    <p class="lead">오른쪽 수첩 UI를 없애요. 건물에 들어가면 내 캐릭터로 걸어 다니며 물건 · 사람 · 서류를 직접 골라요. 고른 물건은 <b>흰 테두리</b>가 생기고 <b>옆에 정보 상자</b>가 떠요. 서류를 쓸 때는 카메라가 책상 위로 내려가 <b>1인칭으로 진짜 종이를 써요</b>.</p>
+    <div class="chips"><span>마트에서 이미 동작하는 시제품 사진</span><span>아래에서 전입신고서를 직접 써 볼 수 있어요</span><span>건물 6곳 바꾸는 계획</span></div>
+  </header>
+
+  <section aria-labelledby="s1">
+    <h2 id="s1">지금과 바뀐 뒤</h2>
+    <div class="compare">
+      <figure><img src="img/now-panel.png" alt="지금: 오른쪽에 장보기 수첩 패널이 화면의 3분의 1을 덮어요" loading="lazy"><figcaption><span class="tag old">지금</span>오른쪽 수첩이 화면을 덮고, 고르면 위로 말풍선이 떠요.</figcaption></figure>
+      <figure><img src="img/pick-ramen.png" alt="바뀐 뒤: 라면 묶음에 흰 테두리가 생기고 옆에 이름 · 값 · 담기 버튼이 있는 정보 상자가 떠요" loading="lazy"><figcaption><span class="tag new">바뀐 뒤 · 시제품</span>수첩이 없어요. 라면을 고르면 <b>흰 테두리</b>와 <b>옆 정보 상자</b>.</figcaption></figure>
+      <figure><img src="img/pick-gloves.png" alt="고무장갑을 고른 모습: 흰 테두리와 옆 정보 상자" loading="lazy"><figcaption><span class="tag new">바뀐 뒤 · 시제품</span>살림 매대에서 고무장갑. 걸어가서 <b>E</b>(휴대폰은 탭)로 골라요.</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="s2">
+    <h2 id="s2">건물 안에서 하는 일은 네 단계예요</h2>
+    <div class="steps">
+      <div><b>1 · 다가가기</b><h3>가까이 가면 알려 줘요</h3><p>1.3m 안의 고를 수 있는 것에 아래 알림(「E 라면 다섯 봉 고르기」)이 떠요. 마우스를 올리면 얇은 테두리.</p></div>
+      <div><b>2 · 고르기</b><h3>흰 테두리 + 옆 정보 상자</h3><p>고른 것만 흰 테두리가 생기고 물건 옆에 정보 상자(이름 · 값 · 한 줄 · 할 수 있는 일)가 붙어 따라다녀요.</p></div>
+      <div><b>3 · 하기</b><h3>정보 상자의 단추 하나</h3><p>담기 · 말 걸기 · 앉기 · 켜기처럼 바로 끝나는 일은 그 자리에서. 담은 물건은 손바구니에 쌓여 보여요.</p></div>
+      <div><b>4 · 1인칭</b><h3>종이는 직접 써요</h3><p>서류 · 장부 · 지도 · 쪽지처럼 「종이」인 것은 카메라가 종이 위로 내려가 화면 가득. 다 쓰면 다시 3인칭.</p></div>
+    </div>
+    <div class="kinds">
+      <div class="kind"><h3>물건</h3><p>정보 상자 · 담기 · 돌려 보기. 마트 물건 18가지, 낚싯대, 진열장 모형.</p></div>
+      <div class="kind"><h3>사람</h3><p>말풍선과 대답 고르기. 곰 사장, 토선생, 동장님, 역무원.</p></div>
+      <div class="kind"><h3>종이</h3><p>1인칭으로 쓰기 · 서명 · 도장. 전입신고서, 계약서, 승차권, 쪽지, 영수증.</p></div>
+      <div class="kind"><h3>장치</h3><p>누르면 짧은 연출. 번호표 기계, 방송 마이크, 금전등록기, 수족관.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s3">
+    <h2 id="s3">1인칭 서류 체험 · 직접 써 보세요</h2>
+    <p class="mute">동사무소 1번 창구의 전입신고서예요. 다가가 E를 누르면 카메라가 책상으로 내려가요. 이름은 키보드로 쓰면 손글씨로, 고를 것은 눌러서 펜으로 동그라미, 서명은 마우스나 손가락으로, 도장은 도장을 집고 종이를 눌러요.</p>
+    <div class="demo" id="demo">
+      <div class="third"><img src="img/office-window.png" alt="동사무소 민원실: 1번 창구 앞에 선 내 캐릭터와 고양이 주무관"></div>
+      <div class="ring" aria-hidden="true"></div>
+      <div class="speech"><b>고양이 주무관</b>전입 신고하러 오셨어요? 여기 앉아서 써 주세요.</div>
+      <button type="button" class="hint" id="sit"><kbd>E</kbd>1번 창구 · <span>앉아서 쓰기</span></button>
+      <div class="desk" aria-hidden="true" id="desk">
+        <div class="deskTop"><button type="button" id="back">← 일어나기 (Esc)</button><button type="button" id="reset">처음부터</button></div>
+        <div class="form" id="form">
+          <div class="fTitle"><b>전입신고서</b><span>본섬 동사무소장 귀하</span></div>
+          <div class="row"><span>성명</span><div class="cell"><input id="nm" maxlength="8" placeholder="여기에 이름" autocomplete="off" aria-label="성명"></div></div>
+          <div class="row"><span>동물</span><div class="cell" data-group="kind">
+            <button type="button" class="opt" aria-pressed="false">강아지<svg viewBox="0 0 100 40" preserveAspectRatio="none"><ellipse cx="50" cy="20" rx="47" ry="17"/></svg></button>
+            <button type="button" class="opt" aria-pressed="false">다람쥐<svg viewBox="0 0 100 40" preserveAspectRatio="none"><ellipse cx="50" cy="20" rx="47" ry="17"/></svg></button>
+            <button type="button" class="opt" aria-pressed="false">고양이<svg viewBox="0 0 100 40" preserveAspectRatio="none"><ellipse cx="50" cy="20" rx="47" ry="17"/></svg></button>
+            <button type="button" class="opt" aria-pressed="false">토끼<svg viewBox="0 0 100 40" preserveAspectRatio="none"><ellipse cx="50" cy="20" rx="47" ry="17"/></svg></button>
+            <button type="button" class="opt" aria-pressed="false">곰<svg viewBox="0 0 100 40" preserveAspectRatio="none"><ellipse cx="50" cy="20" rx="47" ry="17"/></svg></button>
+            <button type="button" class="opt" aria-pressed="false">여우<svg viewBox="0 0 100 40" preserveAspectRatio="none"><ellipse cx="50" cy="20" rx="47" ry="17"/></svg></button></div></div>
+          <div class="row"><span>전에 살던 곳</span><div class="cell" data-group="from">
+            <button type="button" class="opt" aria-pressed="false">큰 도시<svg viewBox="0 0 100 40" preserveAspectRatio="none"><ellipse cx="50" cy="20" rx="47" ry="17"/></svg></button>
+            <button type="button" class="opt" aria-pressed="false">바닷가 마을<svg viewBox="0 0 100 40" preserveAspectRatio="none"><ellipse cx="50" cy="20" rx="47" ry="17"/></svg></button>
+            <button type="button" class="opt" aria-pressed="false">산골<svg viewBox="0 0 100 40" preserveAspectRatio="none"><ellipse cx="50" cy="20" rx="47" ry="17"/></svg></button>
+            <button type="button" class="opt" aria-pressed="false">비밀이에요<svg viewBox="0 0 100 40" preserveAspectRatio="none"><ellipse cx="50" cy="20" rx="47" ry="17"/></svg></button></div></div>
+          <div class="row"><span>새 주소</span><div class="cell fixed">징검다리 군도 본섬 윗마을 주택가 ★ 집터 (판자집)</div></div>
+          <div class="row"><span>전입일</span><div class="cell date" id="date"></div></div>
+          <div class="row"><span>신고인</span><div class="cell sign"><canvas id="sig" aria-label="서명 칸: 끌어서 서명"></canvas><em>(서명 · 인)</em></div></div>
+          <div class="fBot"><small id="left">이름 · 동물 · 서명 · 도장이 필요해요</small><button type="button" id="send" disabled>창구에 내기</button></div>
+        </div>
+        <button type="button" class="stampTool" id="stampTool" aria-pressed="false"><i></i>도장 집기</button>
+        <div class="pen"></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s4">
+    <h2 id="s4">건물마다 이렇게 바뀌어요</h2>
+    <p class="mute"><span class="tag new">1인칭</span>표시가 붙은 것은 종이를 직접 쓰는 장면이에요. 기록(g2.*.v1)은 그대로 이어 써서, 지금까지 한 것이 사라지지 않아요.</p>
+    <div class="tableWrap"><table>
+      <thead><tr><th>건물</th><th>지금 (오른쪽 수첩)</th><th>바뀐 뒤 (건물 안에서 직접)</th></tr></thead>
+      <tbody>
+        <tr><td>내 판자집</td><td>집 수첩: 벽지 · 바닥 · 이불 · 소품 고르기, 날씨, 집 단계</td><td>벽 · 바닥 · 이불을 직접 고르면 정보 상자에서 바꾸기(그 자리에서 색이 바뀜). 책상 위 공책을 <span class="fp">1인칭</span> 펼쳐 오늘 일기 쓰기. 라디오 · 선풍기 · 난로는 장치로 켜고 끄기.</td></tr>
+        <tr><td>어촌역</td><td>매표소 창구: 노선 · 표 · 스탬프</td><td>매표 창구 역무원에게 말 걸기 → 승차권을 <span class="fp">1인칭</span> 받아 날짜 펀칭. 스탬프 북을 <span class="fp">1인칭</span> 펴서 역 도장 꾹. 벽 노선도를 고르면 역마다 정보 상자.</td></tr>
+        <tr><td>본섬 동사무소</td><td>민원 창구: 번호표 · 전입 신고 · 마을 방송 · 게시판</td><td>번호표 기계를 누르면 종이 번호표가 툭. 1번 창구 전입신고서 <span class="fp">1인칭</span>(위 데모). 2번 창구 방송 마이크 앞에 앉아 원고 <span class="fp">1인칭</span> → 스피커 연출. 게시판에 쪽지 <span class="fp">1인칭</span> 쓰고 압정 꽂기.</td></tr>
+        <tr><td>윗마을 복덕방</td><td>복덕방 장부: 집터 지도 · 집 늘리기 · 매물 쪽지</td><td>벽 지적도를 <span class="fp">1인칭</span>로 보며 칸에 찜 핀 꽂기. 토선생 책상에서 건축 계약서 <span class="fp">1인칭</span> 서명 · 도장. 유리문 매물 쪽지를 고르면 정보 상자와 「현장 보기」.</td></tr>
+        <tr><td>들섬 섬마을마트</td><td>장보기 수첩: 장보기 · 씨앗 달력 · 계산대</td><td>물건 18가지를 직접 골라 담기(시제품 동작 중). 담을수록 손바구니에 쌓임. 씨앗판 앞 달력을 <span class="fp">1인칭</span>. 계산대에서 영수증이 찍혀 나오고 적립 카드에 <span class="fp">1인칭</span> 도장.</td></tr>
+        <tr><td>낚시 상점</td><td>낚시 수첩: 물때표 · 어종 도감 · 도구 빌리기</td><td>칠판 「오늘의 물때」를 <span class="fp">1인칭</span>. 계산대 위 도감 책을 <span class="fp">1인칭</span>로 넘기기. 낚싯대 거치대 · 미끼 통에서 직접 골라 빌리기.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="s5">
+    <h2 id="s5">어떻게 만드나요</h2>
+    <div class="tech">
+      <div><h3>흰 테두리</h3><p>고른 물건이 스텐실을 찍고, 화면 두께만큼 부풀린 껍데기를 그 바깥에만 흰색으로 그려요. Tripo 모델처럼 모양이 복잡해도 깨끗하고, 앞을 가려도 보여요. 마트에서 이미 동작해요.</p></div>
+      <div><h3>옆 정보 상자</h3><p>물건 자리를 매 프레임 화면 좌표로 바꿔 오른쪽에 붙여요. 화면 끝에 닿으면 왼쪽으로 넘어가요. 휴대폰은 화면 아래 반쪽 카드.</p></div>
+      <div><h3>1인칭 전환</h3><p>책상 위 미리 정한 자리로 카메라가 0.8초 내려가고 걷기 · 끌기를 잠가요. 종이는 3D 판이고, 그 위에 같은 크기의 입력 칸을 겹쳐 한글 입력(IME)이 그대로 돼요.</p></div>
+      <div><h3>종이에 남는 것</h3><p>쓴 글씨 · 동그라미 · 서명 · 도장을 캔버스에 그려 종이 질감으로 굳혀요. 낸 서류는 창구 서류함에 실제로 쌓이고, 주민 카드는 지갑 물건이 돼요.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s6">
+    <h2 id="s6">순서 제안</h2>
+    <ol class="plan">
+      <li><b>공통 틀</b> — 고르기 · 흰 테두리 · 옆 정보 상자 · 1인칭 전환 · 종이 그리기를 모든 건물이 같이 쓰게 만들어요.</li>
+      <li><b>동사무소</b> — 서류가 가장 많아서 1인칭을 먼저 다듬기 좋아요(전입신고서 · 방송 원고 · 쪽지).</li>
+      <li><b>마트 · 복덕방</b> — 물건 담기 · 계산대 · 계약서.</li>
+      <li><b>역 · 판자집 · 낚시 상점</b> — 승차권 · 일기 · 도감. 다 옮기면 오른쪽 수첩을 없애요.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="s7">
+    <h2 id="s7">정해 주실 것</h2>
+    <div class="qs">
+      <div class="q"><b>질문 1</b>오른쪽 수첩을 완전히 없앨까요, 아니면 구석의 작은 「수첩」 단추로 접어 둘까요? (적립 도장 수 · 빌린 낚싯대 같은 요약을 볼 곳)</div>
+      <div class="q"><b>질문 2</b>서류 글씨는 키보드로 쓰면 손글씨 글꼴로 보이게(데모 방식) 할까요, 아니면 서명처럼 전부 마우스 · 손가락으로 직접 쓸까요?</div>
+      <div class="q"><b>질문 3</b>1인칭일 때 내 캐릭터의 손(펜 쥔 손)이 화면 아래에 보이면 좋을까요?</div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s), demo = $("#demo"), form = $("#form"), desk = $("#desk");
+  const kst = new Date(Date.now() + 9 * 3600e3); $("#date").textContent = `${kst.getUTCFullYear()}. ${kst.getUTCMonth() + 1}. ${kst.getUTCDate()}.`;
+  const st = { kind: null, from: null, signed: false, stamped: false, stamping: false };
+  const canvas = $("#sig"), g = canvas.getContext("2d");
+  const fit = () => { const r = canvas.getBoundingClientRect(), d = devicePixelRatio || 1; if (!r.width) return; const old = st.signed ? canvas.toDataURL() : null; canvas.width = r.width * d; canvas.height = r.height * d; g.setTransform(d, 0, 0, d, 0, 0); g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#2d4f8f"; g.lineWidth = 2.4; if (old) { const im = new Image(); im.onload = () => g.drawImage(im, 0, 0, r.width, r.height); im.src = old; } };
+  const check = () => { const ok = $("#nm").value.trim() && st.kind && st.signed && st.stamped; $("#send").disabled = !ok;
+    const need = [!$("#nm").value.trim() && "이름", !st.kind && "동물", !st.signed && "서명", !st.stamped && "도장"].filter(Boolean); $("#left").textContent = need.length ? need.join(" · ") + "이 필요해요" : "다 썼어요. 창구에 내 보세요"; };
+  const sit = () => { if (demo.classList.contains("first")) return; demo.classList.add("first"); desk.setAttribute("aria-hidden", "false"); setTimeout(() => { fit(); $("#nm").focus({ preventScroll: true }); }, 1150); };
+  const stand = () => { demo.classList.remove("first"); desk.setAttribute("aria-hidden", "true"); setStamp(false); };
+  const setStamp = (on) => { st.stamping = on; $("#stampTool").setAttribute("aria-pressed", String(on)); form.classList.toggle("stamping", on); $("#stampTool").lastChild.textContent = on ? "종이를 눌러요" : "도장 집기"; };
+  $("#sit").onclick = sit; $("#back").onclick = stand;
+  addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT") { if (e.key === "Escape") stand(); return; } const r = demo.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; if (e.code === "KeyE" && !demo.classList.contains("first")) { e.preventDefault(); sit(); } if (e.key === "Escape") stand(); });
+  form.addEventListener("click", (e) => {
+    const o = e.target.closest(".opt"); if (o && !st.stamping) { const grp = o.parentElement; grp.querySelectorAll(".opt").forEach((x) => x.setAttribute("aria-pressed", "false")); o.setAttribute("aria-pressed", "true"); st[grp.dataset.group] = o.textContent; check(); return; }
+    if (st.stamping) { const r = form.getBoundingClientRect(), m = document.createElement("div"); m.className = "stampMark"; m.textContent = ($("#nm").value.trim() || "주민").slice(0, 3); m.style.left = (e.clientX - r.left - 32) + "px"; m.style.top = (e.clientY - r.top - 32) + "px"; form.appendChild(m); st.stamped = true; setStamp(false); check(); }
+  });
+  $("#stampTool").onclick = () => setStamp(!st.stamping);
+  $("#nm").addEventListener("input", check);
+  let drawing = false, last = null;
+  canvas.addEventListener("pointerdown", (e) => { if (st.stamping) return; drawing = true; canvas.setPointerCapture(e.pointerId); const r = canvas.getBoundingClientRect(); last = [e.clientX - r.left, e.clientY - r.top]; });
+  canvas.addEventListener("pointermove", (e) => { if (!drawing) return; const r = canvas.getBoundingClientRect(), p = [e.clientX - r.left, e.clientY - r.top]; g.beginPath(); g.moveTo(...last); g.lineTo(...p); g.stroke(); last = p; if (!st.signed) { st.signed = true; check(); } });
+  const up = () => { drawing = false; }; canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
+  $("#send").onclick = () => { form.classList.add("sent"); setTimeout(() => { const c = document.createElement("div"); c.className = "card"; c.innerHTML = `<small>징검다리 군도 · 섬 주민 카드</small><b>${$("#nm").value.trim()}</b><p>${st.kind} · ${st.from || "비밀이에요"}에서 온 이웃 · 전입 ${$("#date").textContent}</p><p>고양이 주무관: 「어서 오세요, 우리 섬에!」</p>`; desk.appendChild(c); }, 700); };
+  $("#reset").onclick = () => { form.classList.remove("sent"); form.querySelectorAll(".stampMark").forEach((x) => x.remove()); desk.querySelectorAll(".card").forEach((x) => x.remove()); form.querySelectorAll(".opt").forEach((x) => x.setAttribute("aria-pressed", "false")); $("#nm").value = ""; Object.assign(st, { kind: null, from: null, signed: false, stamped: false }); g.clearRect(0, 0, canvas.width, canvas.height); setStamp(false); check(); };
+  addEventListener("resize", () => { if (demo.classList.contains("first")) fit(); });
+  check();
+})();
+</script>

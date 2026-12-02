@@ -377,6 +377,7 @@ body.inside #card, body.inside #bottom, body.inside #toggles, body.inside #label
 .martUI .goods { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .martUI .goods li { display: grid; grid-template-columns: 40px 1fr auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid #ece4d0; border-radius: 10px; background: #fff; }
 .martUI .goods li.in { border-color: #8fc1a0; background: #f2f8f3; }
+.martUI .goods li { cursor: pointer; } .martUI .goods li.focus { border-color: #f2c94c; box-shadow: 0 0 0 2px #f2c94c; }
 .martUI .goods svg, .martUI .bag svg { grid-row: 1 / 3; width: 40px; height: 40px; border-radius: 10px; background: #f6f1e4; fill: var(--c); stroke: #2b2a22; stroke-width: 1.6; stroke-linejoin: round; }
 .martUI .goods b { font-size: 14px; color: var(--ink); } .martUI .goods small { display: block; font-size: 11.5px; color: var(--mute); }
 .martUI .goods em { font-style: normal; font: 700 13px var(--f-mono); color: #2f6b4a; text-align: right; }
@@ -412,6 +413,52 @@ body.inside #card, body.inside #bottom, body.inside #toggles, body.inside #label
 .martUI .bag ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
 .martUI .bag li { display: grid; grid-template-columns: 28px 1fr auto; gap: 6px; align-items: center; font-size: 12.5px; } .martUI .bag li svg { width: 28px; height: 28px; border-radius: 7px; grid-row: auto; } .martUI .bag li i { font: 700 12px var(--f-mono); font-style: normal; color: #2f6b4a; }
 
+/* 건물 ⑥-1 낚시 수첩 */
+.fishUI { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(env(safe-area-inset-top, 0px) + 70px); bottom: 16px; width: 372px; display: flex; }
+.fishUI .book { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 12px; border-radius: 16px; background: repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 2px, transparent 2px 6px), #3f8087; box-shadow: inset 0 0 0 2px #5aa0a6, 0 16px 30px -16px rgba(20, 50, 60, .7); }
+.fishUI .bkHead { display: flex; justify-content: space-between; align-items: baseline; margin: 0 4px 10px; color: #fbf6ea; } .fishUI .bkHead b { font-family: var(--f-display); font-size: 21px; letter-spacing: .14em; } .fishUI .bkHead span { font-size: 11px; color: #cde6e4; }
+.fishUI .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+.fishUI .tabs button { padding: 9px 4px; border: 0; border-radius: 12px 12px 4px 4px; background: #2f6a70; color: #d6ecea; font-weight: 700; font-size: 13.5px; }
+.fishUI .tabs button[aria-selected="true"] { background: #fffdf6; color: #2f6a70; box-shadow: 0 -2px 0 #f2c94c; }
+.fishUI .page { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; background: #fffdf6; border-radius: 4px 4px 10px 10px; } .fishUI .page[hidden] { display: none; }
+.fishUI .say { margin: 8px 0; font-family: var(--f-display); font-size: 15px; line-height: 1.55; color: #2f4a4c; } .fishUI .say small { display: block; font-family: var(--f-body); font-size: 12px; color: var(--mute); }
+.fishUI .note { font-size: 12.5px; color: var(--mute); margin: 0 0 8px; line-height: 1.5; }
+.fishUI .tideTop { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; margin-bottom: 8px; }
+.fishUI .tideTop div { display: grid; place-items: center; width: 78px; height: 78px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #fff, #dcefee); box-shadow: inset 0 0 0 3px #3f8087; }
+.fishUI .tideTop small { font-size: 10.5px; color: var(--mute); margin-top: 8px; } .fishUI .tideTop b { font-family: var(--f-display); font-size: 24px; color: #2f6a70; margin-bottom: 8px; } .fishUI .tideTop p { margin: 0; font-size: 13px; line-height: 1.5; color: #2f4a4c; }
+.fishUI .tide { display: block; width: 100%; height: auto; background: linear-gradient(#f4fafb, #e6f2f3); border-radius: 10px; }
+.fishUI .tide .good { fill: rgba(242, 201, 76, .25); } .fishUI .tide .water { fill: rgba(79, 143, 192, .25); } .fishUI .tide .line { fill: none; stroke: #2f6a70; stroke-width: 2.5; }
+.fishUI .tide .ax { font: 10px var(--f-mono); fill: #6d7f80; text-anchor: middle; } .fishUI .tide .now { stroke: #d6402f; stroke-width: 1.5; stroke-dasharray: 3 3; } .fishUI .tide .dot { fill: #d6402f; stroke: #fff; stroke-width: 2; } .fishUI .tide .nowT { font: 700 11px var(--f-mono); fill: #d6402f; }
+.fishUI .tideList { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13px; } .fishUI .tideList b { font-family: var(--f-mono); }
+.fishUI .tideList i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; } .fishUI .tideList .hi { background: #2f6a70; } .fishUI .tideList .lo { background: #9fc3c7; } .fishUI .tideList .gd { background: #f2c94c; border-radius: 2px; }
+.fishUI .dex { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.fishUI .dex li { display: grid; justify-items: center; padding: 6px 4px 8px; border: 1px solid #e2eceb; border-radius: 12px; background: #fff; cursor: pointer; opacity: .7; } .fishUI .dex li.now { opacity: 1; border-color: #9fcfcb; background: #f1f9f8; }
+.fishUI .dex li.on { box-shadow: 0 0 0 2px #f2c94c; } .fishUI .dex svg { width: 100%; height: 46px; } .fishUI .dex b { font-size: 13.5px; } .fishUI .dex small { font-size: 11px; color: var(--mute); }
+.fishUI .fishCard { margin-top: 10px; padding: 10px; border-radius: 12px; background: #eef6f6; display: grid; gap: 4px; } .fishUI .fishCard svg { width: 100%; height: 80px; } .fishUI .fishCard b { font-family: var(--f-display); font-size: 18px; }
+.fishUI .fishCard p { margin: 2px 0 6px; font-size: 13px; color: #2f4a4c; } .fishUI .fishCard dl { display: grid; grid-template-columns: 60px 1fr; gap: 2px 8px; margin: 0; font-size: 12.5px; } .fishUI .fishCard dt { color: var(--mute); } .fishUI .fishCard dd { margin: 0; font-weight: 700; }
+.fishUI h4 { margin: 12px 0 6px; font-size: 13px; color: #2f6a70; }
+.fishUI .opts { display: grid; gap: 6px; } .fishUI .opts button { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; text-align: left; padding: 8px 10px; border: 1px solid #e2eceb; border-radius: 12px; background: #fff; }
+.fishUI .opts button svg { grid-row: 1 / 3; width: 40px; height: 40px; } .fishUI .opts button b { font-size: 14px; } .fishUI .opts button small { font-size: 11.5px; color: var(--mute); }
+.fishUI .opts button[aria-pressed="true"] { border-color: #3f8087; box-shadow: inset 0 0 0 2px #3f8087; background: #f1f9f8; }
+.fishUI .rent { width: 100%; margin-top: 12px; padding: 11px; border: 0; border-radius: 12px; background: #d6402f; color: #fff; font-weight: 700; font-size: 14.5px; }
+.fishUI .rented { margin: 8px 0 0; font-size: 12.5px; color: #2f6a70; }
+
+/* 건물 안에서 걷기 · 물건 카드 */
+#inWalkBtn { margin-left: 4px; border: 0; border-radius: 999px; padding: 8px 14px; background: var(--accent); color: #fff; font-weight: 700; font-size: 13.5px; white-space: nowrap; }
+body.inwalk #inWalkBtn { background: var(--ink); }
+#inAct { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); transform: translateX(-50%); display: flex; align-items: center; gap: 9px; border: 1px solid var(--line); background: var(--paper); padding: 10px 18px; border-radius: 999px; box-shadow: var(--shadow); font-size: 15px; }
+#inAct[hidden] { display: none; } #inAct kbd { font: 500 13px var(--f-mono); padding: 2px 8px; border-radius: 6px; background: var(--ink); color: var(--paper); } #inAct span { color: var(--accent); font-weight: 700; }
+#itemCard { position: absolute; z-index: 3; width: 236px; padding: 14px 16px 12px; border-radius: 18px; background: var(--paper); box-shadow: 0 18px 40px -18px rgba(30,30,20,.6), 0 0 0 1px var(--line); transform: translate(-50%, -100%); pointer-events: auto; animation: icPop .28s cubic-bezier(.2,1.4,.4,1); }
+#itemCard[hidden] { display: none; }
+#itemCard.side { transform: translate(0, -50%); animation: icSide .28s cubic-bezier(.2,1.4,.4,1); } @keyframes icSide { from { opacity: 0; transform: translate(-12px, -50%) scale(.94); } }
+#itemCard.side::after { left: -8px; top: 50%; bottom: auto; margin: -8px 0 0; box-shadow: -1px 1px 0 var(--line); } @keyframes icPop { from { opacity: 0; transform: translate(-50%, -90%) scale(.9); } }
+#itemCard::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 16px; height: 16px; margin-left: -8px; background: var(--paper); transform: rotate(45deg); box-shadow: 1px 1px 0 var(--line); }
+#itemCard .icCat { font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--c, #3f8a5c); } #itemCard h3 { margin: 2px 0 4px; font-family: var(--f-display); font-size: 19px; }
+#itemCard p { margin: 0 0 10px; font-size: 13px; color: var(--mute); line-height: 1.5; } #itemCard .icRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#itemCard .icRow b { font: 700 17px var(--f-mono); color: #2f6b4a; } #itemCard .icRow small { display: block; font-size: 11px; color: var(--mute); font-weight: 400; font-family: var(--f-body); }
+#itemCard button { border: 0; border-radius: 10px; padding: 8px 14px; background: #e0533f; color: #fff; font-weight: 700; font-size: 13.5px; }
+#itemCard .icX { position: absolute; right: 8px; top: 6px; padding: 2px 8px; background: none; color: var(--mute); font-size: 18px; }
+
 @media (max-width: 640px) {
   #card { padding: 9px 12px; } #card h1 { font-size: 19px; } #stat { display: none; }
   #timeBox { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 74px); right: 50%; transform: translateX(50%); }
@@ -421,7 +468,7 @@ body.inside #card, body.inside #bottom, body.inside #toggles, body.inside #label
   #hint { display: none; }
   #caption { bottom: calc(env(safe-area-inset-bottom, 0px) + 130px); }
   body.inside #timeBox { top: calc(env(safe-area-inset-top, 0px) + 70px); bottom: auto; right: max(16px, env(safe-area-inset-right, 0px)); transform: none; }
-  .homeUI, .stnUI, .ofcUI, .rltUI, .martUI { left: 10px; right: 10px; top: auto; bottom: 8px; width: auto; height: 46vh; }
+  .homeUI, .stnUI, .ofcUI, .rltUI, .martUI, .fishUI { left: 10px; right: 10px; top: auto; bottom: 8px; width: auto; height: 46vh; }
   .homeUI .nb { padding: 14px 12px 12px 30px; }
   .homeUI .pats { grid-template-columns: repeat(4, 1fr); gap: 6px; }
   #inTop h2 { font-size: 17px; }
@@ -429,6 +476,8 @@ body.inside #card, body.inside #bottom, body.inside #toggles, body.inside #label
   .ofcUI .desk { padding: 8px; } .ofcUI .led { padding: 5px 10px; } .ofcUI .led .num { font-size: 26px; } .ofcUI .slot { width: 70px; } .ofcUI .pull { padding-top: 28px; background-position: 0 -4px; }
   .rltUI .ledger { margin-right: 30px; padding: 8px 8px 8px 18px; } .rltUI .lgHead { margin-bottom: 6px; } .rltUI .lgHead b { font-size: 17px; } .rltUI .idx { top: 40px; right: -30px; } .rltUI .idx button { width: 30px; padding: 7px 1px; font-size: 10.5px; } .rltUI .page { padding: 9px; } .rltUI .road li { width: 50px; }
   .martUI .pad { padding: 8px; } .martUI .padHead { margin-bottom: 6px; } .martUI .padHead b { font-size: 17px; } .martUI .tabs button { padding: 6px 4px; } .martUI .page { padding: 9px; } .martUI .cal .row { grid-template-columns: 48px repeat(12, 1fr); }
+  #inWalkBtn { padding: 6px 10px; font-size: 12.5px; } #inAct { bottom: calc(46vh + 18px); } body.inside.inwalk #stick { bottom: calc(46vh + 14px); } #itemCard { width: 208px; }
+  .fishUI .book { padding: 8px; } .fishUI .bkHead b { font-size: 17px; } .fishUI .tabs button { padding: 6px 4px; } .fishUI .page { padding: 9px; }
   .ofcUI .wins { margin: 6px 0; } .ofcUI .wins button { padding: 5px 4px; grid-auto-flow: column; gap: 5px; align-items: center; border-radius: 14px 14px 6px 6px; } .ofcUI .page { padding: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { #labels > div, #caption, #toast, #loading { transition: none; } }
@@ -447,6 +496,7 @@ body.walking #isleBar, body.walking #driveBtn, body.walking #hint, body.driving 
 #stickKnob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); pointer-events: none; }
 @media (max-width: 820px), (pointer: coarse) {
   body.walking:not(.inside):not(.driving) #stick { display: block; }
+  body.inside.inwalk #stick { display: block; }
   body.walking #timeBox, body.walking #toggles { display: none; }
   body.inside.walking #timeBox { display: flex; }
   #walkAct { left: auto; right: calc(env(safe-area-inset-right, 0px) + 16px); bottom: calc(env(safe-area-inset-bottom, 0px) + 124px); transform: none; flex-direction: column; align-items: flex-start; gap: 3px; }

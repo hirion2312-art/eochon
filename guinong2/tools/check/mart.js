@@ -23,7 +23,7 @@ const { chromium } = require('playwright');
     await cam('house', { dist: 16, pitch: .3, yaw: 1.3, lz: -6, lx: 17 });        // 비닐하우스
     await cam('night', { dist: 36, pitch: .2, yaw: .3, lz: 2 }, 20.5);
   }
-  if (only.includes('in') || only.includes('ui')) {
+  if (only.includes('in') || only.includes('ui') || only.includes('items')) {
     await p.evaluate(() => { window.G2.setHour(11); window.G2.enter('mart'); }); await p.waitForFunction(() => window.G2.BLD.inside, null, { timeout: 60000 }); await p.waitForTimeout(3500);
     await p.screenshot({ path: `${out}/m-${tag}-in.png` });
     const view = async (nm, c) => { await p.evaluate((c) => { const I = window.G2.BLD.inside; I.target.set(c.tx, .8, c.tz); Object.assign(I.view, { tDist: c.dist, tPitch: c.pitch, tYaw: c.yaw }); }, c); await p.waitForTimeout(1800); await p.screenshot({ path: `${out}/m-${tag}-in-${nm}.png` }); console.log('shot in', nm); };
@@ -35,6 +35,16 @@ const { chromium } = require('playwright');
       await view('aisle', { tx: -1.5, tz: 0, dist: 8, pitch: .45, yaw: -.1 });         // 진열대 · 장바구니
       await p.evaluate(() => window.G2.setHour(21)); await view('night', { tx: 1.5, tz: .5, dist: 17, pitch: .78, yaw: -.25 }); await p.evaluate(() => window.G2.setHour(11));
       await view('home', { tx: 1.5, tz: .5, dist: 17, pitch: .78, yaw: -.25 });
+    }
+    if (only.includes('items')) {   // 물건 진열 · 고르기 (제작 자료: 물건마다 전 · 후)
+      await view('items-food', { tx: -1.6, tz: 2.2, dist: 4.4, pitch: .5, yaw: 0 });
+      await view('items-home', { tx: -10.5, tz: -1.1, dist: 4.6, pitch: .45, yaw: -1.15 });
+      await view('items-seed', { tx: 10.6, tz: -1.8, dist: 4.2, pitch: .45, yaw: 1.15 });
+      for (const id of (process.env.SPIN || 'egg,ramen,gloves,bulb,sunflower,pepper').split(',')) {
+        await p.evaluate((id) => { const I = window.G2.BLD.inside, g = I.items[id]; window.G2.martSelect(id); I.target.set(g.position.x, .9, g.position.z); Object.assign(I.view, { tDist: 3.2, tPitch: .35, tYaw: g.position.x < -8 ? -1.15 : g.position.x > 8 ? 1.15 : 0 }); }, id);
+        await p.waitForTimeout(2200); await p.screenshot({ path: `${out}/m-${tag}-spin-${id}.png` }); console.log('spin', id);
+      }
+      await p.evaluate(() => window.G2.martSelect(null));
     }
     if (only.includes('ui')) {
       await p.click('[data-inc="tangerine"]'); await p.click('[data-inc="tangerine"]'); await p.click('[data-inc="egg"]'); await p.waitForTimeout(300); await p.screenshot({ path: `${out}/m-${tag}-ui-shop.png` });
