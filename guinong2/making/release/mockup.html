@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>방류소 인터페이스 시안 — 내 물고기 그리기 · 방류</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #1f2a33; --mute: #6d7f80; --blue: #2f6fb0; --deep: #245a8f; --paper: #fdfdfb; --pink: #f08a86; --yellow: #f2c94c; --red: #d6402f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Gowun Dodum", sans-serif; color: var(--ink); background: #eef3f4; line-height: 1.6; }
+  header { padding: 32px 24px 8px; max-width: 1180px; margin: 0 auto; }
+  header small { color: var(--red); letter-spacing: .12em; font-weight: 700; }
+  h1 { font-family: "Gowun Batang", serif; font-size: 30px; margin: 4px 0 8px; }
+  header p { margin: 4px 0; color: #43535c; max-width: 820px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+  .flow li { background: #fff; border-radius: 999px; padding: 4px 12px; font-size: 13px; box-shadow: 0 1px 0 #d5dee2; }
+  .flow li b { color: var(--blue); }
+  section { max-width: 1180px; margin: 26px auto; padding: 22px 24px 26px; background: #fff; border-radius: 18px; box-shadow: 0 12px 30px -24px rgba(20,40,60,.5); }
+  section h2 { margin: 0; font-size: 22px; display: flex; align-items: baseline; gap: 10px; }
+  section h2 .tag { font-size: 13px; color: #fff; background: var(--blue); border-radius: 999px; padding: 2px 10px; }
+  section > p { margin: 6px 0 16px; color: #43535c; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 22px; align-items: start; }
+  .cap { font-size: 12.5px; color: var(--mute); margin: 6px 2px 0; }
+  .pros { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; font-size: 13.5px; }
+  .pros div { background: #f4f8f9; border-radius: 10px; padding: 8px 12px; } .pros b { display: block; font-size: 12px; color: var(--mute); }
+  /* 화면 틀 */
+  .desk { position: relative; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: #cfd9dc url(inside.jpg) center / cover; box-shadow: 0 0 0 6px #22303a, 0 20px 40px -20px rgba(0,0,0,.6); }
+  .phone { position: relative; width: 260px; aspect-ratio: 9 / 19; border-radius: 30px; overflow: hidden; background: #cfd9dc url(inside.jpg) 28% center / auto 100%; box-shadow: 0 0 0 7px #22303a, 0 20px 40px -20px rgba(0,0,0,.6); }
+  .dim::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 60%, rgba(20,16,10,.12), rgba(20,16,10,.55)); }
+  .btnBack { position: absolute; left: 12px; top: 12px; z-index: 3; border-radius: 999px; padding: 5px 12px; background: var(--paper); font-size: 12px; box-shadow: 0 4px 10px -4px rgba(0,0,0,.4); }
+  /* 공통 조각 */
+  .pal { display: flex; flex-wrap: wrap; gap: 5px; }
+  .pal i { width: 18px; height: 18px; border-radius: 50%; display: block; box-shadow: inset 0 0 0 2px rgba(0,0,0,.12); }
+  .pal i.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+  .tool { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 8px; background: #f1f4f5; font-size: 12px; }
+  .tool.on { background: var(--ink); color: #fff; }
+  .hand { font-family: "Nanum Pen Script", cursive; font-size: 26px; color: #2d4f8f; line-height: 1; }
+  .line { border-bottom: 1.5px solid #c9d3d8; padding: 2px 4px; }
+  .go { white-space: nowrap; display: inline-block; border-radius: 999px; padding: 7px 16px; background: var(--blue); color: #fff; font-weight: 700; font-size: 13px; }
+  .seal { display: inline-grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; border: 3px solid rgba(214,64,47,.85); color: rgba(214,64,47,.9); font-family: "Gowun Batang", serif; font-weight: 700; font-size: 12px; line-height: 1.1; text-align: center; transform: rotate(-12deg); }
+  svg.fish { display: block; width: 100%; height: 100%; }
+
+  /* ① 이젤 1인칭 */
+  .A .board { position: absolute; z-index: 2; left: 50%; top: 52%; transform: translate(-50%, -50%) rotateX(3deg); width: 66%; aspect-ratio: 4 / 3; background: #fffdf6; border: 12px solid #a77b52; border-radius: 4px; box-shadow: 0 24px 40px -18px rgba(0,0,0,.7); }
+  .A .board .lines { position: absolute; inset: 0; background: repeating-linear-gradient(#fffdf6 0 27px, #e2ebef 27px 28px); }
+  .A .board .fishWrap { position: absolute; left: 12%; top: 16%; width: 72%; height: 56%; }
+  .A .board .tag { position: absolute; right: 14px; top: -20px; transform: rotate(3deg); background: #fff; border-radius: 6px; padding: 6px 16px 4px; box-shadow: 0 6px 14px -6px rgba(0,0,0,.5); white-space: nowrap; }
+  .A .tray { position: absolute; z-index: 3; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; background: #8a6440; border-radius: 10px; padding: 8px 12px; box-shadow: 0 10px 20px -10px rgba(0,0,0,.7); }
+  .A .tube { width: 14px; height: 40px; border-radius: 4px 4px 7px 7px; position: relative; } .A .tube::after { content: ""; position: absolute; left: 3px; top: -6px; width: 8px; height: 7px; background: #c9ced1; border-radius: 2px; } .A .tube.on { transform: translateY(-8px); }
+  .A .brush { width: 6px; height: 46px; background: linear-gradient(#1f2a33 0 30%, #c9a06a 30%); border-radius: 3px; margin-left: 6px; }
+  .A .side { position: absolute; z-index: 3; right: 14px; top: 50%; transform: translateY(-50%); display: grid; gap: 6px; }
+  .A .side .go { text-align: center; }
+  .A.phone .board { width: 84%; top: 40%; } .A.phone .tray { gap: 6px; padding: 6px 8px; bottom: 74px; } .A.phone .tube { width: 11px; height: 30px; }
+  .A.phone .side { right: 50%; top: auto; bottom: 22px; transform: translateX(50%); grid-auto-flow: column; gap: 4px; }
+
+  /* ② 방류 신청서 한 장 */
+  .B .sheet { position: absolute; z-index: 2; left: 50%; top: 53%; transform: translate(-50%, -50%) rotateX(3deg); width: 64%; background: var(--paper); border-radius: 3px; padding: 14px 18px 12px; box-shadow: 0 30px 50px -20px rgba(0,0,0,.6); font-size: 12.5px; }
+  .B .ttl { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--ink); padding-bottom: 4px; margin-bottom: 6px; } .B .ttl b { font-family: "Gowun Batang", serif; font-size: 18px; letter-spacing: .2em; } .B .ttl span { font-size: 11px; color: var(--mute); }
+  .B .r { display: grid; grid-template-columns: 70px 1fr; gap: 8px; align-items: center; border-bottom: 1px solid #e3e8ea; padding: 5px 0; } .B .r > span { color: var(--mute); font-size: 11.5px; }
+  .B .opts { display: flex; gap: 6px; flex-wrap: wrap; } .B .opt { position: relative; padding: 1px 9px; } .B .opt.on::after { content: ""; position: absolute; inset: -3px -4px; border: 2px solid #2d4f8f; border-radius: 50%; transform: rotate(-4deg); }
+  .B .draw { display: grid; grid-template-columns: 1fr 92px; gap: 8px; } .B .canvas { height: 92px; border: 1.5px dashed #b9c6cc; border-radius: 6px; background: #fffef9; padding: 4px; }
+  .B .bot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .B .stampTool { position: absolute; z-index: 3; right: 16px; bottom: 16px; background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 12px; box-shadow: 0 6px 14px -6px rgba(0,0,0,.5); }
+  .B.phone .sheet { width: 92%; top: 50%; padding: 10px 12px; font-size: 11px; } .B.phone .r { grid-template-columns: 52px 1fr; } .B.phone .draw { grid-template-columns: 1fr; } .B.phone .canvas { height: 96px; } .B.phone .palWrap { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+  /* ③ 방류 수첩(옆 패널) */
+  .C .panel { position: absolute; z-index: 2; right: 12px; top: 12px; bottom: 12px; width: 37%; display: flex; flex-direction: column; padding: 10px; border-radius: 14px; background: var(--blue); box-shadow: inset 0 0 0 2px #5a92c8, 0 16px 30px -16px rgba(20,50,60,.7); }
+  .C .head { display: flex; justify-content: space-between; align-items: baseline; color: #fff; margin: 0 4px 8px; } .C .head b { font-family: "Gowun Batang", serif; letter-spacing: .14em; } .C .head span { font-size: 11px; color: #cfe3f3; }
+  .C .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 6px; } .C .tabs i { font-style: normal; text-align: center; padding: 6px 2px; border-radius: 10px 10px 3px 3px; background: var(--deep); color: #d6e6f4; font-size: 12px; font-weight: 700; } .C .tabs i.on { background: #fffdf6; color: var(--blue); box-shadow: 0 -2px 0 var(--yellow); }
+  .C .page { flex: 1; background: #fffdf6; border-radius: 3px 3px 10px 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; min-height: 0; }
+  .C .canvas { flex: 1; min-height: 90px; border: 1.5px dashed #b9c6cc; border-radius: 8px; background: #fff; padding: 6px; }
+  .C .tools { display: flex; gap: 4px; flex-wrap: wrap; }
+  .C .live { position: absolute; z-index: 2; left: 4%; top: 18%; width: 25%; aspect-ratio: 2 / 1; pointer-events: none; animation: swim 5s ease-in-out infinite alternate; }
+  .C .live::after { content: "지금 그리는 물고기가 수조에서 헤엄쳐요"; position: absolute; left: 0; top: 100%; margin-top: 2px; font-size: 10.5px; color: #fff; background: rgba(36,90,143,.85); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+  @keyframes swim { from { transform: translateX(0); } to { transform: translateX(40%); } }
+  .C.phone .panel { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; height: 58%; } .C.phone .live { top: 16%; left: 18%; width: 46%; }
+
+  .ask { max-width: 1180px; margin: 26px auto 60px; padding: 20px 24px; background: #fffdf6; border-radius: 18px; border: 2px dashed #c9d3d8; }
+  .ask h3 { margin: 0 0 6px; } .ask ol { margin: 6px 0 0; padding-left: 20px; } .ask li { margin: 4px 0; }
+  @media (max-width: 860px) { .row { grid-template-columns: 1fr; justify-items: center; } .desk { width: 100%; } .pros { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <small>귀농생활2 · 방류소(터 12) · 인터페이스 시안</small>
+  <h1>내 물고기를 그려서 바다로 보내기</h1>
+  <p>외관 · 실내 · 오브젝트 상호작용 · 몸짓은 이미 만들었어요(수조에서 뜰채로 뜨기 → 레버로 수문 열기 · 먹이 주기 · 산소 · 유리 톡톡). 남은 것은 <b>이젤에서 내 물고기를 그려 방류하는 화면</b>이에요. 세 가지 모양을 그려 봤어요. 하나를 고르거나 섞어 주세요.</p>
+  <p>어느 시안이든 하는 일은 같아요. 돈은 들지 않아요(어촌생활의 후원 방류권은 가져오지 않아요).</p>
+  <ul class="flow"><li><b>①</b> 그리기 (펜 · 지우개 · 채우기 · 되돌리기 · 굵기 3 · 색 16)</li><li><b>②</b> 이름 (12자) · 한 줄 소개 (60자)</li><li><b>③</b> 방류 → 물길을 타고 바다로</li><li><b>④</b> 바다 창 수조에서 헤엄 · 기록판에 남음</li><li><b>⑤</b> (나중에) 낚시하다 내 물고기를 낚을 수도</li></ul>
+</header>
+
+<!-- ① -->
+<section>
+  <h2><span class="tag">시안 1</span>이젤 앞에 서서 1인칭으로</h2>
+  <p>이젤을 고르면 카메라가 화판 앞으로 다가가요(다른 건물의 1인칭 종이와 같은 방식). 화판 자체에 그리고, 물감 받침대의 튜브를 집어 색을 골라요. 이름표는 화판 아래에 붙은 종이에 손글씨로.</p>
+  <div class="row">
+    <div>
+      <div class="desk dim A">
+        <span class="btnBack">← 일어나기</span>
+        <div class="board"><div class="lines"></div>
+          <div class="fishWrap"><svg class="fish" viewBox="0 0 300 150"><path d="M40 75 C90 10 210 10 250 75 C210 140 90 140 40 75Z" fill="#f08a86" stroke="#1b1815" stroke-width="4"/><path d="M44 75 L4 40 L4 110Z" fill="#f2c94c" stroke="#1b1815" stroke-width="4"/><circle cx="210" cy="64" r="8"/><path d="M222 86 q10 8 18 0" fill="none" stroke="#1b1815" stroke-width="4"/><path d="M120 40 q30 -20 60 0" fill="none" stroke="#d6402f" stroke-width="6"/><circle cx="130" cy="80" r="6" fill="#fff"/><circle cx="160" cy="95" r="5" fill="#fff"/></svg></div>
+          <div class="tag"><span style="font-size:11px;color:#6d7f80">이름</span> <span class="hand">분홍 대장</span></div>
+        </div>
+        <div class="tray"><span class="tube" style="background:#d6402f"></span><span class="tube on" style="background:#f08a86"></span><span class="tube" style="background:#f2c94c"></span><span class="tube" style="background:#7fbf5a"></span><span class="tube" style="background:#2f6fb0"></span><span class="tube" style="background:#7a5bb5"></span><span class="tube" style="background:#1b1815"></span><span class="tube" style="background:#fff"></span><span class="brush"></span></div>
+        <div class="side"><span class="tool on">펜</span><span class="tool">지우개</span><span class="tool">채우기</span><span class="tool">되돌리기</span><span class="tool">● ● ●</span><span class="go">다 그렸어요</span></div>
+      </div>
+      <p class="cap">넓은 화면 · 「다 그렸어요」를 누르면 화판에서 종이를 떼어 관장님께 → 「바다에 방류하기」</p>
+    </div>
+    <div>
+      <div class="phone dim A">
+        <span class="btnBack">← 일어나기</span>
+        <div class="board"><div class="lines"></div><div class="fishWrap"><svg class="fish" viewBox="0 0 300 150"><path d="M40 75 C90 10 210 10 250 75 C210 140 90 140 40 75Z" fill="#f08a86" stroke="#1b1815" stroke-width="4"/><path d="M44 75 L4 40 L4 110Z" fill="#f2c94c" stroke="#1b1815" stroke-width="4"/><circle cx="210" cy="64" r="8"/></svg></div><div class="tag"><span class="hand" style="font-size:20px">분홍 대장</span></div></div>
+        <div class="tray"><span class="tube" style="background:#d6402f"></span><span class="tube on" style="background:#f08a86"></span><span class="tube" style="background:#f2c94c"></span><span class="tube" style="background:#7fbf5a"></span><span class="tube" style="background:#2f6fb0"></span><span class="tube" style="background:#1b1815"></span><span class="brush"></span></div>
+        <div class="side"><span class="tool on">펜</span><span class="tool">지우개</span><span class="tool">↶</span><span class="go">다 그렸어요</span></div>
+      </div>
+      <p class="cap">휴대폰 · 화판이 화면 위쪽 가득, 받침대 · 도구는 엄지 닿는 아래</p>
+    </div>
+  </div>
+  <div class="pros"><div><b>좋은 점</b>이젤 앞에 서 있는 느낌이 가장 강해요. 손에 붓을 든 몸짓과 잘 맞아요.</div><div><b>아쉬운 점</b>그리는 칸이 3D 화면 크기에 따라 달라져요. 이름 · 소개를 쓰는 곳이 따로 한 번 더 나와요.</div></div>
+</section>
+
+<!-- ② -->
+<section>
+  <h2><span class="tag">시안 2</span>방류 신청서 한 장</h2>
+  <p>관장님 책상의 신청서를 집어 1인칭으로 봐요(동사무소 · 복덕방 종이와 같은 느낌). 종류에 펜으로 동그라미, 네모 칸에 물고기를 그리고, 이름 · 소개는 손글씨, 서명하고 관장님 도장을 쾅 → 종이가 날아가며 방류.</p>
+  <div class="row">
+    <div>
+      <div class="desk dim B">
+        <span class="btnBack">← 일어나기</span>
+        <div class="sheet">
+          <div class="ttl"><b>치어 방류 신청서</b><span>징검다리 군도 방류소 · 제 0016 호</span></div>
+          <div class="r"><span>방류할 것</span><div class="opts"><span class="opt">참돔 치어</span><span class="opt">광어 치어</span><span class="opt">전복 치어</span><span class="opt on">내가 그린 물고기</span></div></div>
+          <div class="r"><span>그림</span><div class="draw"><div class="canvas"><svg class="fish" viewBox="0 0 300 120"><path d="M50 60 C95 8 205 8 245 60 C205 112 95 112 50 60Z" fill="#7fbf5a" stroke="#1b1815" stroke-width="4"/><path d="M54 60 L14 30 L14 90Z" fill="#2f6fb0" stroke="#1b1815" stroke-width="4"/><circle cx="208" cy="50" r="7"/><path d="M110 40 l20 40 l20 -40 l20 40" fill="none" stroke="#f2c94c" stroke-width="6"/></svg></div><div class="palWrap"><div class="pal"><i style="background:#d6402f"></i><i style="background:#f08a86"></i><i style="background:#f2a13a"></i><i style="background:#f2c94c"></i><i class="on" style="background:#7fbf5a"></i><i style="background:#3f8a4f"></i><i style="background:#7fd0ec"></i><i style="background:#2f6fb0"></i><i style="background:#7a5bb5"></i><i style="background:#c75a8a"></i><i style="background:#a8743f"></i><i style="background:#1b1815"></i></div><div style="margin-top:5px;display:flex;gap:4px"><span class="tool on">펜</span><span class="tool">⌫</span><span class="tool">↶</span></div></div></div></div>
+          <div class="r"><span>이름</span><div class="line hand">초록 번개</div></div>
+          <div class="r"><span>한 줄 소개</span><div class="line hand" style="font-size:21px">등에 번개 무늬! 아주 빨라요</div></div>
+          <div class="bot"><div><span style="font-size:11px;color:#6d7f80">신청인</span> <span class="hand">다람이</span></div><span class="seal">방류소<br>확인</span><span class="go">🌊 바다에 방류하기</span></div>
+        </div>
+        <span class="stampTool">🔴 도장 집기</span>
+      </div>
+      <p class="cap">넓은 화면 · 한 장에 모두 · 도장을 찍어야 「바다에 방류하기」가 켜져요</p>
+    </div>
+    <div>
+      <div class="phone dim B">
+        <span class="btnBack">← 일어나기</span>
+        <div class="sheet">
+          <div class="ttl"><b style="font-size:15px">방류 신청서</b><span>제 0016 호</span></div>
+          <div class="r"><span>방류할 것</span><div class="opts"><span class="opt">참돔</span><span class="opt">광어</span><span class="opt">전복</span><span class="opt on">내 그림</span></div></div>
+          <div class="r"><span>그림</span><div class="draw"><div class="canvas"><svg class="fish" viewBox="0 0 300 120"><path d="M50 60 C95 8 205 8 245 60 C205 112 95 112 50 60Z" fill="#7fbf5a" stroke="#1b1815" stroke-width="4"/><path d="M54 60 L14 30 L14 90Z" fill="#2f6fb0" stroke="#1b1815" stroke-width="4"/><circle cx="208" cy="50" r="7"/></svg></div><div class="palWrap"><div class="pal"><i style="background:#d6402f"></i><i style="background:#f2c94c"></i><i class="on" style="background:#7fbf5a"></i><i style="background:#2f6fb0"></i><i style="background:#1b1815"></i></div><span class="tool on">펜</span><span class="tool">↶</span></div></div></div>
+          <div class="r"><span>이름</span><div class="line hand" style="font-size:20px">초록 번개</div></div>
+          <div class="bot"><span class="seal" style="width:44px;height:44px;font-size:10px">방류소<br>확인</span><span class="go" style="font-size:12px">🌊 방류하기</span></div>
+        </div>
+      </div>
+      <p class="cap">휴대폰 · 종이가 화면 폭 가득, 아래로 넘겨 가며 써요</p>
+    </div>
+  </div>
+  <div class="pros"><div><b>좋은 점</b>다른 건물(동사무소 · 복덕방 · 마트)과 가장 비슷해 익숙해요. 치어 방류와 내 그림 방류를 한 종이에서 해요.</div><div><b>아쉬운 점</b>그림 칸이 작아요(넓은 화면 약 300×110). 그리기를 좋아한다면 답답할 수 있어요.</div></div>
+</section>
+
+<!-- ③ -->
+<section>
+  <h2><span class="tag">시안 3</span>방류 수첩(옆 패널) · 그리면서 수조에서 바로 헤엄</h2>
+  <p>3D 화면은 그대로 두고 오른쪽(휴대폰은 아래)에 파란 수첩이 열려요. 탭은 「그리기 · 내 물고기 · 기록」. 그리는 동안 바다 창 수조 안에서 그 물고기가 실시간으로 헤엄쳐요.</p>
+  <div class="row">
+    <div>
+      <div class="desk C">
+        <span class="btnBack">← 마당으로</span>
+        <div class="live"><svg class="fish" viewBox="0 0 300 150"><path d="M40 75 C90 10 210 10 250 75 C210 140 90 140 40 75Z" fill="#c75a8a" stroke="#1b1815" stroke-width="5"/><path d="M44 75 L4 40 L4 110Z" fill="#f2c94c" stroke="#1b1815" stroke-width="5"/><circle cx="210" cy="64" r="9"/></svg></div>
+        <div class="panel"><div class="head"><b>방류 수첩</b><span>오늘 15마리 · 모두 15마리</span></div>
+          <div class="tabs"><i class="on">그리기</i><i>내 물고기</i><i>기록</i></div>
+          <div class="page">
+            <div class="canvas"><svg class="fish" viewBox="0 0 300 150"><path d="M40 75 C90 10 210 10 250 75 C210 140 90 140 40 75Z" fill="#c75a8a" stroke="#1b1815" stroke-width="4"/><path d="M44 75 L4 40 L4 110Z" fill="#f2c94c" stroke="#1b1815" stroke-width="4"/><circle cx="210" cy="64" r="8"/></svg></div>
+            <div class="tools"><span class="tool on">펜</span><span class="tool">지우개</span><span class="tool">채우기</span><span class="tool">↶</span><span class="tool">●</span><span class="tool">●</span></div>
+            <div class="pal"><i style="background:#d6402f"></i><i style="background:#f08a86"></i><i style="background:#f2a13a"></i><i style="background:#f2c94c"></i><i style="background:#7fbf5a"></i><i style="background:#3f8a4f"></i><i style="background:#7fd0ec"></i><i style="background:#2f6fb0"></i><i style="background:#245a8f"></i><i style="background:#7a5bb5"></i><i class="on" style="background:#c75a8a"></i><i style="background:#a8743f"></i><i style="background:#fff"></i><i style="background:#c9ced1"></i><i style="background:#6d7f80"></i><i style="background:#1b1815"></i></div>
+            <div style="display:grid;grid-template-columns:44px 1fr;gap:6px;align-items:center"><span style="color:#6d7f80">이름</span><div class="line">자두 공주</div><span style="color:#6d7f80">소개</span><div class="line" style="font-size:11px">꼬리가 노래요. 수줍음이 많아요</div></div>
+            <span class="go" style="text-align:center">🌊 바다에 방류하기</span>
+          </div></div>
+      </div>
+      <p class="cap">넓은 화면 · 수첩은 오른쪽, 방은 왼쪽으로 비켜 보여요(예전 건물 수첩 자리)</p>
+    </div>
+    <div>
+      <div class="phone C">
+        <span class="btnBack">← 마당으로</span>
+        <div class="live"><svg class="fish" viewBox="0 0 300 150"><path d="M40 75 C90 10 210 10 250 75 C210 140 90 140 40 75Z" fill="#c75a8a" stroke="#1b1815" stroke-width="5"/><path d="M44 75 L4 40 L4 110Z" fill="#f2c94c" stroke="#1b1815" stroke-width="5"/><circle cx="210" cy="64" r="9"/></svg></div>
+        <div class="panel"><div class="head"><b>방류 수첩</b><span>15마리</span></div><div class="tabs"><i class="on">그리기</i><i>내 물고기</i><i>기록</i></div>
+          <div class="page"><div class="canvas"><svg class="fish" viewBox="0 0 300 150"><path d="M40 75 C90 10 210 10 250 75 C210 140 90 140 40 75Z" fill="#c75a8a" stroke="#1b1815" stroke-width="4"/><path d="M44 75 L4 40 L4 110Z" fill="#f2c94c" stroke="#1b1815" stroke-width="4"/></svg></div>
+            <div class="pal"><i style="background:#d6402f"></i><i style="background:#f2c94c"></i><i style="background:#7fbf5a"></i><i style="background:#2f6fb0"></i><i class="on" style="background:#c75a8a"></i><i style="background:#1b1815"></i></div>
+            <div style="display:flex;gap:4px"><span class="tool on">펜</span><span class="tool">⌫</span><span class="tool">↶</span><span class="go" style="margin-left:auto;font-size:12px;padding:5px 12px">방류</span></div></div></div>
+      </div>
+      <p class="cap">휴대폰 · 아래 반쯤 올라오는 수첩, 위로 수조가 보여요</p>
+    </div>
+  </div>
+  <div class="pros"><div><b>좋은 점</b>그림 칸이 가장 크고, 그리는 대로 수조에서 헤엄쳐 바로 보여요. 「내 물고기」 탭에서 보낸 물고기를 모아 볼 수 있어요.</div><div><b>아쉬운 점</b>v0.13에서 없앤 「수첩」 모양이 다시 생겨요. 다른 체험형 건물과 느낌이 달라요.</div></div>
+</section>
+
+<div class="ask">
+  <h3>골라 주세요</h3>
+  <ol>
+    <li>어느 시안으로 할까요? (1 이젤 1인칭 · 2 신청서 한 장 · 3 방류 수첩) 섞어도 돼요. 예: 「2인데 그림 칸은 3처럼 크게」</li>
+    <li>방류한 내 물고기를 <b>낚시에서 다시 낚을 수 있게</b> 할까요? (어촌생활 때처럼, 이번엔 나 혼자 · 돈은 없이)</li>
+    <li>이름 · 소개는 <b>손글씨 글꼴</b>로 보일까요, 보통 글꼴로 보일까요?</li>
+  </ol>
+</div>
+</body>
+</html>
